@@ -48,3 +48,11 @@
 - **Decision**: Restrict active LMS v3 development strictly to the `63` existing documented HTTP operations (`46` paths) in `docs/api/openapi.json`, consolidate the active roadmap from 20 phases (`Phase 00`–`Phase 19`) to **18 active phases (`Phase 00`–`Phase 17`)**, and defer all unsupported capabilities (binary video/document uploads, document management, storage/download/streaming endpoints, self-service profile updates, dedicated analytics, unsupported delete/revoke operations) to `docs/DEFERRED_FEATURES.md`.
 - **Rationale**: User directive confirmed that no new backend endpoints or PHP modifications will be performed in this cycle. Consolidating the roadmap ensures zero fake/placeholder UIs, preserves `docs/BACKEND_EXTENSION_PROPOSAL.md` as future reference (`NOT IMPLEMENTED`), and keeps Phase 00–01 audit evidence intact.
 - **Impact**: Phases `00` and `01` remain `COMPLETED`. Phase `02` onward will implement strictly supported features (`Superadmin`, `School Admin`, and `Student` portals, unified login, URL-based video management, MCQs, timetable, classes/sections, onboarding/promotions).
+
+## DEC-008: Phase 02 Dependency Versions, Audit Advisories & Playwright Chrome Channel
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 02`
+- **Decision**:
+  1. Keep `zod@3.25.76` and `vitest@3.2.7` rather than running breaking major upgrades (`npm audit fix --force` -> `zod@4.x` / `vitest@4.x`), and record the `8` `npm audit` advisories (`1` high runtime `zod` DoS on oversized constrained collections; `7` dev-only `vitest`/tooling advisories).
+  2. Configure Playwright `chromium` project to use `channel: 'chrome'` after the standalone `chrome-win64.zip` CDN download stalled at `10%` (`ERR-004`).
+- **Rationale**: Preserves stable compatibility with `@hookform/resolvers` and Vite/React 19 while enabling real browser smoke testing in the local Windows environment.

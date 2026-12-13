@@ -18,3 +18,8 @@ All notable project milestones and changes will be documented in this file.
 - Created `docs/DEFERRED_FEATURES.md` documenting all 16 postponed features and their backend dependencies (`DEFERRED`, not implemented or resolved).
 - Revised `docs/MASTER_ROADMAP.md` to 18 active phases (`Phase 00`–`Phase 17`), preserving the historical 20-phase roadmap reference and `DEC-007`.
 - Updated `AGENTS.md`, `.agent/rules/01-api-and-architecture.md`, `docs/PROJECT_OVERVIEW.md`, `docs/API_ROUTE_MAPPING.md`, and `docs/API_GAP_REPORT.md` to strictly enforce existing 63-operation scope with zero placeholder UIs for deferred features.
+
+### Phase 02 — Frontend Architecture & Initialization (2026-12-13)
+- Initialized React 19 + Vite 7 + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + `@/` aliases with feature-based `src/` and `tests/` architecture.
+- Implemented typed env validation (`env.ts`), centralized Axios client (`axiosClient.ts`, `errorNormalizer.ts`, `urlResolver.ts`, `tokenProvider.ts`), API contract foundations (`endpoints.ts`, `common.ts`), exact role adapter (`roleAdapter.ts`), fail-closed `ProtectedRoute`, lazy portal route shells (`Superadmin`, `admin`, `student`), `AppProviders` (`ErrorBoundary`, `ThemeProvider`, `QueryClientProvider`, `AuthProvider`), and `README.md`.
+- Verified `format:check`, `typecheck`, `lint`, `16/16` Vitest tests (`72.11%` coverage), production `vite build`, and `2/2` Playwright smoke tests.

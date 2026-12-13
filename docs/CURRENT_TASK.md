@@ -1,19 +1,15 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `SCOPE-REV-01` (Phases 00 & 01 `COMPLETED`; scope revision `COMPLETED`; awaiting authorization for `Phase 02`)
-- **Phase**: `Phase 01` (`COMPLETED`) -> Ready for `Phase 02`
+- **Task Identifier**: `P02-T01` through `P02-T14` (Phase 02 complete; awaiting authorization for Phase 03)
+- **Phase**: Phase 02 — Frontend Architecture and Initialization
 - **Status**: `COMPLETED`
 
 ## Acceptance Criteria Verification
-1. Project scope restricted strictly to the `63` existing documented API operations (`46` paths) — **VERIFIED**.
-2. Revised roadmap contains `18` active phases (`Phase 00`–`Phase 17`), with Phases `00` and `01` preserved as `COMPLETED` — **VERIFIED**.
-3. Unsupported functionality documented in `docs/DEFERRED_FEATURES.md` (`DEFERRED`, not resolved); `docs/BACKEND_EXTENSION_PROPOSAL.md` preserved as future reference — **VERIFIED**.
-4. Existing API audit evidence (`docs/api/openapi.json`, `docs/API_CONTRACT.md`, `docs/API_ROLE_MATRIX.md`) preserved; no backend edits; no frontend dependencies installed — **VERIFIED**.
-
-## Current Progress
-- Phases `00` and `01` complete.
-- Scope revision complete (`docs: restrict LMS scope to existing API capabilities`).
-- Ready for **Phase 02: Frontend architecture and initialization** upon explicit user authorization.
+1. React 19 + Vite 7 + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + `@/` aliases initialized — **VERIFIED**.
+2. Core dependencies installed (`package-lock.json` committed, no charting/deferred packages) — **VERIFIED**.
+3. Feature-based `src/` architecture, typed env validation, centralized Axios client, API contract foundations (`63` ops), role architecture, fail-closed routing, providers, and minimal shells implemented — **VERIFIED**.
+4. `format:check`, `typecheck`, `lint`, `test` (`16/16`), `test:coverage`, `build`, and `test:e2e` (`2/2`) all passed — **VERIFIED**.
+5. Existing `63`-API scope and `18`-phase roadmap preserved; no deferred features or backend edits — **VERIFIED**.
 
 ## Recovery Instructions
-Start next session with the 10-step Mandatory Session Startup Protocol in `AGENTS.md`, confirm explicit user authorization for Phase 02, and transition `PROJECT_STATE.json` and `CURRENT_TASK.md` to Phase 02 (`IN_PROGRESS`).
+Start next session with the 10-step Mandatory Session Startup Protocol in `AGENTS.md`, confirm explicit user authorization for **Phase 03: Premium UI/UX design system**, and transition `PROJECT_STATE.json` and `CURRENT_TASK.md` to Phase 03 (`IN_PROGRESS`).

@@ -21,3 +21,20 @@
 - **Error**: `DuplicateKeysInJsonString: Cannot convert the JSON string because a dictionary that was converted from the string contains the duplicated keys 'Success' and 'success'.`
 - **Impact**: PowerShell's default dictionary conversion fails on `components.schemas.ErrorResponse.properties` which defines both `"Success"` and `"success"`.
 - **Resolution**: Parsed `docs/api/openapi.json` with Node.js (`JSON.parse`, case-sensitive), confirmed valid JSON (`OpenAPI 3.0.3`, `46` paths, `63` operations), and logged defensive client parsing rule (`DEC-006`).
+
+---
+
+## ERR-003: `npm install` Failed on `globals@^26.1.0` (`ETARGET`)
+- **Date**: `2026-12-13 22:07 +05:30`
+- **Phase / Task**: `Phase 02` / `P02-T03`
+- **Error**: `npm error code ETARGET: No matching version found for globals@^26.1.0`
+- **Resolution**: Updated `devDependencies.globals` to `^16.1.0` in `package.json` and re-ran `npm install`.
+
+---
+
+## ERR-004: Playwright Bundled Chromium Download Stalled at 10%
+- **Date**: `2026-12-13 22:12 +05:30`
+- **Phase / Task**: `Phase 02` / `P02-T12`
+- **Context**: `npx playwright install chromium` (`chrome-win64.zip`, `314 MiB`)
+- **Error**: Download stalled at `10%` with no progress for `1m54s` (exceeded 180s).
+- **Resolution**: Terminated stalled download task, verified system Google Chrome (`C:\Program Files\Google\Chrome\Application\chrome.exe`) is installed, and configured `channel: 'chrome'` in `playwright.config.ts`.

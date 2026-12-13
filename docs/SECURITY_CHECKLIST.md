@@ -25,3 +25,14 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - [ ] `.env` files, production credentials, student PII, and uploaded documents are excluded via `.gitignore` and never committed.
 - [ ] CORS and browser security controls are respected (no proxy/security bypass hacks).
 - [ ] No destructive requests are executed against the production backend (`https://lms.childinfo.in/lms_v3`) during development or automated testing.
+
+---
+
+## Phase 02 Security & Dependency Audit (`2026-12-13`)
+- **Env Hygiene**: `.env.example` contains only `VITE_API_BASE_URL` and `VITE_API_TIMEOUT_MS`; `.env*` remains ignored by `.gitignore`; no secrets or JWT signing keys exist in `src/`.
+- **Fail-Closed Routing**: `ProtectedRoute` fails closed (`isAuthenticated: false`) until Phase 04 implements JWT auth; `teacher` and `parent` roles route to `/unsupported-role`.
+- **Cross-School Cache Isolation**: `queryKeys.scoped` keys every query by `role`, `userId`, and `schoolId`, and `clearPortalCache(queryClient)` is provided for logout/context-switch.
+- **No Unsafe HTML / Deferred UI**: Zero `dangerouslySetInnerHTML` usages; zero upload/document placeholder UIs.
+- **Dependency Audit (`npm audit`)**: `8` advisories (`5` moderate, `1` high, `2` critical):
+  - Production/Runtime (`1` high): `zod <4.6.6` (installed `3.25.76`; upgrade to `4.6.7` is a breaking major change, deferred per `DEC-008`).
+  - Dev-only (`2` critical, `5` moderate): `vitest@3.2.7`, `@vitest/coverage-v8`, `tinypool`, `@vitest/mocker`, `glob`, `minimatch`, `test-exclude` (upgrade requires breaking `vitest` v4).
