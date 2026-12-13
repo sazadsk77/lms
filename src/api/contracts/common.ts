@@ -22,8 +22,8 @@ export const LoginSuccessResponseSchema = z
     success: z.boolean(),
     token: z.string().optional(),
     role: BackendRoleSchema.optional(),
-    user: z.record(z.unknown()).optional(),
-    schools: z.array(z.record(z.unknown())).optional(),
+    user: z.record(z.string(), z.unknown()).optional(),
+    schools: z.array(z.record(z.string(), z.unknown())).optional(),
     choose_role: z.boolean().optional(),
     message: z.string().optional(),
   })

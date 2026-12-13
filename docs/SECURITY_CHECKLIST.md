@@ -44,3 +44,11 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **Dev-Only Showcase**: `/dev/design-system` is gated behind `import.meta.env.DEV` in `src/app/router/routes.tsx` and verified excluded (`Page Not Found`) in production `vite preview` via Playwright.
 - **Fail-Closed Auth Preserved**: `LoginPage` and `RoleSelectionDialog` are presentation-only in Phase 03; `ProtectedRoute` continues to fail closed.
 - **No Deferred Feature UI**: Zero upload buttons, document cards, or fake analytics widgets added.
+
+---
+
+## Phase 04 Security Preflight Remediation (`2026-12-13`)
+- Upgraded `zod` from `3.25.76` to `^4.6.7` (with `@hookform/resolvers@5.9.2` supporting `^4.0.0`, migrating `z.record(z.unknown())` -> `z.record(z.string(), z.unknown())` in `src/api/contracts/common.ts`).
+- Upgraded `vitest` and `@vitest/coverage-v8` from `3.2.7` to `^5.1.2`.
+- Verified `npm audit`: **`0` vulnerabilities**; `npm audit --omit=dev`: **`0` vulnerabilities**.
+- Regression checks: `typecheck` (`0`), `lint` (`0`), `test` (`23/23` passed), `build` (`0`).

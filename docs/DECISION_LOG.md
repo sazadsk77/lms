@@ -64,3 +64,9 @@
   1. Keep `--success: #10B981` and `--warning: #F59E0B` for semantic accents while pairing tinted badge/alert backgrounds with `#047857` / `#92400E` text (`#DC2626` for solid destructive buttons) to guarantee WCAG AA text contrast.
   2. Gate `DesignSystemShowcase` strictly behind `import.meta.env.DEV` in `src/app/router/routes.tsx` so Vite tree-shakes it out of production builds.
 - **Rationale**: Ensures accessible contrast across both themes and guarantees no dev-only fixtures leak into production bundles.
+
+## DEC-010: Phase 04 Security Preflight — Upgrade `zod` to `^4.6.7` & `vitest` to `^5.1.2`
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 04 Security Preflight`
+- **Decision**: Safely upgraded `zod` (`^4.6.7`), `vitest` (`^5.1.2`), and `@vitest/coverage-v8` (`^5.1.2`) and updated `z.record(z.string(), z.unknown())` in `src/api/contracts/common.ts`.
+- **Rationale**: Eliminated all 8 `npm audit` advisories (`0` vulnerabilities in both `npm audit` and `npm audit --omit=dev`) while maintaining full `@hookform/resolvers` and Vite 7 compatibility.
