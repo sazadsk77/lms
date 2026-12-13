@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ClipboardList,
   Eye,
   FolderInput,
   FolderPlus,
@@ -39,6 +40,7 @@ import { DeleteVideoDialog } from '@/features/videos/components/DeleteVideoDialo
 import { EditVideoDialog } from '@/features/videos/components/EditVideoDialog';
 import { MoveVideoDialog } from '@/features/videos/components/MoveVideoDialog';
 import { VideoDetailsDialog } from '@/features/videos/components/VideoDetailsDialog';
+import { VideoMcqManagerDialog } from '@/features/mcqs/components/VideoMcqManagerDialog';
 
 export interface FolderExplorerProps {
   tree: CatalogTreeResult | undefined;
@@ -81,6 +83,7 @@ export function FolderExplorer({
   const [editVideo, setEditVideo] = useState<CatalogVideoItem | null>(null);
   const [moveVideo, setMoveVideo] = useState<CatalogVideoItem | null>(null);
   const [deleteVideo, setDeleteVideo] = useState<CatalogVideoItem | null>(null);
+  const [mcqVideo, setMcqVideo] = useState<CatalogVideoItem | null>(null);
 
   const folders = useMemo(() => tree?.folders ?? [], [tree?.folders]);
   const videos = useMemo(() => tree?.videos ?? [], [tree?.videos]);
@@ -138,6 +141,49 @@ export function FolderExplorer({
         <IconButton
           aria-label={`Delete ${folder.name}`}
           onClick={() => setDeleteFolder(folder)}
+          icon={<Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />}
+        />
+      ) : null}
+    </div>
+  );
+
+  const activeMcqVideo = useMemo(() => {
+    if (!mcqVideo) return null;
+    return videos.find((v) => v.id === mcqVideo.id) ?? mcqVideo;
+  }, [mcqVideo, videos]);
+
+  const renderVideoActions = (video: CatalogVideoItem) => (
+    <div className="flex flex-wrap items-center gap-1">
+      <IconButton
+        aria-label={`Details for video ${video.title}`}
+        onClick={() => setDetailsVideo(video)}
+        icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+      />
+      {capabilities.canViewMcqs ? (
+        <IconButton
+          aria-label={`Manage MCQs for ${video.title}`}
+          onClick={() => setMcqVideo(video)}
+          icon={<ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />}
+        />
+      ) : null}
+      {capabilities.canEditVideo ? (
+        <IconButton
+          aria-label={`Edit video ${video.title}`}
+          onClick={() => setEditVideo(video)}
+          icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+        />
+      ) : null}
+      {capabilities.canMoveVideo ? (
+        <IconButton
+          aria-label={`Move video ${video.title}`}
+          onClick={() => setMoveVideo(video)}
+          icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
+        />
+      ) : null}
+      {capabilities.canDeleteVideo ? (
+        <IconButton
+          aria-label={`Delete video ${video.title}`}
+          onClick={() => setDeleteVideo(video)}
           icon={<Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />}
         />
       ) : null}
@@ -303,41 +349,7 @@ export function FolderExplorer({
                       status={video.status}
                       thumbnailUrl={video.thumbnailUrl}
                       onPlay={() => setDetailsVideo(video)}
-                      actions={
-                        <div className="flex flex-wrap items-center gap-1">
-                          <IconButton
-                            aria-label={`Details for video ${video.title}`}
-                            onClick={() => setDetailsVideo(video)}
-                            icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-                          />
-                          {capabilities.canEditVideo ? (
-                            <IconButton
-                              aria-label={`Edit video ${video.title}`}
-                              onClick={() => setEditVideo(video)}
-                              icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
-                            />
-                          ) : null}
-                          {capabilities.canMoveVideo ? (
-                            <IconButton
-                              aria-label={`Move video ${video.title}`}
-                              onClick={() => setMoveVideo(video)}
-                              icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
-                            />
-                          ) : null}
-                          {capabilities.canDeleteVideo ? (
-                            <IconButton
-                              aria-label={`Delete video ${video.title}`}
-                              onClick={() => setDeleteVideo(video)}
-                              icon={
-                                <Trash2
-                                  className="h-3.5 w-3.5 text-destructive"
-                                  aria-hidden="true"
-                                />
-                              }
-                            />
-                          ) : null}
-                        </div>
-                      }
+                      actions={renderVideoActions(video)}
                     />
                   ))}
                 </div>
@@ -349,41 +361,7 @@ export function FolderExplorer({
                       title={video.title}
                       status={video.status}
                       onPlay={() => setDetailsVideo(video)}
-                      actions={
-                        <div className="flex flex-wrap items-center gap-1">
-                          <IconButton
-                            aria-label={`Details for video ${video.title}`}
-                            onClick={() => setDetailsVideo(video)}
-                            icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-                          />
-                          {capabilities.canEditVideo ? (
-                            <IconButton
-                              aria-label={`Edit video ${video.title}`}
-                              onClick={() => setEditVideo(video)}
-                              icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
-                            />
-                          ) : null}
-                          {capabilities.canMoveVideo ? (
-                            <IconButton
-                              aria-label={`Move video ${video.title}`}
-                              onClick={() => setMoveVideo(video)}
-                              icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
-                            />
-                          ) : null}
-                          {capabilities.canDeleteVideo ? (
-                            <IconButton
-                              aria-label={`Delete video ${video.title}`}
-                              onClick={() => setDeleteVideo(video)}
-                              icon={
-                                <Trash2
-                                  className="h-3.5 w-3.5 text-destructive"
-                                  aria-hidden="true"
-                                />
-                              }
-                            />
-                          ) : null}
-                        </div>
-                      }
+                      actions={renderVideoActions(video)}
                     />
                   ))}
                 </div>
@@ -497,6 +475,13 @@ export function FolderExplorer({
         folderName={currentFolderName}
         schoolId={schoolId}
         onClose={() => setDeleteVideo(null)}
+      />
+
+      <VideoMcqManagerDialog
+        video={activeMcqVideo}
+        schoolId={schoolId}
+        capabilities={capabilities}
+        onClose={() => setMcqVideo(null)}
       />
     </div>
   );

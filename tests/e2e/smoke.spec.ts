@@ -1546,3 +1546,155 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
     await expect(page.getByRole('cell', { name: 'Aarav Sharma' })).toBeVisible();
   });
 });
+
+test.describe('Phase 13 MCQs and Quizzes', () => {
+  test('supports Superadmin MCQ bank CRUD, auto-publish refresh, local quiz preview, and bulk delete', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'Superadmin');
+
+    let videoStatus: 'draft' | 'published' = 'draft';
+    const mcqs: Array<{
+      mcq_id: number;
+      video_id: number;
+      question: string;
+      option_a: string;
+      option_b: string;
+      correct_option: string;
+    }> = [];
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      const url = route.request().url();
+      if (url.includes('folder_id=10')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            folders: [],
+            videos: [
+              {
+                video_id: 50,
+                title: 'Intro to Algebra',
+                folder_id: 10,
+                video_url: 'https://youtu.be/dQw4w9WgXcQ',
+                status: videoStatus,
+                owner: 'Superadmin',
+              },
+            ],
+            breadcrumbs: [{ folder_id: 10, folder_name: 'Mathematics' }],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folders: [
+            {
+              folder_id: 10,
+              folder_name: 'Mathematics',
+              parent_folder_id: null,
+              owner: 'Superadmin',
+            },
+          ],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/mcqs.php*', async (route) => {
+      const method = route.request().method();
+      const url = route.request().url();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ mcqs, total_bank_count: mcqs.length, can_manage: true }),
+        });
+        return;
+      }
+      if (method === 'POST' && url.includes('action=delete_video_mcqs')) {
+        mcqs.length = 0;
+        videoStatus = 'draft';
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: true,
+            deleted_count: 1,
+            remaining_count: 0,
+            video_status: 'draft',
+          }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        mcqs.push({
+          mcq_id: 1,
+          video_id: 50,
+          question: 'What is 2+2?',
+          option_a: '3',
+          option_b: '4',
+          correct_option: 'B',
+        });
+        videoStatus = 'published';
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('super1');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Master Library' }).click();
+    await page.getByRole('button', { name: 'Mathematics', exact: true }).click();
+    await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /manage mcqs for intro to algebra/i }).click();
+    const mcqDialog = page.getByRole('dialog');
+    await mcqDialog.getByRole('button', { name: /add question/i }).click();
+
+    const addDialog = page.getByRole('dialog').last();
+    await addDialog.getByLabel(/^question/i).fill('What is 2+2?');
+    await addDialog.getByLabel(/option a/i).fill('3');
+    await addDialog.getByLabel(/option b/i).fill('4');
+    await addDialog.getByLabel(/correct option/i).selectOption('B');
+    await addDialog.getByRole('button', { name: /create question/i }).click();
+
+    await expect(mcqDialog.getByText('What is 2+2?')).toBeVisible();
+    await expect(mcqDialog.getByText('Published', { exact: true })).toBeVisible();
+
+    await mcqDialog.getByRole('tab', { name: /local quiz preview/i }).click();
+    await expect(mcqDialog.getByText(/administrative local preview/i)).toBeVisible();
+
+    await mcqDialog.getByRole('tab', { name: /question bank/i }).click();
+    await mcqDialog.getByRole('button', { name: /delete all mcqs/i }).click();
+    await page
+      .getByRole('dialog')
+      .last()
+      .getByRole('button', { name: /confirm delete all mcqs/i })
+      .click();
+    await expect(mcqDialog.getByText('Draft', { exact: true })).toBeVisible();
+  });
+});

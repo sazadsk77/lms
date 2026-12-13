@@ -297,3 +297,12 @@
 - **Files Modified**: `src/features/admin/AdminContentLibraryPage.tsx`, `src/features/admin/students/StudentManagementPage.tsx`, `src/features/catalog/components/FolderExplorer.tsx`, `src/features/admin/AdminRoutes.tsx`, `src/app/config/navigation.ts`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`69/69`, `71.68%` stmts / `74.60%` lines), `build` (`0`), `test:e2e` (`23/23` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
 - **Status**: `P12-T26` live backend verification `BLOCKED` awaiting dedicated non-production Admin & Student test accounts.
+
+---
+
+## 2026-12-14 00:12 +05:30 — Phase 13 Implementation (`P13-T01`–`P13-T24` VERIFIED, `P13-T25` BLOCKED)
+- **Objective**: Implement MCQ bank CRUD (`GET/POST/PUT/DELETE /mcqs.php`, `POST /mcqs.php?action=delete_video_mcqs`), publication lifecycle sync, and reusable non-repeating random quiz services/UI (`QuizRunner`, `quizSessionStore`).
+- **Files Created**: `src/api/contracts/mcqs.ts`, `src/api/services/mcqService.ts`, `src/features/quizzes/*`, `src/features/mcqs/*`, `tests/unit/mcqsPhase13.test.tsx`, `docs/phases/PHASE_13.md`.
+- **Files Modified**: `src/features/catalog/capabilities.ts`, `src/features/catalog/components/FolderExplorer.tsx`, `src/app/providers/AuthContext.tsx`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`72/72`, `71.64%` stmts / `74.78%` lines), `build` (`0`), `test:e2e` (`24/24` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
+- **Status**: `P13-T25` live backend verification `BLOCKED` awaiting dedicated non-production Superadmin, Admin & Student test accounts.

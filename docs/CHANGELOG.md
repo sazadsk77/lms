@@ -79,3 +79,8 @@ All notable project milestones and changes will be documented in this file.
 - School Admin Student Enrollments & Access (`/admin/enrollments`) integrating `list_students`, `list_enrollments`, `folder_access.php`, and `POST /index.php?action=Student_access`.
 - Reusable fail-closed access validation service (`src/api/services/accessService.ts` for `GET/POST /ac.php`) prepared for Phase 15.
 - `FolderExplorer` Manage Access action on school-owned folders and `StudentManagementPage` Enrollments navigation; enabled `Enrollments` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.
+
+## [0.1.0-phase13] — 2026-12-14
+### Added
+- MCQ management (`GET/POST/PUT/DELETE /mcqs.php`, `POST /mcqs.php?action=delete_video_mcqs`) integrated into `FolderExplorer` via `VideoMcqManagerDialog` and `McqFormDialog`.
+- Reusable non-repeating random quiz service (`getRandomQuiz`), `quizSessionStore` (`exclude_ids`/`pool_reset` with logout cleanup), and `QuizRunner` presentation components (`Local Quiz Preview` mode for admins).

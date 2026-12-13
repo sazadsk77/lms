@@ -21,6 +21,7 @@ import type { LoginRequest } from '@/api/contracts/common';
 import { createAuthService } from '@/api/services/authService';
 import { clearPortalCache } from '@/app/config/queryKeys';
 import { isJwtClientValid } from '@/features/auth/jwtUtils';
+import { clearAllQuizSessions } from '@/features/quizzes/quizSessionStore';
 import type { AuthSessionSnapshot, BackendRole, SchoolContextState } from '@/types/roles';
 
 export type AuthStatus =
@@ -164,6 +165,7 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
     setSchoolContext(DEFAULT_SCHOOL_CONTEXT);
     setAuthError(null);
     setStatus('UNAUTHENTICATED');
+    clearAllQuizSessions();
     clearPortalCache(queryClient);
   }, [queryClient]);
 

@@ -11,6 +11,9 @@ export interface CatalogCapabilities {
   canEditVideo: boolean;
   canMoveVideo: boolean;
   canDeleteVideo: boolean;
+  canViewMcqs: boolean;
+  canManageMcqs: boolean;
+  canBulkDeleteMcqs: boolean;
   isReadOnlyReason: string | null;
 }
 
@@ -52,6 +55,9 @@ export function evaluateCatalogCapabilities(
         canEditVideo: true,
         canMoveVideo: true,
         canDeleteVideo: true,
+        canViewMcqs: true,
+        canManageMcqs: true,
+        canBulkDeleteMcqs: true,
         isReadOnlyReason: null,
       };
     }
@@ -67,6 +73,9 @@ export function evaluateCatalogCapabilities(
       canEditVideo: false,
       canMoveVideo: false,
       canDeleteVideo: false,
+      canViewMcqs: true,
+      canManageMcqs: false,
+      canBulkDeleteMcqs: false,
       isReadOnlyReason:
         'Viewing school-owned content from Superadmin context. Folder and video mutations are restricted to Superadmin Master Library.',
     };
@@ -85,6 +94,9 @@ export function evaluateCatalogCapabilities(
         canEditVideo: false,
         canMoveVideo: false,
         canDeleteVideo: false,
+        canViewMcqs: false,
+        canManageMcqs: false,
+        canBulkDeleteMcqs: false,
         isReadOnlyReason: 'Missing authenticated school identifier.',
       };
     }
@@ -101,6 +113,9 @@ export function evaluateCatalogCapabilities(
         canEditVideo: false,
         canMoveVideo: false,
         canDeleteVideo: false,
+        canViewMcqs: false,
+        canManageMcqs: false,
+        canBulkDeleteMcqs: false,
         isReadOnlyReason: 'Shared Superadmin content is read-only for School Admins.',
       };
     }
@@ -116,6 +131,9 @@ export function evaluateCatalogCapabilities(
       canEditVideo: true,
       canMoveVideo: true,
       canDeleteVideo: true,
+      canViewMcqs: true,
+      canManageMcqs: true,
+      canBulkDeleteMcqs: true,
       isReadOnlyReason: null,
     };
   }
@@ -131,6 +149,9 @@ export function evaluateCatalogCapabilities(
     canEditVideo: false,
     canMoveVideo: false,
     canDeleteVideo: false,
+    canViewMcqs: false,
+    canManageMcqs: false,
+    canBulkDeleteMcqs: false,
     isReadOnlyReason: 'Unauthorized role.',
   };
 }
