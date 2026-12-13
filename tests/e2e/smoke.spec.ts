@@ -963,3 +963,225 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     await expect(page.getByText('B', { exact: true })).toHaveCount(0);
   });
 });
+
+test.describe('Phase 10 Catalog and Folder Management', () => {
+  test('supports Superadmin Master Library browsing, creation, deletion, and request approval', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'Superadmin');
+
+    const folders = [
+      {
+        folder_id: 10,
+        folder_name: 'Science',
+        parent_folder_id: null,
+        owner: 'Superadmin',
+        item_count: 0,
+      },
+    ];
+    const deleteRequests = [
+      {
+        request_id: 4,
+        folder_id: 99,
+        folder_name: 'Old Chapter',
+        teacher_name: 'Prof. Iyer',
+        school_id: 2,
+        reason: 'Deprecated',
+        status: 'pending',
+      },
+    ];
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders, videos: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_all_folders*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder*', async (route) => {
+      folders.push({
+        folder_id: 11,
+        folder_name: 'Biology',
+        parent_folder_id: null,
+        owner: 'Superadmin',
+        item_count: 0,
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=folder*', async (route) => {
+      if (route.request().method() === 'DELETE') {
+        const idx = folders.findIndex((f) => f.folder_id === 10);
+        if (idx >= 0) folders.splice(idx, 1);
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: deleteRequests }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=approve_delete_folder*', async (route) => {
+      deleteRequests[0]!.status = 'approved';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('super1');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Master Library' }).click();
+    await expect(page).toHaveURL(/\/superadmin\/library$/);
+    await expect(page.getByText('Science', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /new folder/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByLabel(/folder name/i)
+      .fill('Biology');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^create folder$/i })
+      .click();
+    await expect(page.getByText('Biology', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /delete science/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /confirm delete folder/i })
+      .click();
+    await expect(page.getByText('Science', { exact: true })).toHaveCount(0);
+
+    await page.getByRole('tab', { name: /deletion requests/i }).click();
+    await expect(page.getByText('Old Chapter', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /approve deletion for old chapter/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /confirm approve & delete/i })
+      .click();
+    await expect(page.getByText('approved', { exact: true })).toBeVisible();
+  });
+
+  test('enforces School Admin Content Library read-only shared mode and mobile responsiveness', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          groups: [
+            { key: 'superadmin', label: 'Superadmin Master Library', owner: 'Superadmin' },
+            { key: 'school-2', label: 'School #2', owner: 'School #2', school_id: 2 },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folders: [{ folder_id: 1, folder_name: 'Shared Math', owner: 'Superadmin' }],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Content Library' }).click();
+    await expect(page).toHaveURL(/\/admin\/content$/);
+    await expect(page.getByText('Shared Math', { exact: true })).toBeVisible();
+
+    await page.getByLabel(/content source/i).selectOption('Superadmin');
+    await expect(page.getByText(/shared superadmin content is read-only/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /new folder/i })).toHaveCount(0);
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+});

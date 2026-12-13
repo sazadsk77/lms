@@ -43,7 +43,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Master Library',
       to: '/superadmin/library',
       icon: Library,
-      implemented: false,
+      implemented: true,
     },
   ],
   admin: [
@@ -87,7 +87,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Content Library',
       to: '/admin/content',
       icon: Library,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-enrollments',

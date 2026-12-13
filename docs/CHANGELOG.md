@@ -62,3 +62,8 @@ All notable project milestones and changes will be documented in this file.
 - School Admin Classes Management (`/admin/classes`) with medium filter, search, read-only details, View Sections navigation, and single-request class + initial section creation (`POST /onboard_class.php`).
 - School Admin Sections Management (`/admin/sections`) with class filter (`?class_id=`), search, read-only details, section creation (`POST /sections.php`), and safe unused-section deletion (`DELETE /sections.php?section_id=...`).
 - Enabled `Classes` and `Sections` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.
+
+## [0.1.0-phase10] — 2026-12-13
+### Added
+- Superadmin Master Library (`/superadmin/library`) and School Admin Content Library (`/admin/content`) with cycle-safe tree normalization, ownership capability matrix, grid/list `FolderExplorer`, folder create/rename/move/delete, and deletion request approval/rejection.
+- Enabled `Master Library` and `Content Library` in `PORTAL_NAVIGATION`, `SuperadminRoutes.tsx`, and `AdminRoutes.tsx`.
