@@ -89,7 +89,7 @@ describe('Phase 04 JWT utilities & AuthService', () => {
 describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
   it.each<[BackendRole, RegExp]>([
     ['Superadmin', /welcome, test account/i],
-    ['admin', /school admin dashboard/i],
+    ['admin', /welcome, test account/i],
     ['student', /student dashboard/i],
   ])('authenticates %s and redirects to its portal', async (role, headingRegex) => {
     const user = userEvent.setup();
@@ -230,7 +230,7 @@ describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(
-      await screen.findByRole('heading', { name: /school admin dashboard/i }),
+      await screen.findByRole('heading', { name: /welcome, admin user/i }),
     ).toBeInTheDocument();
     expect(loginMock).toHaveBeenLastCalledWith(
       { username: '9999999999', password: 'Pass123', role: 'admin' },

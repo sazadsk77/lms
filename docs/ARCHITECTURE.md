@@ -80,3 +80,8 @@ tests/
 - `src/api/contracts/superadmin.ts` & `superadminService.ts`: Added `OnboardSchoolRequestSchema`, `UpdateSchoolRequestSchema`, `ResetSchoolAdminPasswordSchema`, `ToggleSharedContentSchema`, `getSchoolById`, `onboardSchool`, `updateSchool`, `resetSchoolAdminPassword`, and `updateSharedContent`.
 - `src/features/superadmin/useSuperadminQueries.ts`: Added `useSuperadminSchoolDetailQuery` and mutation hooks (`retry: false`) with targeted invalidation of `superadmin-schools`, `superadmin-school-detail`, and `superadmin-content-groups` only after confirmed API success.
 - `src/features/superadmin/SchoolsManagementPage.tsx` & `components/{SchoolOnboardingDialog,SchoolDetailDialog,SchoolEditDialog,SchoolPasswordResetDialog,SharedContentDialog}.tsx`: Implemented `/superadmin/schools` and enabled `Schools` in `PORTAL_NAVIGATION.Superadmin`.
+
+## 8. Phase 07 School Admin Portal (`2026-12-13`)
+- `src/api/contracts/admin.ts` & `src/api/services/adminService.ts`: Conservative read adapters & service methods for `GET /student_manage.php`, `GET /onboard_teacher.php`, `GET /onboard_class.php`, `GET /sections.php`, `GET /index.php?action=list_delete_requests`, and reused `superadminService.getContentGroups` (`get_content_groups`).
+- `src/features/admin/useAdminQueries.ts`: Independent school-scoped TanStack Query hooks keyed by `{ role: 'admin', userId, schoolId }` (disabled when `schoolId === null`).
+- `src/features/admin/AdminDashboardPage.tsx` & `components/{AdminStudentPreview,AdminTeacherPreview,AdminAcademicOverview,AdminDeleteRequestsSummary}.tsx`: Read-only School Admin overview reusing `ContentSourceOverview` and enabling `Dashboard` in `PORTAL_NAVIGATION.admin`.

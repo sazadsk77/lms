@@ -13,7 +13,7 @@
 | **Phase 04** | Unified login and JWT authentication | Unified login page (`choose_role` support), HS256 JWT lifecycle, `verify_token`/`me`, 401/403 handling, role guards | `BLOCKED` | [PHASE_04.md](./phases/PHASE_04.md) |
 | **Phase 05** | Superadmin portal | Superadmin shell, platform dashboard (derived from existing list APIs), Master Library navigation, context switching | `BLOCKED` | [PHASE_05.md](./phases/PHASE_05.md) |
 | **Phase 06** | School onboarding and management | School list, onboarding + School Admin creation, details/settings, password reset, `include_superadmin_content` toggle | `BLOCKED` | [PHASE_06.md](./phases/PHASE_06.md) |
-| **Phase 07** | School Admin portal | School Admin shell, school dashboard (derived from existing list APIs), folder deletion approval requests overview | `NOT_STARTED` | `TBD` |
+| **Phase 07** | School Admin portal | School Admin shell, school dashboard (derived from existing list APIs), folder deletion approval requests overview | `BLOCKED` | [PHASE_07.md](./phases/PHASE_07.md) |
 | **Phase 08** | Student, teacher and parent management | Student & teacher onboarding, parent linking metadata, student promotion and reassignment (`student_manage.php`) | `NOT_STARTED` | `TBD` |
 | **Phase 09** | Classes and sections | Class onboarding & listing (`onboard_class.php`), section creation & unused section deletion (`sections.php`) | `NOT_STARTED` | `TBD` |
 | **Phase 10** | Catalog and folder management | Content groups, hierarchical tree (`get_tree`), folder create/rename/move/delete, teacher deletion approval/rejection | `NOT_STARTED` | `TBD` |

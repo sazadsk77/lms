@@ -90,3 +90,9 @@
   1. Enforce a `beforeEach` fail-closed `page.route('https://lms.childinfo.in/lms_v3/**', ...)` guard in `tests/e2e/smoke.spec.ts` so any unmocked production API request aborts and fails the test immediately, while fulfilling CORS `OPTIONS` preflight in route mocks.
   2. Add `max-h-[90vh] overflow-y-auto` to `Dialog.tsx` so multi-section forms (`SchoolOnboardingDialog`) remain usable on mobile (`360x800`) and laptop viewports.
 - **Rationale**: Prevents accidental live backend requests during automated tests (addressing the Phase 05 finding) and ensures accessible small-screen dialog scrolling.
+
+## DEC-014: Reuse `superadminService.getContentGroups` & `ContentSourceOverview` in School Admin Portal
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 07`
+- **Decision**: Delegate `adminService.getContentGroups(schoolId)` to `superadminService.getContentGroups({ schoolId })` and reuse `ContentSourceOverview` on `/admin/dashboard` instead of duplicating content-group services or UI.
+- **Rationale**: Eliminates code duplication while preserving school-scoped query keys (`{ role: 'admin', userId, schoolId }`) and read-only Superadmin Master Library boundaries.

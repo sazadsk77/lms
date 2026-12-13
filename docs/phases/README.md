@@ -9,4 +9,5 @@ Active 18-phase roadmap (`Phase 00`–`Phase 17` in [MASTER_ROADMAP.md](../MASTE
 - [PHASE_04.md](./PHASE_04.md) — Unified login and JWT authentication (`VERIFIED` implementation; `P04-T16` runtime verification `BLOCKED` awaiting test accounts)
 - [PHASE_05.md](./PHASE_05.md) — Superadmin portal (`VERIFIED` implementation; `P05-T11` live verification `BLOCKED` awaiting test accounts)
 - [PHASE_06.md](./PHASE_06.md) — School onboarding and management (`VERIFIED` implementation; `P06-T16` live verification `BLOCKED` awaiting staging/test accounts)
-- Phases `07`–`17` specifications will be created as each preceding phase passes its Phase Completion Gate and receives explicit user authorization.
+- [PHASE_07.md](./PHASE_07.md) — School Admin portal (`VERIFIED` implementation; `P07-T16` live verification `BLOCKED` awaiting test accounts)
+- Phases `08`–`17` specifications will be created as each preceding phase passes its Phase Completion Gate and receives explicit user authorization.

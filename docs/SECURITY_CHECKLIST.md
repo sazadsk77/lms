@@ -78,3 +78,11 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **Password & Form Cleanup**: `SchoolOnboardingDialog` and `SchoolPasswordResetDialog` clear password fields on close, cancel, success, and disposal, never log/persist passwords, and disable automatic mutation retries (`retry: false`).
 - **Deliberate Confirmation**: `SchoolPasswordResetDialog` requires explicit checkbox confirmation before enabling submission.
 - **No Unsupported Mutations**: School deletion, suspension, and Admin Only endpoints are excluded.
+
+---
+
+## Phase 07 School Admin Security & PII Review (`2026-12-13`)
+- **Strict School Lock**: `AdminDashboardPage` uses only authenticated `AuthContext.schoolId`, shows no school context selector, ignores URL school params, and fails safely without running queries when `schoolId === null`.
+- **PII Minimization**: `AdminStudentPreview` displays only student name, admission number, class, and section—omitting mobile numbers, parent records, and sensitive personal details.
+- **Role Isolation**: `/admin/dashboard` requires exact role `admin`; verified `Superadmin` and `student` are denied (`/unauthorized`) in both unit and Playwright tests.
+- **Cache Isolation**: All 6 Admin queries key by `{ role: 'admin', userId, schoolId }` and clear on `logout()`.

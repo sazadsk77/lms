@@ -98,6 +98,42 @@ async function mockAuthEndpoints(
       body: JSON.stringify({ groups: [] }),
     });
   });
+
+  await page.route('**/lms_v3/student_manage.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ students: [] }),
+    });
+  });
+  await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ teachers: [] }),
+    });
+  });
+  await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ classes: [] }),
+    });
+  });
+  await page.route('**/lms_v3/sections.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ sections: [] }),
+    });
+  });
+  await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ requests: [] }),
+    });
+  });
 }
 
 test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
@@ -360,6 +396,116 @@ test.describe('LMS v3 Phase 05 & Phase 06 Superadmin Portal Verification', () =>
 
     await page.evaluate(() => {
       window.history.pushState({}, '', '/superadmin/schools');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();
+  });
+});
+
+test.describe('LMS v3 Phase 07 School Admin Portal Verification', () => {
+  test('renders Admin dashboard, school identity, previews, partial API error resilience, dark mode, mobile layout, and logout', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: false,
+          message: 'Student preview temporarily unavailable',
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          teachers: [
+            { teacher_id: 1, name: 'Prof. Iyer', sct_id: 'SCT01', subject_name: 'Physics' },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          classes: [{ class_id: 1, class_name: 'Grade 10', medium: 'english', section_count: 1 }],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sections: [{ section_id: 1, name: 'A', class_name: 'Grade 10', student_strength: 30 }],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          requests: [
+            {
+              request_id: 4,
+              folder_name: 'Deprecated Unit',
+              teacher_name: 'Prof. Iyer',
+              status: 'pending',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /welcome, test admin/i })).toBeVisible();
+    await expect(page.getByText('School #2')).toBeVisible();
+    await expect(page.getByText('Prof. Iyer', { exact: true })).toBeVisible();
+    await expect(page.getByText('Grade 10').first()).toBeVisible();
+    await expect(page.getByText('Deprecated Unit')).toBeVisible();
+    await expect(page.getByText('Student preview temporarily unavailable')).toBeVisible();
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+
+    await page.getByRole('button', { name: 'Open user menu' }).click();
+    await page.getByRole('menuitem', { name: /sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('denies Superadmin and student roles from /admin/dashboard', async ({ page }) => {
+    await mockAuthEndpoints(page, 'Superadmin');
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('super1');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/admin/dashboard');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();

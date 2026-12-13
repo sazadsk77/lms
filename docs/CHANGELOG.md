@@ -45,3 +45,8 @@ All notable project milestones and changes will be documented in this file.
 - Added Zod schemas, service methods, and TanStack Query hooks for `GET /school_onboard.php?school_id=...`, `POST /school_onboard.php`, and `PUT /school_onboard.php` (school details, `new_password` reset, `include_superadmin_content` toggle) with targeted cache invalidation.
 - Built `SchoolOnboardingDialog`, `SchoolDetailDialog`, `SchoolEditDialog`, `SchoolPasswordResetDialog` (with deliberate confirmation & password cleanup), and `SharedContentDialog`, plus scrollable `Dialog` (`max-h-[90vh] overflow-y-auto`).
 - Added fail-closed Playwright production network guard (`42/42` Vitest, `14/14` Playwright passed). Live verification (`P04-T16`, `P05-T11`, `P06-T16`) remains `BLOCKED`.
+
+### Phase 07 — School Admin Portal (2026-12-13)
+- Implemented `admin.ts` contracts, `adminService.ts` (`student_manage.php`, `onboard_teacher.php`, `onboard_class.php`, `sections.php`, `list_delete_requests`, and reused `get_content_groups`), and school-scoped `useAdminDashboardQueries`.
+- Built `/admin/dashboard` (`AdminDashboardPage.tsx`) with authenticated school identity lock, academic KPI cards (`Unavailable` when missing, never fabricated zeros), PII-minimized `AdminStudentPreview`, `AdminTeacherPreview`, `AdminAcademicOverview`, `AdminDeleteRequestsSummary`, and reused `ContentSourceOverview`, enabling `Dashboard` in `PORTAL_NAVIGATION.admin`.
+- Verified `47/47` Vitest unit/integration tests and `16/16` fail-closed Playwright tests (`0` `npm audit` vulnerabilities). Live verification (`P07-T16`) remains `BLOCKED`.

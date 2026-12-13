@@ -52,7 +52,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Dashboard',
       to: '/admin/dashboard',
       icon: LayoutDashboard,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-students',

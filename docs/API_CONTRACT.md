@@ -119,3 +119,8 @@ Safe non-destructive HTTP checks executed on `2026-12-13` from `Origin: http://l
 ## 7. Phase 06 School Onboarding Contract Notes (`2026-12-13`)
 - `GET /school_onboard.php?school_id=...`, `POST /school_onboard.php`, and `PUT /school_onboard.php` (details update, `new_password` reset, `include_superadmin_content` toggle) are integrated in `superadminService.ts`.
 - Omitted/blank optional fields in `SchoolEditDialog` are excluded from the `PUT` payload rather than overwriting with empty strings or `null` (`P06-T16` live mutation verification `BLOCKED`).
+
+---
+
+## 8. Phase 07 School Admin Read Contract Notes (`2026-12-13`)
+- Integrated `GET /student_manage.php`, `GET /onboard_teacher.php`, `GET /onboard_class.php`, `GET /sections.php`, `GET /index.php?action=get_content_groups`, and `GET /index.php?action=list_delete_requests` scoped strictly by authenticated `school_id` (`P07-T16` runtime payloads remain `UNVERIFIED`).
