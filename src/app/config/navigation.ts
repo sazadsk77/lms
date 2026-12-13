@@ -101,7 +101,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Timetable',
       to: '/admin/timetable',
       icon: CalendarDays,
-      implemented: false,
+      implemented: true,
     },
   ],
   student: [

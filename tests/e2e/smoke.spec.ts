@@ -1698,3 +1698,211 @@ test.describe('Phase 13 MCQs and Quizzes', () => {
     await expect(mcqDialog.getByText('Draft', { exact: true })).toBeVisible();
   });
 });
+
+test.describe('Phase 14 Timetable Management', () => {
+  test('supports configuration, teacher availability, conflict handling, assignment, daily view, and slot removal', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    let numPeriods = 2;
+    let sameForAllDays = false;
+    const entries: Array<Record<string, unknown>> = [];
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ groups: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [{ class_id: 1, class_name: 'Grade 6' }] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sections: [{ section_id: 11, name: 'A', class_id: 1, class_name: 'Grade 6' }],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      const method = route.request().method();
+      const url = route.request().url();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+
+      if (url.includes('action=available_teachers')) {
+        if (url.includes('subject_id=10')) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              available_teachers: [{ teacher_id: 20, name: 'Ms. Rao', sct_id: 'T20' }],
+              booked_count: 0,
+            }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ available_teachers: [], booked_count: 1 }),
+        });
+        return;
+      }
+
+      if (url.includes('action=save_config') && method === 'POST') {
+        const body = route.request().postDataJSON() as {
+          num_periods: number;
+          same_for_all_days?: boolean;
+        };
+        numPeriods = body.num_periods;
+        sameForAllDays = Boolean(body.same_for_all_days);
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, message: 'Config saved' }),
+        });
+        return;
+      }
+
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            school_id: 2,
+            class_id: 1,
+            section_id: 11,
+            config: { num_periods: numPeriods, same_for_all_days: sameForAllDays },
+            subjects: [
+              { subject_id: 10, subject_name: 'Mathematics' },
+              { subject_id: 11, subject_name: 'Physics' },
+            ],
+            entries,
+          }),
+        });
+        return;
+      }
+
+      if (method === 'POST') {
+        const body = route.request().postDataJSON() as {
+          day_of_week: string;
+          period_no: number;
+          subject_id: number;
+          teacher_id: number;
+        };
+        if (body.day_of_week === 'Tuesday') {
+          await route.fulfill({
+            status: 409,
+            contentType: 'application/json',
+            body: JSON.stringify({ success: false, message: 'Teacher already assigned elsewhere' }),
+          });
+          return;
+        }
+        entries.push({
+          id: 501,
+          school_id: 2,
+          class_id: 1,
+          section_id: 11,
+          day_of_week: body.day_of_week,
+          period_no: body.period_no,
+          subject_id: body.subject_id,
+          subject_name: 'Mathematics',
+          teacher_id: body.teacher_id,
+          teacher_name: 'Ms. Rao',
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, id: 501, message: 'Slot booked' }),
+        });
+        return;
+      }
+
+      if (method === 'DELETE') {
+        entries.length = 0;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, message: 'Slot removed' }),
+        });
+        return;
+      }
+
+      await route.abort('failed');
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Timetable' }).click();
+    await expect(page).toHaveURL(/\/admin\/timetable$/);
+    await expect(page.getByText('Period 1')).toBeVisible();
+
+    // Configuration change with confirmation
+    await page.getByRole('button', { name: /configure timetable/i }).click();
+    const cfgDialog = page.getByRole('dialog');
+    await cfgDialog.getByLabel(/periods per day/i).fill('3');
+    await cfgDialog.getByRole('button', { name: /save configuration/i }).click();
+    await cfgDialog.getByRole('button', { name: /confirm & save config/i }).click();
+    await expect(page.getByText('Period 3')).toBeVisible();
+
+    // Assign Monday Period 1
+    await page.getByRole('button', { name: /assign monday period 1/i }).click();
+    const assignDialog = page.getByRole('dialog');
+    await assignDialog.getByLabel(/^subject/i).selectOption('11');
+    await expect(assignDialog.getByText(/no free subject-specialized teachers/i)).toBeVisible();
+
+    await assignDialog.getByLabel(/^subject/i).selectOption('10');
+    await assignDialog.getByLabel(/available teacher/i).selectOption('20');
+    await assignDialog.getByRole('button', { name: /^assign slot$/i }).click();
+    await expect(page.getByText('Mathematics')).toBeVisible();
+
+    // Daily view switch
+    await page.getByRole('button', { name: /daily view/i }).click();
+    await expect(page.getByRole('tab', { name: 'Monday' })).toBeVisible();
+
+    // Remove slot
+    await page.getByRole('button', { name: /remove mathematics on monday period 1/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^remove slot$/i })
+      .click();
+    await expect(page.getByText('Mathematics')).toHaveCount(0);
+  });
+});

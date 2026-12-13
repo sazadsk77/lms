@@ -84,3 +84,7 @@ All notable project milestones and changes will be documented in this file.
 ### Added
 - MCQ management (`GET/POST/PUT/DELETE /mcqs.php`, `POST /mcqs.php?action=delete_video_mcqs`) integrated into `FolderExplorer` via `VideoMcqManagerDialog` and `McqFormDialog`.
 - Reusable non-repeating random quiz service (`getRandomQuiz`), `quizSessionStore` (`exclude_ids`/`pool_reset` with logout cleanup), and `QuizRunner` presentation components (`Local Quiz Preview` mode for admins).
+
+## [Phase 14] — 2026-12-14
+### Added
+- School Admin Timetable Management (`/admin/timetable`): Weekly Matrix & mobile-friendly Daily View, `TimetableConfigurationDialog` (1–12 periods + repeat mode with change confirmation), `AssignTimetableSlotDialog` (subject-first `available_teachers` & `409` conflict handling), `RemoveTimetableSlotDialog`, and reusable Student read-only timetable foundation (`useStudentTimetableQuery`, `TimetableDailySchedule`).

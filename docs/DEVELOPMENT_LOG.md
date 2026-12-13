@@ -306,3 +306,8 @@
 - **Files Modified**: `src/features/catalog/capabilities.ts`, `src/features/catalog/components/FolderExplorer.tsx`, `src/app/providers/AuthContext.tsx`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`72/72`, `71.64%` stmts / `74.78%` lines), `build` (`0`), `test:e2e` (`24/24` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
 - **Status**: `P13-T25` live backend verification `BLOCKED` awaiting dedicated non-production Superadmin, Admin & Student test accounts.
+
+## 2026-12-14 00:28 +05:30 — Phase 14 Timetable Management (`P14-T01`–`P14-T25` `VERIFIED`, `P14-T26` `BLOCKED`)
+- Created `src/api/contracts/timetable.ts`, `src/api/services/timetableService.ts`, `src/features/timetable/capabilities.ts`, `src/features/timetable/hooks/useTimetableQueries.ts`, `src/features/timetable/components/TimetableScheduleViews.tsx`, `TimetableConfigurationDialog.tsx`, `AssignTimetableSlotDialog.tsx`, `RemoveTimetableSlotDialog.tsx`, and `src/features/admin/AdminTimetablePage.tsx`; enabled `/admin/timetable` in `AdminRoutes.tsx` and `navigation.ts`.
+- Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`81/81`, `68.83%` stmts / `71.89%` lines), `build` (`0`, `10.12s`), `test:e2e` (`25/25`, `50.8s`), `npm audit` (`0`).
+- `P14-T26` live backend verification remains `BLOCKED` pending non-production test accounts / staging environment.

@@ -1,8 +1,8 @@
 {
   "project_name": "LMS v3",
   "project_version": "0.1.0",
-  "current_phase": "Phase 13",
-  "current_task": "P13-T25",
+  "current_phase": "Phase 14",
+  "current_task": "P14-T26",
   "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
@@ -26,10 +26,11 @@
     "P10-T01 through P10-T24: Catalog & Folder Management, Superadmin Master Library, School Admin Content Library, cycle-safe tree & move, ownership capabilities, deletion requests, and 60 unit + 21 Playwright tests",
     "P11-T01 through P11-T21: URL-Based Video Management, safe URL validation, Add/Details/Edit/Move/Delete video dialogs, thumbnail fallback, draft/published badges, and 65 unit + 22 Playwright tests",
     "P12-T01 through P12-T25: Student Access & Enrollments, /admin/enrollments, AssignAccessDialog, Student_access, fail-closed ac.php service, FolderExplorer & StudentManagement integration, and 69 unit + 23 Playwright tests",
-    "P13-T01 through P13-T24: MCQs & Quizzes, VideoMcqManagerDialog, McqFormDialog, single & bulk deletion, auto-publish sync, getRandomQuiz & quizSessionStore, QuizRunner, and 72 unit + 24 Playwright tests"
+    "P13-T01 through P13-T24: MCQs & Quizzes, VideoMcqManagerDialog, McqFormDialog, single & bulk deletion, auto-publish sync, getRandomQuiz & quizSessionStore, QuizRunner, and 72 unit + 24 Playwright tests",
+    "P14-T01 through P14-T25: Timetable Management, /admin/timetable, weekly matrix & daily view, configuration safety dialog, subject-first available_teachers, slot assignment & 409 conflict handling, slot removal, Student read-only foundation, and 81 unit + 25 Playwright tests"
   ],
   "pending_tasks": [
-    "Phase 14: Timetable management (awaiting explicit user authorization)"
+    "Phase 15: Student Learning Portal (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [
     "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)",
@@ -41,25 +42,27 @@
     "P10-T25: Live Catalog & Folder management verification (requires dedicated non-production Superadmin & Admin test accounts)",
     "P11-T22: Live URL-based video management verification (requires dedicated non-production Superadmin & Admin test accounts)",
     "P12-T26: Live Student access & enrollment verification (requires dedicated non-production Admin & Student test accounts)",
-    "P13-T25: Live MCQ & random quiz verification (requires dedicated non-production Superadmin, Admin & Student test accounts)"
+    "P13-T25: Live MCQ & random quiz verification (requires dedicated non-production Superadmin, Admin & Student test accounts)",
+    "P14-T26: Live Timetable verification (requires dedicated non-production Admin & Student test accounts)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Implemented Phase 13 MCQs and Quizzes (VideoMcqManagerDialog, McqFormDialog, single & bulk MCQ deletion, auto-publish lifecycle sync, getRandomQuiz, quizSessionStore, QuizRunner) inside FolderExplorer",
-  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 14 (Timetable management)",
+  "last_completed_action": "Implemented Phase 14 Timetable Management (/admin/timetable, weekly matrix & daily view, configuration safety, subject-first available_teachers, clash handling, slot removal, and Student read-only foundation)",
+  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 15 (Student Learning Portal)",
   "last_modified_files": [
-    "src/api/contracts/mcqs.ts",
-    "src/api/services/mcqService.ts",
-    "src/features/quizzes/quizSessionStore.ts",
-    "src/features/quizzes/components/QuizRunner.tsx",
-    "src/features/mcqs/hooks/useMcqQueries.ts",
-    "src/features/mcqs/components/McqFormDialog.tsx",
-    "src/features/mcqs/components/VideoMcqManagerDialog.tsx",
-    "src/features/catalog/capabilities.ts",
-    "src/features/catalog/components/FolderExplorer.tsx",
-    "src/app/providers/AuthContext.tsx",
-    "tests/unit/mcqsPhase13.test.tsx",
+    "src/api/contracts/timetable.ts",
+    "src/api/services/timetableService.ts",
+    "src/features/timetable/capabilities.ts",
+    "src/features/timetable/hooks/useTimetableQueries.ts",
+    "src/features/timetable/components/TimetableScheduleViews.tsx",
+    "src/features/timetable/components/TimetableConfigurationDialog.tsx",
+    "src/features/timetable/components/AssignTimetableSlotDialog.tsx",
+    "src/features/timetable/components/RemoveTimetableSlotDialog.tsx",
+    "src/features/admin/AdminTimetablePage.tsx",
+    "src/features/admin/AdminRoutes.tsx",
+    "src/app/config/navigation.ts",
+    "tests/unit/timetablePhase14.test.tsx",
     "tests/e2e/smoke.spec.ts",
-    "docs/phases/PHASE_13.md",
+    "docs/phases/PHASE_14.md",
     "docs/PROJECT_STATE.json",
     "docs/CURRENT_TASK.md",
     "docs/HANDOVER.md",
@@ -68,8 +71,8 @@
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "Phase 13 Implementation — MCQs and Quizzes (live backend verification BLOCKED)",
-  "last_test_status": "PASSED automated (72/72 vitest, 24/24 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
-  "git_commit": "feat: implement MCQ management and quiz foundation",
-  "updated_at": "2026-12-14T00:12:00+05:30"
+  "last_verified_checkpoint": "Phase 14 Implementation — Timetable Management (live backend verification BLOCKED)",
+  "last_test_status": "PASSED automated (81/81 vitest, 25/25 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
+  "git_commit": "feat: implement academic timetable management",
+  "updated_at": "2026-12-14T00:28:00+05:30"
 }
