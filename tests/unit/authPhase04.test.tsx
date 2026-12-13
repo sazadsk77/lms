@@ -88,7 +88,7 @@ describe('Phase 04 JWT utilities & AuthService', () => {
 
 describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
   it.each<[BackendRole, RegExp]>([
-    ['Superadmin', /superadmin dashboard/i],
+    ['Superadmin', /welcome, test account/i],
     ['admin', /school admin dashboard/i],
     ['student', /student dashboard/i],
   ])('authenticates %s and redirects to its portal', async (role, headingRegex) => {

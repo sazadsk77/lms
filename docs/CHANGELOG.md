@@ -34,3 +34,8 @@ All notable project milestones and changes will be documented in this file.
 - Security preflight (`d9ddc95`): upgraded `zod@^4.6.7`, `vitest@^5.1.2`, `@vitest/coverage-v8@^5.1.2` (`0` vulnerabilities in `npm audit` and `npm audit --omit=dev`).
 - Implemented centralized `authService` (`login.php`, `verify_token.php`, `me.php`, role-locked endpoints), `jwtUtils` (untrusted client structure/`exp` check), `AuthContext` state machine (in-memory JWT, monotonic epoch race guard, `401` expiry, `logout` cache clear, `SchoolContextState`), unified `LoginPage` + `RoleSelectionDialog` (`choose_role`), fail-closed `ProtectedRoute`, and `PortalShell` Sign Out.
 - Verified `33/33` Vitest unit/integration tests and `12/12` Playwright browser tests (isolated mocks). `P04-T16` live backend verification remains `BLOCKED` pending test accounts.
+
+### Phase 05 — Superadmin Portal (2026-12-13)
+- Implemented `GET /school_onboard.php` and `GET /index.php?action=get_content_groups` contracts, services, and user/school-scoped TanStack Query hooks (`useSuperadminQueries.ts`), registering `AuthProvider` token provider on shared `apiClient`.
+- Built `/superadmin/dashboard` (`SuperadminDashboardPage.tsx`) with authenticated welcome header, real-API KPI cards, `SchoolContextSelector` (with cache clear & query cancellation), `ContentSourceOverview`, and read-only `SchoolDirectoryPreview` (`DataTable`), enabling `Dashboard` in `PORTAL_NAVIGATION.Superadmin`.
+- Verified `38/38` Vitest unit/integration tests and `14/14` Playwright browser tests (isolated mocks). `P04-T16` and `P05-T11` live backend verification remain `BLOCKED`.

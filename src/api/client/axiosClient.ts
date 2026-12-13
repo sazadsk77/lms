@@ -5,7 +5,7 @@ import {
   isBusinessFailurePayload,
   normalizeApiError,
 } from '@/api/client/errorNormalizer';
-import { nullTokenProvider, type TokenProvider } from '@/api/client/tokenProvider';
+import { getActiveTokenProvider, type TokenProvider } from '@/api/client/tokenProvider';
 import { resolveApiUrl } from '@/api/client/urlResolver';
 
 export interface CreateApiClientOptions {
@@ -17,7 +17,8 @@ export interface CreateApiClientOptions {
 export function createApiClient(options: CreateApiClientOptions = {}): AxiosInstance {
   const baseUrl = (options.baseUrl ?? appEnv.apiBaseUrl).trim().replace(/\/+$/, '');
   const timeoutMs = options.timeoutMs ?? appEnv.apiTimeoutMs;
-  const tokenProvider = options.tokenProvider ?? nullTokenProvider;
+  const resolveTokenProvider = (): TokenProvider =>
+    options.tokenProvider ?? getActiveTokenProvider();
 
   const client = axios.create({
     baseURL: baseUrl,
@@ -29,7 +30,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): AxiosInst
   });
 
   client.interceptors.request.use((config) => {
-    const token = tokenProvider.getToken();
+    const token = resolveTokenProvider().getToken();
     if (token && token.trim().length > 0) {
       config.headers.set('Authorization', `Bearer ${token}`);
     }
@@ -56,7 +57,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): AxiosInst
     (error: unknown) => {
       const normalized = normalizeApiError(error);
       if (normalized.status === 401) {
-        tokenProvider.onUnauthorized?.();
+        resolveTokenProvider().onUnauthorized?.();
       }
       return Promise.reject(normalized);
     },

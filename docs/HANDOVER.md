@@ -1,16 +1,16 @@
 # Handover — LMS v3
 
-- **Last Updated**: `2026-12-13 22:27 +05:30`
-- **Current Phase**: `Phase 04` (`VERIFIED` implementation / `BLOCKED` on `P04-T16` live backend verification)
-- **Current Task**: `P04-T16` (`BLOCKED`)
-- **Last Verified Checkpoint**: `feat: implement unified LMS authentication and role guards` (following security preflight `d9ddc95`)
+- **Last Updated**: `2026-12-13 22:35 +05:30`
+- **Current Phase**: `Phase 05` (`VERIFIED` implementation / `BLOCKED` on `P05-T11` live verification)
+- **Current Task**: `P05-T11` (`BLOCKED`, alongside `P04-T16`)
+- **Last Verified Checkpoint**: `feat: implement Superadmin portal dashboard`
 
 ## Summary of Current State
-- **Security Preflight**: Resolved all `8` `npm audit` advisories (`zod@^4.6.7`, `vitest@^5.1.2`, `@vitest/coverage-v8@^5.1.2`); `0` vulnerabilities remain.
-- **Phase 04 Implementation**: Unified login (`POST /api/auth/login.php`), `choose_role` disambiguation (`RoleSelectionDialog`), in-memory JWT storage (`AuthContext`), `GET /api/auth/verify_token.php`, `GET /api/auth/me.php`, fail-closed `ProtectedRoute`, `401` `SESSION_EXPIRED` handling, `logout()` cache wipe, and `SchoolContextState` are implemented and verified with `33/33` Vitest unit/integration tests and `12/12` Playwright tests (isolated mocks).
-- **Blocker (`P04-T16`)**: Live authenticated backend verification is `BLOCKED` because no dedicated non-production test accounts or staging environment were provided.
+- Superadmin Portal (`/superadmin/dashboard`) implemented with `SchoolContextSelector`, `ContentSourceOverview` (`GET /index.php?action=get_content_groups`), `SchoolDirectoryPreview` (`GET /school_onboard.php`), and `useSuperadminQueries` (user/school-scoped query keys & cancellation).
+- Automated checks all passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`38/38`, `64.76%` statements), `test:e2e` (`14/14` in Chrome), `build` (`5.33s`), `npm audit` (`0` vulnerabilities).
+- **Outstanding Blockers**: `P04-T16` (live auth verification) and `P05-T11` (live Superadmin read verification) remain `BLOCKED` awaiting dedicated non-production test accounts.
 
 ## Exact Resume Instructions for Next Session
 1. Execute the 10-step Mandatory Session Startup Protocol in `AGENTS.md`.
-2. If dedicated non-production test accounts (`Superadmin`, `admin`, `student`) are provided, execute `P04-T16` (Stage B of `docs/API_TEST_PLAN.md`) and update Phase 04 to `COMPLETED`.
-3. Do not begin **Phase 05: Superadmin portal** without explicit user authorization.
+2. If dedicated non-production test accounts are provided, verify `P04-T16` and `P05-T11` against the backend.
+3. Do not begin **Phase 06: School onboarding and management** without explicit user authorization.

@@ -29,7 +29,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Dashboard',
       to: '/superadmin/dashboard',
       icon: LayoutDashboard,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'superadmin-schools',

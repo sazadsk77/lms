@@ -76,3 +76,9 @@
 - **Phase**: `Phase 04`
 - **Decision**: Store the backend-issued HS256 JWT strictly in in-memory React refs (`tokenRef`) rather than `localStorage` or `sessionStorage`.
 - **Rationale**: Eliminates persistent XSS token-theft exposure across browser reloads in the absence of backend `HttpOnly` cookie support. Page refresh returns to `UNAUTHENTICATED` cleanly.
+
+## DEC-012: Shared `activeTokenProvider` Registration for Feature API Services
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 05`
+- **Decision**: Register `AuthProvider`'s in-memory `TokenProvider` via `setActiveTokenProvider` so the singleton `apiClient` and all feature services (`superadminService`, etc.) share Bearer injection and `401` `onUnauthorized` handling without creating duplicate Axios instances.
+- **Rationale**: Keeps feature services clean, testable via `createSuperadminService(mockClient)`, and fail-closed (`nullTokenProvider`) outside `AuthProvider`.

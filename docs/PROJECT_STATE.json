@@ -1,8 +1,8 @@
 {
   "project_name": "LMS v3",
   "project_version": "0.1.0",
-  "current_phase": "Phase 04",
-  "current_task": "P04-T16",
+  "current_phase": "Phase 05",
+  "current_task": "P05-T11",
   "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
@@ -17,39 +17,39 @@
     "P02-T01 through P02-T14: Frontend architecture, dependencies, env, Axios client, contracts, roles, fail-closed router, providers, shells, tests, and security audit",
     "P03-T01 through P03-T15: Design tokens, themes, UI primitives, Form system, DataTable, PortalShell, role nav, auth UI, learning components, dev showcase, and responsive verification",
     "P04-PREFLIGHT: Resolved all 8 npm audit advisories (zod@^4.6.7, vitest@^5.1.2)",
-    "P04-T01 through P04-T15: Unified login, choose_role dialog, in-memory JWT session, verify_token/me integration, ProtectedRoute, logout/401 expiry, school context, and 33 unit + 12 Playwright tests"
+    "P04-T01 through P04-T15: Unified login, choose_role dialog, in-memory JWT session, verify_token/me integration, ProtectedRoute, logout/401 expiry, school context, and 33 unit + 12 Playwright tests",
+    "P05-T01 through P05-T10: Superadmin services, query hooks, dashboard, school directory preview, content source overview, context selector, and 38 unit + 14 Playwright tests"
   ],
   "pending_tasks": [
-    "Phase 05: Superadmin portal (awaiting Phase 04 runtime verification or explicit user authorization)"
+    "Phase 06: School onboarding and management (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [
-    "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)"
+    "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)",
+    "P05-T11: Live Superadmin read verification (requires dedicated non-production Superadmin test account)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Implemented Phase 04 authentication & role guards; passed 33/33 unit tests, 12/12 Playwright tests, build, lint, typecheck, and 0-vuln npm audit",
-  "next_action": "Request dedicated non-production test accounts for P04-T16 runtime verification or await explicit user authorization for Phase 05",
+  "last_completed_action": "Implemented Phase 05 Superadmin portal dashboard, context selector, school directory preview, and content source overview; passed 38/38 unit and 14/14 Playwright tests",
+  "next_action": "Provide dedicated non-production test accounts for P04-T16/P05-T11 or explicitly authorize Phase 06 (School onboarding and management)",
   "last_modified_files": [
-    "package.json",
-    "package-lock.json",
-    "src/features/auth/jwtUtils.ts",
-    "src/api/contracts/common.ts",
-    "src/api/contracts/auth.ts",
-    "src/api/services/authService.ts",
+    "src/api/client/tokenProvider.ts",
+    "src/api/client/axiosClient.ts",
     "src/app/providers/AuthContext.tsx",
-    "src/app/providers/AppProviders.tsx",
-    "src/app/router/ProtectedRoute.tsx",
-    "src/features/auth/LoginPage.tsx",
-    "src/features/auth/RoleSelectionDialog.tsx",
-    "src/layouts/PortalShell.tsx",
-    "tests/unit/designSystem.test.tsx",
+    "src/app/config/navigation.ts",
+    "src/api/contracts/superadmin.ts",
+    "src/api/services/superadminService.ts",
+    "src/features/superadmin/useSuperadminQueries.ts",
+    "src/features/superadmin/components/SchoolContextSelector.tsx",
+    "src/features/superadmin/components/ContentSourceOverview.tsx",
+    "src/features/superadmin/components/SchoolDirectoryPreview.tsx",
+    "src/features/superadmin/SuperadminDashboardPage.tsx",
+    "src/features/superadmin/SuperadminRoutes.tsx",
     "tests/unit/authPhase04.test.tsx",
+    "tests/unit/superadminPhase05.test.tsx",
     "tests/e2e/smoke.spec.ts",
-    "docs/phases/PHASE_04.md",
+    "docs/phases/PHASE_05.md",
     "docs/phases/README.md",
     "docs/MASTER_ROADMAP.md",
     "docs/ARCHITECTURE.md",
-    "docs/API_CONTRACT.md",
-    "docs/API_TEST_PLAN.md",
     "docs/SECURITY_CHECKLIST.md",
     "docs/DECISION_LOG.md",
     "docs/TEST_REPORT.md",
@@ -60,8 +60,8 @@
     "docs/PROJECT_STATE.json",
     "docs/HANDOVER.md"
   ],
-  "last_verified_checkpoint": "Phase 04 Implementation — Unified Login & JWT Auth (P04-T16 live runtime verification BLOCKED)",
-  "last_test_status": "PASSED automated (33/33 vitest, 12/12 playwright, build 0, audit 0); P04-T16 live backend BLOCKED",
-  "git_commit": "feat: implement unified LMS authentication and role guards",
-  "updated_at": "2026-12-13T22:27:00+05:30"
+  "last_verified_checkpoint": "Phase 05 Implementation — Superadmin Portal Dashboard (P04-T16 & P05-T11 live verification BLOCKED)",
+  "last_test_status": "PASSED automated (38/38 vitest, 14/14 playwright, build 0, audit 0); P04-T16 & P05-T11 live backend BLOCKED",
+  "git_commit": "feat: implement Superadmin portal dashboard",
+  "updated_at": "2026-12-13T22:35:00+05:30"
 }

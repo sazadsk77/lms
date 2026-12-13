@@ -11,7 +11,11 @@ import {
 import { isSupportedPortalRole } from '@/api/adapters/roleAdapter';
 import { createApiClient } from '@/api/client/axiosClient';
 import { ApiError } from '@/api/client/errorNormalizer';
-import type { TokenProvider } from '@/api/client/tokenProvider';
+import {
+  nullTokenProvider,
+  setActiveTokenProvider,
+  type TokenProvider,
+} from '@/api/client/tokenProvider';
 import type { AuthenticatedUserProfile, RoleChoiceOption } from '@/api/contracts/auth';
 import type { LoginRequest } from '@/api/contracts/common';
 import { createAuthService } from '@/api/services/authService';
@@ -132,7 +136,12 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
   });
 
   useEffect(() => {
+    setActiveTokenProvider({
+      getToken: () => tokenProviderRef.current.getToken(),
+      onUnauthorized: () => tokenProviderRef.current.onUnauthorized?.(),
+    });
     return () => {
+      setActiveTokenProvider(nullTokenProvider);
       inFlightControllerRef.current?.abort();
       pendingCredentialsRef.current = null;
       tokenRef.current = null;
@@ -350,11 +359,12 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
       if (role !== 'Superadmin') {
         return;
       }
+      void queryClient.cancelQueries();
+      clearPortalCache(queryClient);
       setSchoolContext({
         activeSchoolId: schoolId,
         isImpersonating: schoolId !== null,
       });
-      clearPortalCache(queryClient);
     },
     [queryClient, role],
   );

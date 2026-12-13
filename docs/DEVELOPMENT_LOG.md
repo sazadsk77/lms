@@ -202,3 +202,19 @@
 - **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`33/33` passed), `test:e2e` (`12/12` passed), `build` (`0`), `npm audit` (`0` vulnerabilities). Authenticated live backend verification (`P04-T16`) is **`BLOCKED`** awaiting dedicated non-production test accounts.
 - **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P04-T16` live backend verification).
 - **Next Recommended Action**: Request dedicated non-production test accounts (`Superadmin`, `admin`, `student`) to complete `P04-T16` or obtain explicit user authorization to proceed to Phase 05.
+
+---
+
+## Entry 008 — Phase 05 (`P05-T01` – `P05-T11`) Superadmin Portal
+- **Date & Time**: `2026-12-13 22:35 +05:30`
+- **Session Identifier**: `018e795f-caef-4035-b0bd-209aedf36b64`
+- **Phase Number**: `Phase 05`
+- **Task Identifier**: `P05-T01` through `P05-T11`
+- **Objective**: Implement operational Superadmin Portal (`/superadmin/dashboard`), typed Superadmin read services (`GET /school_onboard.php`, `GET /index.php?action=get_content_groups`), `SchoolContextSelector`, `ContentSourceOverview`, `SchoolDirectoryPreview`, `useSuperadminQueries`, enable Dashboard nav item, and add unit/integration + Playwright tests.
+- **Files Created**:
+  - `src/api/contracts/superadmin.ts`, `src/api/services/superadminService.ts`, `src/features/superadmin/useSuperadminQueries.ts`, `src/features/superadmin/components/{SchoolContextSelector.tsx,ContentSourceOverview.tsx,SchoolDirectoryPreview.tsx}`, `src/features/superadmin/SuperadminDashboardPage.tsx`, `tests/unit/superadminPhase05.test.tsx`, `docs/phases/PHASE_05.md`
+- **Files Modified**:
+  - `src/api/client/{tokenProvider.ts,axiosClient.ts}`, `src/app/providers/AuthContext.tsx`, `src/app/config/navigation.ts`, `src/features/superadmin/SuperadminRoutes.tsx`, `tests/unit/authPhase04.test.tsx`, `tests/e2e/smoke.spec.ts`, `docs/{ARCHITECTURE.md,CHANGELOG.md,CURRENT_TASK.md,DECISION_LOG.md,DEVELOPMENT_LOG.md,HANDOVER.md,MASTER_ROADMAP.md,PROJECT_STATE.json,SECURITY_CHECKLIST.md,SESSION_LOG.md,TEST_REPORT.md,phases/README.md}`
+- **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`38/38` passed, `64.76%` statements), `test:e2e` (`14/14` passed), `build` (`0`), `npm audit` (`0` vulnerabilities). Live backend verification (`P05-T11`) remains **`BLOCKED`** alongside `P04-T16`.
+- **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P05-T11` live backend verification).
+- **Next Recommended Action**: Provide dedicated non-production test accounts for `P04-T16` / `P05-T11` or explicitly authorize proceeding to Phase 06 (`School onboarding and management`).

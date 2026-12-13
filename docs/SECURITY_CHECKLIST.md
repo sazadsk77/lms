@@ -62,3 +62,11 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **Race Condition & Cache Isolation**: Monotonic `sessionEpochRef` + `AbortController` discards stale in-flight auth responses; `logout()` and `setSuperadminSchoolContext()` call `clearPortalCache(queryClient)`.
 - **Safe Redirects**: Redirect targets derive exclusively from `getRouteForRole(verifiedRole)` (`Superadmin` -> `/superadmin/dashboard`, `admin` -> `/admin/dashboard`, `student` -> `/student/dashboard`, `teacher`/`parent` -> `/unsupported-role`). No open redirect query param is followed.
 - **Remaining Backend Limitations**: No server-side logout/token revocation, no refresh-token endpoint, and `student_manage.php` remains `Admin Only` (`403` for Superadmin).
+
+---
+
+## Phase 05 Superadmin Security & Isolation Review (`2026-12-13`)
+- **Superadmin-Only Route**: `/superadmin/dashboard` is guarded by `ProtectedRoute allowedRoles={['Superadmin']}`; verified `student` role is denied (`/unauthorized`) in both unit and Playwright tests.
+- **No `Admin Only` API Usage**: `student_manage.php` is not called in the Superadmin portal.
+- **Context Isolation**: `setSuperadminSchoolContext` cancels in-flight queries (`queryClient.cancelQueries()`) and clears cached queries (`clearPortalCache(queryClient)`); `useSuperadminContentGroupsQuery` keys cache by `{ role, userId, schoolId }`.
+- **No Impersonation Simulation**: Selecting a school only passes documented `school_id` query parameters to supported Superadmin read endpoints and never alters `Superadmin` role or generates school JWTs.

@@ -70,3 +70,8 @@ tests/
 - `src/api/services/authService.ts`: Typed boundary for `login.php`, `verify_token.php`, `me.php`, and role-locked login endpoints.
 - `src/features/auth/jwtUtils.ts`: Client-side structural & `exp` check only; backend `verify_token.php` remains authoritative.
 - `src/app/providers/AuthContext.tsx`: In-memory JWT storage (`tokenRef`), monotonic `sessionEpochRef` + `AbortController` concurrency guard, transient `pendingCredentialsRef` cleared on completion/cancellation/unmount, `401` `SESSION_EXPIRED` handling, `logout()` cache wipe (`clearPortalCache`), and `SchoolContextState` foundation.
+
+## 6. Phase 05 Superadmin Portal & Shared Token Provider (`2026-12-13`)
+- `src/api/client/tokenProvider.ts` & `axiosClient.ts`: Shared `apiClient` now resolves `getActiveTokenProvider()` registered by `AuthProvider`, so all feature services inherit Bearer JWT injection and `401` expiry handling cleanly.
+- `src/api/contracts/superadmin.ts` & `src/api/services/superadminService.ts`: Conservative parsers & typed read services for `GET /school_onboard.php` and `GET /index.php?action=get_content_groups` (never treating missing counts as zero).
+- `src/features/superadmin/*`: `SuperadminDashboardPage`, `SchoolContextSelector`, `ContentSourceOverview`, `SchoolDirectoryPreview`, and `useSuperadminQueries` with user/school-scoped query keys and query cancellation on context change.

@@ -7,4 +7,5 @@ Active 18-phase roadmap (`Phase 00`–`Phase 17` in [MASTER_ROADMAP.md](../MASTE
 - [PHASE_02.md](./PHASE_02.md) — Frontend architecture and initialization (`COMPLETED`)
 - [PHASE_03.md](./PHASE_03.md) — Premium UI/UX design system (`COMPLETED`)
 - [PHASE_04.md](./PHASE_04.md) — Unified login and JWT authentication (`VERIFIED` implementation; `P04-T16` runtime verification `BLOCKED` awaiting test accounts)
-- Phases `05`–`17` specifications will be created as each preceding phase passes its Phase Completion Gate and receives explicit user authorization.
+- [PHASE_05.md](./PHASE_05.md) — Superadmin portal (`VERIFIED` implementation; `P05-T11` live verification `BLOCKED` awaiting test accounts)
+- Phases `06`–`17` specifications will be created as each preceding phase passes its Phase Completion Gate and receives explicit user authorization.

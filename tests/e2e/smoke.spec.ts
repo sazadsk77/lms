@@ -68,6 +68,22 @@ async function mockAuthEndpoints(
       }),
     });
   });
+
+  await page.route('**/lms_v3/school_onboard.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ schools: [] }),
+    });
+  });
+
+  await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ groups: [] }),
+    });
+  });
 }
 
 test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
@@ -185,4 +201,87 @@ test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
       expect(hasOverflow).toBe(false);
     });
   }
+});
+
+test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
+  test('renders Superadmin dashboard, directory, content groups, context switch, dark mode, and mobile layout', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'Superadmin');
+
+    await page.route('**/lms_v3/school_onboard.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          schools: [
+            {
+              school_id: 1,
+              school_name: 'Horizon Public School',
+              shortcode: 'HPS',
+              managed_by: 'Dr. Nair',
+              mobile_no: '9000000001',
+              include_superadmin_content: 1,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          groups: [
+            { id: 'sa', name: 'Master Library', owner: 'Superadmin' },
+            {
+              id: 's1',
+              name: 'Horizon Content',
+              school_id: 1,
+              school_name: 'Horizon Public School',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('super1');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /welcome, test superadmin/i })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Horizon Public School' })).toBeVisible();
+    await expect(page.getByText('Master Library').first()).toBeVisible();
+
+    await page.getByLabel('School Context').selectOption('1');
+    await expect(page.getByRole('cell', { name: 'Horizon Public School' })).toBeVisible();
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+
+  test('denies student role access to /superadmin/dashboard', async ({ page }) => {
+    await mockAuthEndpoints(page, 'student');
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('ADM01');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/student\/dashboard$/);
+
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/superadmin/dashboard');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();
+  });
 });

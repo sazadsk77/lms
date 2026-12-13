@@ -69,3 +69,16 @@
 - **Playwright Browser Tests (`npm run test:e2e`)**: `PASSED` (`12/12` tests passed in `37.9s` via `channel: 'chrome'` with isolated `/api/auth/*` network mocks).
 - **Production Build (`npm run build`)**: `PASSED` (`2294` modules transformed, built in `5.39s`, `BUILD_EXIT=0`).
 - **Authenticated Live Backend Verification (`P04-T16`)**: **`BLOCKED`** — No dedicated non-production test accounts or staging environment provided; live `login.php`, `verify_token.php`, and `me.php` payloads remain `UNVERIFIED` against the production server.
+
+---
+
+## Phase 05 Verification (`P05-T01` – `P05-T11`)
+- **Date**: `2026-12-13 22:35 +05:30`
+- **Formatting (`npm run format:check`)**: `PASSED` (`EXIT=0`).
+- **Typecheck (`npm run typecheck`)**: `PASSED` (`EXIT=0`).
+- **Lint (`npm run lint`)**: `PASSED` (`EXIT=0`).
+- **Unit & Integration Tests (`npm run test:coverage`)**: `PASSED` (`7` test files, `38/38` tests passed; `64.76%` statements / `66.00%` lines overall). Uses isolated mocks.
+- **Playwright Browser Tests (`npm run test:e2e`)**: `PASSED` (`14/14` tests passed in `8.4s` via `channel: 'chrome'` using isolated network mocks, covering Superadmin dashboard, directory preview, content groups, context switch, dark mode, `360x800` mobile layout, and student denial).
+- **Production Build (`npm run build`)**: `PASSED` (`2303` modules, built in `5.33s`, `BUILD_EXIT=0`).
+- **Dependency Audit (`npm audit` & `npm audit --omit=dev`)**: `PASSED` (`0` vulnerabilities in both).
+- **Live Backend Verification (`P05-T11`)**: **`BLOCKED`** — Dedicated non-production Superadmin credentials unavailable (`P04-T16` blocker preserved); `GET /school_onboard.php` and `GET /index.php?action=get_content_groups` runtime payloads remain `UNVERIFIED`.
