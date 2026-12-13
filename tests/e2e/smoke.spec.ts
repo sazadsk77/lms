@@ -511,3 +511,278 @@ test.describe('LMS v3 Phase 07 School Admin Portal Verification', () => {
     await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();
   });
 });
+
+test.describe('Phase 08 Student and Teacher Management', () => {
+  test('manages students, onboarding, reassignment, and promotions with fail-closed isolation', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    const students = [
+      {
+        student_id: 101,
+        name: 'Aarav Sharma',
+        adm_id: '00123',
+        class_id: 1,
+        class_name: 'Grade 6',
+        section_id: 11,
+        section_name: 'A',
+        parent_id: 50,
+        parent_name: 'Rajesh Sharma',
+      },
+    ];
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      const method = route.request().method();
+      const url = route.request().url();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            students,
+            classes: [
+              { class_id: 1, class_name: 'Grade 6' },
+              { class_id: 2, class_name: 'Grade 7' },
+            ],
+            sections: [
+              { section_id: 11, name: 'A', class_id: 1 },
+              { section_id: 21, name: 'B', class_id: 2 },
+            ],
+          }),
+        });
+        return;
+      }
+      if (method === 'PUT') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      if (method === 'POST' && url.includes('action=promote')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, promoted_count: 1, skipped_count: 0 }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/onboard_student.php*', async (route) => {
+      const method = route.request().method();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            classes: [{ class_id: 1, class_name: 'Grade 6' }],
+            sections: [{ section_id: 11, name: 'A', class_id: 1 }],
+            parents: [{ parent_id: 50, name: 'Rajesh Sharma', mobile_no: '9000000001' }],
+            next_adm_id: '00124',
+          }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        students.push({
+          student_id: 102,
+          name: 'Diya Nair',
+          adm_id: '00124',
+          class_id: 1,
+          class_name: 'Grade 6',
+          section_id: 11,
+          section_name: 'A',
+          parent_id: 50,
+          parent_name: 'Rajesh Sharma',
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          teachers: [],
+          subjects: [{ subject_id: 3, subject_name: 'Physics' }],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Students' }).click();
+    await expect(page).toHaveURL(/\/admin\/students$/);
+    await expect(page.getByText('Aarav Sharma')).toBeVisible();
+
+    // Onboard student with existing parent
+    await page.getByRole('button', { name: /add student/i }).click();
+    const onboardDialog = page.getByRole('dialog');
+    await onboardDialog.getByLabel(/student name/i).fill('Diya Nair');
+    await onboardDialog.getByLabel(/^class/i).selectOption('1');
+    await onboardDialog.getByLabel(/^section/i).selectOption('11');
+    await onboardDialog.getByLabel(/link existing parent/i).click();
+    await onboardDialog.getByRole('combobox', { name: /existing parent/i }).selectOption('50');
+    await onboardDialog.getByRole('button', { name: /^onboard student$/i }).click();
+    await expect(page.getByText('Diya Nair', { exact: true })).toBeVisible();
+
+    // Details dialog
+    await page.getByRole('button', { name: /view details for aarav sharma/i }).click();
+    await expect(page.getByRole('dialog').getByText('Rajesh Sharma')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+
+    // Promote selected with confirmation
+    await page.getByRole('checkbox', { name: /select row 101/i }).click();
+    await page.getByRole('button', { name: /promote selected/i }).click();
+    const promoteDialog = page.getByRole('dialog');
+    await promoteDialog.getByLabel(/target class/i).selectOption('2');
+    await promoteDialog.getByLabel(/target section/i).selectOption('21');
+    await promoteDialog.getByRole('button', { name: /review promotion/i }).click();
+    await promoteDialog.getByRole('button', { name: /confirm promotion/i }).click();
+    await expect(page.getByText(/promoted: 1/i)).toBeVisible();
+  });
+
+  test('manages teachers directory and teacher onboarding', async ({ page }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    const teachers = [
+      {
+        teacher_id: 7,
+        name: 'Prof. Iyer',
+        sct_id: '007',
+        subject_id: 3,
+        subject_name: 'Physics',
+        qualification: 'M.Sc',
+      },
+    ];
+
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      const method = route.request().method();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            teachers,
+            subjects: [{ subject_id: 3, subject_name: 'Physics' }],
+            next_sct_id: '008',
+          }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        teachers.push({
+          teacher_id: 8,
+          name: 'Dr. Sen',
+          sct_id: '008',
+          subject_id: 3,
+          subject_name: 'Physics',
+          qualification: 'Ph.D',
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Teachers' }).click();
+    await expect(page).toHaveURL(/\/admin\/teachers$/);
+    await expect(page.getByText('Prof. Iyer')).toBeVisible();
+
+    await page.getByRole('button', { name: /add teacher/i }).click();
+    const teacherDialog = page.getByRole('dialog');
+    await teacherDialog.getByLabel(/teacher name/i).fill('Dr. Sen');
+    await teacherDialog.getByLabel(/mobile number/i).fill('9777777771');
+    await teacherDialog.getByLabel(/^subject/i).selectOption('3');
+    await teacherDialog.getByLabel(/qualification/i).fill('Ph.D');
+    await teacherDialog.getByRole('button', { name: /^onboard teacher$/i }).click();
+    await expect(page.getByText('Dr. Sen', { exact: true })).toBeVisible();
+  });
+});

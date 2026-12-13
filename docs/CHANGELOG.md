@@ -50,3 +50,9 @@ All notable project milestones and changes will be documented in this file.
 - Implemented `admin.ts` contracts, `adminService.ts` (`student_manage.php`, `onboard_teacher.php`, `onboard_class.php`, `sections.php`, `list_delete_requests`, and reused `get_content_groups`), and school-scoped `useAdminDashboardQueries`.
 - Built `/admin/dashboard` (`AdminDashboardPage.tsx`) with authenticated school identity lock, academic KPI cards (`Unavailable` when missing, never fabricated zeros), PII-minimized `AdminStudentPreview`, `AdminTeacherPreview`, `AdminAcademicOverview`, `AdminDeleteRequestsSummary`, and reused `ContentSourceOverview`, enabling `Dashboard` in `PORTAL_NAVIGATION.admin`.
 - Verified `47/47` Vitest unit/integration tests and `16/16` fail-closed Playwright tests (`0` `npm audit` vulnerabilities). Live verification (`P07-T16`) remains `BLOCKED`.
+
+## [0.1.0-phase08] — 2026-12-13
+### Added
+- School Admin Student Management (`/admin/students`) with class/section filtering, search, onboarding (`POST /onboard_student.php`), existing/new parent linking, read-only details, reassignment (`PUT /student_manage.php`), 3-mode promotion (`POST /student_manage.php?action=promote`), and bulk selection safety.
+- School Admin Teacher Management (`/admin/teachers`) with subject filtering, search, onboarding (`POST /onboard_teacher.php`), and read-only details.
+- Enabled `Students` and `Teachers` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.

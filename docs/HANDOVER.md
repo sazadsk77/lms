@@ -1,16 +1,16 @@
 # Handover — LMS v3
 
-- **Last Updated**: `2026-12-13 22:50 +05:30`
-- **Current Phase**: `Phase 07` (`VERIFIED` implementation / `BLOCKED` on `P07-T16` live verification)
-- **Current Task**: `P07-T16` (`BLOCKED`, alongside `P04-T16`, `P05-T11`, `P06-T16`)
-- **Last Verified Checkpoint**: `feat: implement school admin portal dashboard`
+- **Last Updated**: `2026-12-13 23:03 +05:30`
+- **Current Phase**: `Phase 08` (`VERIFIED` implementation / `BLOCKED` on `P08-T21` live verification)
+- **Current Task**: `P08-T21` (`BLOCKED`, alongside `P04-T16`, `P05-T11`, `P06-T16`, `P07-T16`)
+- **Last Verified Checkpoint**: `feat: implement student teacher and parent management`
 
 ## Summary of Current State
-- School Admin Portal (`/admin/dashboard`) implemented with school-locked identity, academic KPIs, PII-minimized `AdminStudentPreview`, `AdminTeacherPreview`, `AdminAcademicOverview`, `AdminDeleteRequestsSummary`, and reused `ContentSourceOverview`, enabling `Dashboard` in `PORTAL_NAVIGATION.admin`.
-- Automated checks all passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`47/47`, `69.87%` stmts / `72.23%` lines), `build` (`6.30s`), `test:e2e` (`16/16` fail-closed), `npm audit` (`0` vulnerabilities).
-- **Outstanding Blockers**: `P04-T16`, `P05-T11`, `P06-T16`, and `P07-T16` remain `BLOCKED` awaiting dedicated non-production test accounts or staging environment.
+- School Admin Student Management (`/admin/students`) and Teacher Management (`/admin/teachers`) implemented with onboarding, parent linking (existing/new), read-only details, reassignment (`PUT /student_manage.php`), 3-mode promotion (`single`, `selected`, `class`), bulk selection safety, and `Students` / `Teachers` enabled in `PORTAL_NAVIGATION.admin`.
+- Automated checks all passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`52/52`, `72.31%` stmts / `74.65%` lines), `build` (`7.25s`), `test:e2e` (`18/18` fail-closed), `npm audit` (`0` vulnerabilities).
+- **Outstanding Blockers**: `P04-T16`, `P05-T11`, `P06-T16`, `P07-T16`, and `P08-T21` remain `BLOCKED` awaiting dedicated non-production test accounts or staging environment.
 
 ## Exact Resume Instructions for Next Session
 1. Execute the 10-step Mandatory Session Startup Protocol in `AGENTS.md`.
-2. If dedicated staging/non-production test accounts are provided, verify live auth, Superadmin, school management, and Admin read endpoints.
-3. Do not begin **Phase 08: Student, teacher and parent management** without explicit user authorization.
+2. If dedicated staging/non-production test accounts are provided, verify live auth, Superadmin, school management, and Admin student/teacher endpoints.
+3. Do not begin **Phase 09: Classes and sections** without explicit user authorization.

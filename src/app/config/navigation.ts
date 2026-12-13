@@ -59,14 +59,14 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Students',
       to: '/admin/students',
       icon: GraduationCap,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-teachers',
       label: 'Teachers',
       to: '/admin/teachers',
       icon: Users,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-classes',

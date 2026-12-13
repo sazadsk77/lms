@@ -250,3 +250,13 @@
 - **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`47/47` passed, `69.87%` stmts / `72.23%` lines), `build` (`0`), `test:e2e` (`16/16` passed, fail-closed), `npm audit` (`0` vulns). Live verification (`P07-T16`) remains **`BLOCKED`** alongside `P04-T16`, `P05-T11`, `P06-T16`.
 - **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P07-T16` live backend verification).
 - **Next Recommended Action**: Provide dedicated non-production test accounts for live verification or explicitly authorize proceeding to Phase 08 (`Student, teacher and parent management`).
+
+---
+
+## 2026-12-13 23:03 +05:30 — Phase 08 Implementation (`P08-T01`–`P08-T20` VERIFIED, `P08-T21` BLOCKED)
+- **Objective**: Implement School Admin Student Management (`/admin/students`) and Teacher Management (`/admin/teachers`) strictly scoped to documented OpenAPI operations.
+- **Files Created**: `src/api/contracts/students.ts`, `src/api/contracts/teachers.ts`, `src/api/services/studentService.ts`, `src/api/services/teacherService.ts`, `src/features/admin/students/*`, `src/features/admin/teachers/*`, `tests/unit/adminPhase08.test.tsx`, `docs/phases/PHASE_08.md`.
+- **Files Modified**: `src/features/admin/AdminRoutes.tsx`, `src/app/config/navigation.ts`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
+- **Endpoints Integrated**: `GET /student_manage.php`, `PUT /student_manage.php`, `POST /student_manage.php?action=promote`, `GET /onboard_student.php`, `POST /onboard_student.php`, `GET /onboard_teacher.php`, `POST /onboard_teacher.php`. (`GET /parent_api.php` contract preserved, not called from Admin portal.)
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`52/52` passed, `72.31%` stmts / `74.65%` lines), `build` (`0`), `test:e2e` (`18/18` passed with fail-closed production API guard), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
+- **Status**: `P08-T21` live backend verification `BLOCKED` awaiting dedicated non-production Admin test account.

@@ -108,3 +108,15 @@
 - **Playwright Browser Tests (`npm run test:e2e`)**: `PASSED` (`16/16` tests passed in `12.9s` via `channel: 'chrome'` with fail-closed `https://lms.childinfo.in/lms_v3/**` guard active).
 - **Dependency Audit (`npm audit` & `npm audit --omit=dev`)**: `PASSED` (`0` vulnerabilities in both).
 - **Live Backend Verification (`P07-T16`)**: **`BLOCKED`** — Dedicated non-production `admin` credentials unavailable (`P04-T16`, `P05-T11`, `P06-T16` blockers preserved).
+
+---
+
+## Phase 08 Automated Verification (2026-12-13 23:03 +05:30)
+- `npm run format:check`: PASSED (exit `0`)
+- `npm run typecheck`: PASSED (exit `0`)
+- `npm run lint`: PASSED (exit `0`)
+- `npm run test:coverage`: PASSED — `10/10` test files, `52/52` tests (`72.31%` statements, `59.09%` branches, `68.44%` functions, `74.65%` lines)
+- `npm run build`: PASSED (exit `0`, built in `7.25s`)
+- `npm run test:e2e`: PASSED — `18/18` Playwright Chromium tests with fail-closed production API guard
+- `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
+- **Live Backend Verification (`P08-T21`)**: `BLOCKED` — requires dedicated non-production Admin test account / staging environment.
