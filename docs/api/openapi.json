@@ -1,0 +1,1151 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LMS v3 Multi-School Platform API",
+    "version": "3.0.0",
+    "description": "Complete REST API documentation for LMS v3.\n\n### Authentication Guide\n1. Call `POST /api/auth/login.php` with `username` (Admission ID or registered Mobile Number) and `password`.\n2. Copy the returned `token` and click **Authorize** above (`Bearer <token>`) to test protected endpoints.\n3. All data endpoints enforce HS256 JWT authentication via `Authorization: Bearer <token>` (or `?token=<jwt>`). Missing, expired, or mismatched tokens immediately return `HTTP 401`.\n\n### Role Scopes\n- **Superadmin**: Platform-wide governance, school onboarding, impersonation (`?school_id=...`), Master Library (`?owner=Superadmin` or `?owner=<school_name>`), bulk video MCQ deletion.\n- **admin** (School Admin): Full school management (classes, sections, timetable, student/teacher onboarding, student promotion/reassignment, enrollments, folder approvals, bulk video MCQ deletion, catalog CRUD).\n- **teacher**: Class & section content authoring, topic MCQs, folder delete requests, personal timetable.\n- **parent**: School-isolated view of linked children, child courses, MCQs, and timetable.\n- **student**: Class & enrolled folders, published video lectures, non-repeating 5-question MCQ practice, and timetable."
+  },
+  "servers": [
+    {
+      "url": "/lms_v3",
+      "description": "Current XAMPP Apache Host (/lms_v3)"
+    },
+    {
+      "url": "http://localhost/lms_v3",
+      "description": "Local XAMPP Apache Server"
+    }
+  ],
+  "tags": [
+    { "name": "Authentication", "description": "Multi-role login, JWT verification, and profile endpoints" },
+    { "name": "Catalog & Folders", "description": "Content groups, folder trees, CRUD, move, and teacher deletion approval workflow" },
+    { "name": "Videos & Access Control", "description": "Video CRUD, move, student folder enrollment, and ac.php permission check" },
+    { "name": "MCQs & Quizzes", "description": "Topic MCQ authoring (Draft -> Published lifecycle), random 5-question non-repeating quiz draw, and Admin/Superadmin video MCQ deletion" },
+    { "name": "Timetable", "description": "Period configuration, clash-free subject-teacher availability, weekly matrix CRUD" },
+    { "name": "Schools, Classes & Sections", "description": "School onboarding, shared-content toggle, class creation, and section management" },
+    { "name": "Students, Teachers & Parents", "description": "Student/parent onboarding, teacher onboarding, and parent school/children APIs" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Paste the JWT returned from `/api/auth/login.php`"
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "Success": { "type": "boolean", "example": false },
+          "success": { "type": "boolean", "example": false },
+          "message": { "type": "string", "example": "Unauthorized: Missing, expired, or mismatched JWT token." }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": { "type": "string", "description": "Student Admission ID or Mobile Number", "example": "9618164396" },
+          "password": { "type": "string", "format": "password", "example": "Lms@123" },
+          "role": {
+            "type": "string",
+            "enum": ["student", "parent", "teacher", "admin", "Superadmin"],
+            "description": "Optional explicit role filter (used when a mobile belongs to multiple roles)"
+          }
+        }
+      },
+      "LoginSuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "token": { "type": "string", "description": "HS256 JWT valid for 7 days" },
+          "role": { "type": "string", "example": "admin" },
+          "user": { "type": "object" },
+          "schools": { "type": "array", "items": { "type": "object" }, "description": "Populated for parent accounts" }
+        }
+      }
+    }
+  },
+  "security": [{ "BearerAuth": [] }],
+  "paths": {
+    "/api/auth/login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Unified Multi-Role Login",
+        "description": "Authenticates Student (`adm_id`), Parent, Teacher, School Admin, or Superadmin. Returns either a JWT + user profile OR `choose_role: true` if one mobile number matches multiple roles with the same password.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated or role-chooser response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginSuccessResponse" } } }
+          },
+          "400": { "description": "Missing credentials or invalid role" },
+          "401": { "description": "Account not found or incorrect password" }
+        }
+      }
+    },
+    "/api/auth/verify_token.php": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Verify JWT Token & Optional Claims",
+        "description": "Validates HS256 JWT signature and expiration. Also checks optional expected claims (`expected_id`, `expected_role`, `expected_username`, `expected_school_id`). Exits with `401` on mismatch.",
+        "parameters": [
+          { "name": "token", "in": "query", "schema": { "type": "string" }, "description": "Optional JWT if not sent in Authorization header" },
+          { "name": "expected_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "expected_role", "in": "query", "schema": { "type": "string" } },
+          { "name": "expected_username", "in": "query", "schema": { "type": "string" } },
+          { "name": "expected_school_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token valid",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "valid": true,
+                  "message": "Token verified successfully.",
+                  "claims": { "id": 3, "role": "admin", "school_id": 3, "exp": 1797200000 },
+                  "expires_at": 1797200000
+                }
+              }
+            }
+          },
+          "401": { "description": "Token missing, expired, signature mismatch, or claim mismatch" }
+        }
+      },
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Verify JWT Token via JSON Body",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": { "type": "string" },
+                  "expected_id": { "type": "integer" },
+                  "expected_role": { "type": "string" },
+                  "expected_username": { "type": "string" },
+                  "expected_school_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token verified" },
+          "401": { "description": "Missing, invalid, expired, or mismatched token" }
+        }
+      }
+    },
+    "/api/auth/me.php": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get Current Authenticated User Profile",
+        "description": "Decodes Bearer JWT and returns fresh role-specific profile fields (including assigned classes/sections for teachers).",
+        "responses": {
+          "200": { "description": "User profile returned" },
+          "401": { "description": "Invalid or expired token" },
+          "404": { "description": "User record not found" }
+        }
+      }
+    },
+    "/api/auth/student_login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Role-Locked Student Login",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "Student JWT + profile" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/auth/teacher_login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Role-Locked Teacher Login",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "Teacher JWT + profile" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/auth/admin_login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Role-Locked School Admin Login",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "Admin JWT + profile" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/auth/parent_login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Role-Locked Parent Login",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "Parent JWT + linked schools" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/auth/superadmin_login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Role-Locked Superadmin Login",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "Superadmin JWT + profile" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=get_content_groups": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "List Content Source Groups (Superadmin & Schools)",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" }, "description": "Optional school filter (Superadmin impersonation)" },
+          { "name": "stu_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Content group cards with counts" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=get_tree": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Browse Folders & Videos inside a Folder",
+        "description": "Use `folder_id=0` for root folders/classes. Pass `owner=Superadmin` or `owner=<SchoolName>` inside Superadmin Master Library to keep Superadmin and school trees isolated.",
+        "parameters": [
+          { "name": "folder_id", "in": "query", "required": true, "schema": { "type": "integer", "default": 0 } },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "teacher_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "stu_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "owner", "in": "query", "schema": { "type": "string" }, "description": "Superadmin or School Name" }
+        ],
+        "responses": {
+          "200": { "description": "Subfolders (`folders`) and videos (`videos`) filtered for caller scope" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Student folder access denied" }
+        }
+      }
+    },
+    "/index.php?action=student_login": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Get Student Assigned Class & Enrolled Folders",
+        "description": "Returns the student's implicit class folder + any extra enrolled courses. If only the student's single class folder is assigned, returns `expanded_single_class: true` with subject folders directly.",
+        "parameters": [
+          { "name": "stu_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "owner", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Assigned folders & top-level videos" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=list_all_folders": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "List All Hierarchical Folder Paths (Dropdowns)",
+        "parameters": [
+          { "name": "root_only", "in": "query", "schema": { "type": "integer", "enum": [0, 1] } },
+          { "name": "school_only", "in": "query", "schema": { "type": "integer", "enum": [0, 1] } },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "teacher_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "owner", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Flattened folder list with `full_path`" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=list_classes": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "List Classes (Optionally Filtered by School)",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Array of classes (`id`, `class`, `folder_id`, `School_id`)" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=create_folder_meta": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Get Classes & Teachers Metadata for Folder Modal",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "teacher_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Available classes & teachers" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=create_folder": {
+      "post": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Create Folder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["folder_name"],
+                "properties": {
+                  "folder_name": { "type": "string", "example": "Algebra Unit 1" },
+                  "parent_folder_id": { "type": "integer", "nullable": true, "example": 1 },
+                  "thumbnail_url": { "type": "string", "nullable": true },
+                  "class_id": { "type": "integer", "example": 1 },
+                  "school_id": { "type": "integer", "example": 1 },
+                  "teacher_id": { "type": "integer", "example": 0 },
+                  "created_by": { "type": "string", "example": "Rcm school" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Folder created" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=update_folder": {
+      "put": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Rename Folder",
+        "parameters": [{ "name": "folder_id", "in": "query", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["folder_name"],
+                "properties": {
+                  "folder_name": { "type": "string" },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Folder renamed" }, "401": { "description": "Unauthorized" }, "403": { "description": "Permission denied" } }
+      }
+    },
+    "/index.php?action=move_folder": {
+      "put": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Move Folder to Another Parent",
+        "parameters": [{ "name": "folder_id", "in": "query", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parent_folder_id": { "type": "integer", "nullable": true },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Folder moved" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/index.php?action=folder": {
+      "delete": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Delete Folder (Admin / Superadmin)",
+        "parameters": [{ "name": "folder_id", "in": "query", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Folder deleted" }, "401": { "description": "Unauthorized" }, "403": { "description": "Permission denied" } }
+      }
+    },
+    "/index.php?action=request_delete_folder": {
+      "post": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Submit Teacher Folder Deletion Request",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["folder_id"],
+                "properties": {
+                  "folder_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" },
+                  "teacher_name": { "type": "string" },
+                  "school_id": { "type": "integer" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Request created" }, "409": { "description": "Already pending" } }
+      }
+    },
+    "/index.php?action=list_delete_requests": {
+      "get": {
+        "tags": ["Catalog & Folders"],
+        "summary": "List Teacher Deletion Requests",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Deletion request rows" } }
+      }
+    },
+    "/index.php?action=approve_delete_folder": {
+      "post": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Approve Folder Deletion Request & Permanently Delete",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request_id"],
+                "properties": {
+                  "request_id": { "type": "integer" },
+                  "school_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Approved and deleted" }, "404": { "description": "Request not found" } }
+      }
+    },
+    "/index.php?action=reject_delete_folder": {
+      "post": {
+        "tags": ["Catalog & Folders"],
+        "summary": "Reject Folder Deletion Request",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request_id"],
+                "properties": { "request_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Request rejected" } }
+      }
+    },
+    "/index.php?action=add_video": {
+      "post": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Add Video Lecture (Starts in Draft Until >= 1 MCQ Added)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "video_url", "folder_id"],
+                "properties": {
+                  "title": { "type": "string", "example": "Lecture 1: Motion" },
+                  "video_url": { "type": "string", "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+                  "folder_id": { "type": "integer", "example": 12 },
+                  "thumbnail_url": { "type": "string", "nullable": true },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" },
+                  "created_by": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Video created in draft state (`video_id` returned)" } }
+      }
+    },
+    "/index.php?action=update_video": {
+      "put": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Update Video Title, URL, and/or Thumbnail",
+        "parameters": [{ "name": "folder_id", "in": "query", "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["video_id"],
+                "properties": {
+                  "video_id": { "type": "integer" },
+                  "title": { "type": "string" },
+                  "video_url": { "type": "string" },
+                  "thumbnail_url": { "type": "string" },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Video updated" }, "400": { "description": "Validation error" }, "404": { "description": "Video not found" } }
+      }
+    },
+    "/index.php?action=move_video": {
+      "put": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Move Video to Another Folder",
+        "parameters": [{ "name": "target_folder_id", "in": "query", "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["video_id", "target_folder_id"],
+                "properties": {
+                  "video_id": { "type": "integer" },
+                  "target_folder_id": { "type": "integer" },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Video moved" } }
+      }
+    },
+    "/index.php?action=video": {
+      "delete": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Delete Video",
+        "parameters": [
+          { "name": "vid", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "folder_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Video deleted" } }
+      }
+    },
+    "/index.php?action=list_students": {
+      "get": {
+        "tags": ["Videos & Access Control"],
+        "summary": "List Registered Students",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Student list with class, section, parent info" } }
+      }
+    },
+    "/index.php?action=list_enrollments": {
+      "get": {
+        "tags": ["Videos & Access Control"],
+        "summary": "List Explicit Student Folder Enrollments",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Enrollment rows" } }
+      }
+    },
+    "/index.php?action=Student_access": {
+      "post": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Grant Student Explicit Access to a Folder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id", "folder_id"],
+                "properties": {
+                  "student_id": { "type": "integer" },
+                  "folder_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Access granted" } }
+      }
+    },
+    "/folder_access.php": {
+      "get": {
+        "tags": ["Videos & Access Control"],
+        "summary": "List Students (folder_access API)",
+        "parameters": [
+          { "name": "action", "in": "query", "schema": { "type": "string", "default": "list_students" } },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Student list" } }
+      },
+      "post": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Assign Folder Access to Student",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id", "folder_id"],
+                "properties": { "student_id": { "type": "integer" }, "folder_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Assigned" }, "404": { "description": "Invalid student or folder" } }
+      }
+    },
+    "/ac.php": {
+      "get": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Validate Student Folder Access",
+        "parameters": [
+          { "name": "student_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "folder_id", "in": "query", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Access allowed" }, "403": { "description": "Access denied" } }
+      },
+      "post": {
+        "tags": ["Videos & Access Control"],
+        "summary": "Validate Student Folder Access (POST)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id", "folder_id"],
+                "properties": { "student_id": { "type": "integer" }, "folder_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Allowed" }, "403": { "description": "Denied" } }
+      }
+    },
+    "/mcqs.php": {
+      "get": {
+        "tags": ["MCQs & Quizzes"],
+        "summary": "List MCQs or Draw Random Non-Repeating 5-Question Quiz",
+        "description": "Students (or `mode=quiz`) receive up to `limit` (default 5) unique random MCQs for `video_id`, excluding `exclude_ids` until the pool wraps. Teachers/Admins receive the full bank with `correct_option` and `can_manage: true`.",
+        "parameters": [
+          { "name": "video_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "mode", "in": "query", "schema": { "type": "string", "enum": ["quiz"] } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 5, "minimum": 1, "maximum": 20 } },
+          { "name": "exclude_ids", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated MCQ IDs already seen in prior windows" },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Random quiz slice or full MCQ bank (`mcqs`, `question_ids`, `total_bank_count`, `pool_reset`)" }, "403": { "description": "Draft video inaccessible to student" } }
+      },
+      "post": {
+        "tags": ["MCQs & Quizzes"],
+        "summary": "Add MCQ(s) to Video (Auto-Publishes Video)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["video_id", "question", "option_a", "option_b", "correct_option"],
+                "properties": {
+                  "video_id": { "type": "integer" },
+                  "question": { "type": "string" },
+                  "option_a": { "type": "string" },
+                  "option_b": { "type": "string" },
+                  "option_c": { "type": "string" },
+                  "option_d": { "type": "string" },
+                  "correct_option": { "type": "string", "enum": ["A", "B", "C", "D"] },
+                  "explanation": { "type": "string" },
+                  "school_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "MCQ created & video published" }, "400": { "description": "Validation error" } }
+      },
+      "put": {
+        "tags": ["MCQs & Quizzes"],
+        "summary": "Update Existing MCQ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mcq_id", "question", "option_a", "option_b", "correct_option"],
+                "properties": {
+                  "mcq_id": { "type": "integer" },
+                  "question": { "type": "string" },
+                  "option_a": { "type": "string" },
+                  "option_b": { "type": "string" },
+                  "option_c": { "type": "string" },
+                  "option_d": { "type": "string" },
+                  "correct_option": { "type": "string", "enum": ["A", "B", "C", "D"] },
+                  "explanation": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "MCQ updated" } }
+      },
+      "delete": {
+        "tags": ["MCQs & Quizzes"],
+        "summary": "Delete Single MCQ or All MCQs for a Video",
+        "description": "Pass `mcq_id` to delete a single MCQ, or pass `video_id` (and optional `mcq_ids` CSV/array) as School Admin or Superadmin to bulk-delete MCQs for that video (reverts video to `draft` if 0 MCQs remain).",
+        "parameters": [
+          { "name": "mcq_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "video_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "mcq_ids", "in": "query", "schema": { "type": "string" }, "description": "Optional comma-separated MCQ IDs when using video_id" },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "MCQ(s) deleted & synced `video_status`" }, "403": { "description": "Admin or Superadmin only for video-level delete" } }
+      }
+    },
+    "/mcqs.php?action=delete_video_mcqs": {
+      "post": {
+        "tags": ["MCQs & Quizzes"],
+        "summary": "Bulk Delete Selected or All MCQs for a Video (Admin / Superadmin Only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["video_id"],
+                "properties": {
+                  "video_id": { "type": "integer" },
+                  "mcq_ids": { "type": "array", "items": { "type": "integer" }, "description": "Omit or leave empty to delete all MCQs for this video" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Deleted count, remaining MCQ count, and updated `video_status`" }, "403": { "description": "School Admin or Superadmin only" } }
+      }
+    },
+    "/timetable.php": {
+      "get": {
+        "tags": ["Timetable"],
+        "summary": "Get Timetable Matrix & School Metadata",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "class_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "section_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "teacher_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "num_periods", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 12 } }
+        ],
+        "responses": { "200": { "description": "School timetable config, subjects, classes, sections, teachers, entries, and matrix" } }
+      },
+      "post": {
+        "tags": ["Timetable"],
+        "summary": "Assign Period Slot (Clash-Free Validation)",
+        "description": "Books a period for either a single day or all 6 weekdays (`same_for_all_days: true`). Enforces teacher subject specialization and prevents double-booking.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "period_no", "subject_id", "class_id", "section_id", "teacher_id"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "num_periods": { "type": "integer", "default": 6 },
+                  "same_for_all_days": { "type": "boolean", "default": false },
+                  "day_of_week": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] },
+                  "period_no": { "type": "integer" },
+                  "subject_id": { "type": "integer" },
+                  "class_id": { "type": "integer" },
+                  "section_id": { "type": "integer" },
+                  "teacher_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Slot(s) booked" }, "409": { "description": "Teacher or class/section conflict" } }
+      },
+      "delete": {
+        "tags": ["Timetable"],
+        "summary": "Remove Timetable Slot",
+        "parameters": [
+          { "name": "id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "all_days", "in": "query", "schema": { "type": "integer", "enum": [0, 1] } }
+        ],
+        "responses": { "200": { "description": "Slot removed" } }
+      }
+    },
+    "/timetable.php?action=available_teachers": {
+      "get": {
+        "tags": ["Timetable"],
+        "summary": "Get Free Subject-Specialized Teachers for a Period/Day",
+        "parameters": [
+          { "name": "school_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "period_no", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "subject_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "same_for_all_days", "in": "query", "schema": { "type": "integer", "enum": [0, 1] } },
+          { "name": "day_of_week", "in": "query", "schema": { "type": "string", "default": "Monday" } }
+        ],
+        "responses": { "200": { "description": "`available_teachers` and `booked_count`" } }
+      }
+    },
+    "/timetable.php?action=save_config": {
+      "post": {
+        "tags": ["Timetable"],
+        "summary": "Save School Periods-Per-Day & Repeat Mode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "num_periods"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "num_periods": { "type": "integer", "minimum": 1, "maximum": 12 },
+                  "same_for_all_days": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Config saved" } }
+      }
+    },
+    "/school_onboard.php": {
+      "get": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "List Registered Schools (or Fetch Single School)",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Schools list + user counts" } }
+      },
+      "post": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "Onboard New School + School Admin Account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_name", "shortcode", "managed_by", "mobile_no", "address"],
+                "properties": {
+                  "school_name": { "type": "string" },
+                  "shortcode": { "type": "string", "maxLength": 5 },
+                  "managed_by": { "type": "string" },
+                  "mobile_no": { "type": "string" },
+                  "address": { "type": "string" },
+                  "password": { "type": "string", "default": "Lms@123" },
+                  "include_superadmin_content": { "type": "integer", "enum": [0, 1], "default": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "School created" }, "409": { "description": "Duplicate school/shortcode/mobile" } }
+      },
+      "put": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "Update School Details, Reset Admin Password, or Toggle Shared Content",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "new_password": { "type": "string", "description": "Pass alone to reset School Admin password" },
+                  "include_superadmin_content": { "type": "integer", "enum": [0, 1], "description": "Pass to toggle Superadmin content visibility" },
+                  "school_name": { "type": "string" },
+                  "shortcode": { "type": "string", "maxLength": 5 },
+                  "managed_by": { "type": "string" },
+                  "mobile_no": { "type": "string" },
+                  "address": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+    "/onboard_class.php": {
+      "get": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "List Classes with Sections Summary",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Classes & sections" } }
+      },
+      "post": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "Onboard Class & Optionally Auto-Create Sections",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "class_name"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "class_name": { "type": "string", "example": "10" },
+                  "create_sections": { "type": "integer", "enum": [0, 1], "default": 1 },
+                  "num_sections": { "type": "integer", "minimum": 1, "maximum": 26 },
+                  "section_names": { "type": "array", "items": { "type": "string" }, "example": ["Rose", "Lotus"] },
+                  "medium": { "type": "string", "enum": ["english", "telugu"], "default": "english" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Class and sections created" }, "409": { "description": "Duplicate section name" } }
+      }
+    },
+    "/sections.php": {
+      "get": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "List Sections with Student Strength",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "class_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Sections, classes, and teachers" } }
+      },
+      "post": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "Create Class Section",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "class_id", "name"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "class_id": { "type": "integer" },
+                  "name": { "type": "string", "example": "A" },
+                  "teacher_id": { "type": "string", "description": "Optional class teacher sct_id" },
+                  "medium": { "type": "string", "enum": ["english", "telugu"], "default": "english" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Section created" } }
+      },
+      "delete": {
+        "tags": ["Schools, Classes & Sections"],
+        "summary": "Delete Unused Section",
+        "parameters": [{ "name": "section_id", "in": "query", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Section deleted" }, "409": { "description": "Students still enrolled in section" } }
+      }
+    },
+    "/onboard_student.php": {
+      "get": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Get Student Onboarding Metadata (Classes, Sections, Parents, Next Adm No.)",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "class_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Onboarding dropdown metadata" } }
+      },
+      "post": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Onboard Student + Parent & Grant Implicit Class Access",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "name", "class_id", "section_id"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "adm_id": { "type": "string", "description": "Shortcode + numeric suffix (auto-generated if omitted)" },
+                  "adm_number": { "type": "string" },
+                  "class_id": { "type": "integer" },
+                  "section_id": { "type": "integer" },
+                  "password": { "type": "string", "default": "Lms@123" },
+                  "existing_parent_id": { "type": "integer", "default": 0 },
+                  "parent_name": { "type": "string" },
+                  "parent_mobile": { "type": "string" },
+                  "parent_address": { "type": "string" },
+                  "parent_password": { "type": "string", "default": "Lms@123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Student & parent onboarded" }, "409": { "description": "Duplicate admission ID" } }
+      }
+    },
+    "/Student_onbaording.php": {
+      "get": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Student Onboarding Metadata (Compatibility Alias for /onboard_student.php)",
+        "deprecated": true,
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "class_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Same response as GET /onboard_student.php" } }
+      },
+      "post": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Onboard Student & Parent (Compatibility Alias for /onboard_student.php)",
+        "deprecated": true,
+        "responses": { "201": { "description": "Same response as POST /onboard_student.php" } }
+      }
+    },
+    "/onboard_teacher.php": {
+      "get": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "List School Teachers, Subjects & Next Staff Code",
+        "parameters": [{ "name": "school_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Subjects, next staff code, and registered teachers" } }
+      },
+      "post": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Onboard Teacher Faculty Member",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["school_id", "name", "mobile_no", "subject_id", "qualification"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "mobile_no": { "type": "string" },
+                  "subject_id": { "type": "integer" },
+                  "qualification": { "type": "string" },
+                  "sct_id": { "type": "string" },
+                  "sct_number": { "type": "string" },
+                  "password": { "type": "string", "default": "Lms@123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Teacher onboarded" }, "409": { "description": "Duplicate mobile or staff code" } }
+      }
+    },
+    "/parent_api.php": {
+      "get": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Get Parent Linked Schools or School-Scoped Children",
+        "parameters": [
+          { "name": "action", "in": "query", "required": true, "schema": { "type": "string", "enum": ["schools", "children"] } },
+          { "name": "mobile_no", "in": "query", "schema": { "type": "string" } },
+          { "name": "parent_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" }, "description": "Required when `action=children`" }
+        ],
+        "responses": { "200": { "description": "Schools or children array" } }
+      }
+    },
+    "/student_manage.php": {
+      "get": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "List School Students, Target Classes & Sections for Promote / Reassign (Admin Only)",
+        "parameters": [
+          { "name": "school_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "class_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "section_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Filtered students, classes, and sections" }, "403": { "description": "School Admin only" } }
+      },
+      "put": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Reassign / Correct Student Onboarding Details (Admin Only)",
+        "description": "School Admin only. Fixes mistaken student onboarding: updates class, section, name, admission ID (synced to login_credentials), parent link, or password within the admin's school, and replaces stale implicit class folder access.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id"],
+                "properties": {
+                  "student_id": { "type": "integer" },
+                  "school_id": { "type": "integer", "description": "Optional (must match admin's own school)" },
+                  "class_id": { "type": "integer" },
+                  "section_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "adm_id": { "type": "string" },
+                  "parent_id": { "type": "integer" },
+                  "password": { "type": "string" },
+                  "keep_old_class_folder": { "type": "boolean", "default": false }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Student reassigned cleanly" }, "400": { "description": "Validation error" }, "403": { "description": "Permission denied" }, "404": { "description": "Student/class/parent not found" }, "409": { "description": "Duplicate adm_id" } }
+      }
+    },
+    "/student_manage.php?action=promote": {
+      "post": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Promote Single Student, Selected Students, or Entire Class/Section (Admin Only)",
+        "description": "School Admin only. Promotes students matched by `student_id`, `student_ids`, or `(from_class_id, optional from_section_id)` into `(to_class_id, to_section_id)` and syncs implicit class folder access.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["to_class_id", "to_section_id"],
+                "properties": {
+                  "school_id": { "type": "integer" },
+                  "student_id": { "type": "integer", "description": "Single student ID" },
+                  "student_ids": { "type": "array", "items": { "type": "integer" }, "description": "Batch of student IDs" },
+                  "from_class_id": { "type": "integer", "description": "Bulk-promote all students from this class" },
+                  "from_section_id": { "type": "integer", "description": "Optional source section filter for bulk promote" },
+                  "to_class_id": { "type": "integer" },
+                  "to_section_id": { "type": "integer" },
+                  "remove_old_class_folder": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Promotion summary (`promoted_count`, `skipped_count`, `promoted`)" }, "400": { "description": "Invalid class/section" }, "403": { "description": "Permission denied" } }
+      }
+    },
+    "/student_manage.php?action=reassign": {
+      "post": {
+        "tags": ["Students, Teachers & Parents"],
+        "summary": "Reassign / Fix Wrong Student Onboarding (POST alias for PUT)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id"],
+                "properties": {
+                  "student_id": { "type": "integer" },
+                  "class_id": { "type": "integer" },
+                  "section_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "adm_id": { "type": "string" },
+                  "parent_id": { "type": "integer" },
+                  "password": { "type": "string" },
+                  "keep_old_class_folder": { "type": "boolean", "default": false }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Student reassigned" } }
+      }
+    }
+  }
+}

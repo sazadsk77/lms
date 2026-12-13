@@ -87,3 +87,32 @@
   - Unit/lint/build checks: `NOT_APPLICABLE` (no frontend framework installed in Phase 00)
 - **Current Task Status**: `COMPLETED`
 - **Next Recommended Action**: Await explicit user authorization to execute Phase 01 (`P01-T01`: OpenAPI audit and backend capability mapping).
+
+---
+
+## Entry 003 — Phase 01 (`P01-T01` – `P01-T10`) OpenAPI Audit & Capability Mapping
+- **Date & Time**: `2026-12-13 21:40 +05:30`
+- **Session Identifier**: `018e795f-caef-4035-b0bd-209aedf36b64`
+- **Phase Number**: `Phase 01`
+- **Task Identifier**: `P01-T01` through `P01-T10`
+- **Objective**: Retrieve and validate `openapi.json`, inventory all documented operations, audit authentication/roles/multimedia/academics/CORS, map planned frontend routes, document backend gaps & extension proposal, and establish `API_TEST_PLAN.md`.
+- **Files Created**:
+  - `docs/api/openapi.json`
+  - `docs/api/contracts/01-authentication.md` .. `07-students-teachers-and-parents.md` (7 files)
+  - `docs/API_ROLE_MATRIX.md`
+  - `docs/BACKEND_EXTENSION_PROPOSAL.md`
+  - `docs/API_ROUTE_MAPPING.md`
+  - `docs/API_TEST_PLAN.md`
+- **Files Modified**:
+  - `docs/API_CONTRACT.md`, `docs/API_GAP_REPORT.md`, `docs/phases/PHASE_01.md`, `docs/phases/README.md`, `docs/MASTER_ROADMAP.md`, `docs/DECISION_LOG.md`, `docs/ERROR_LOG.md`, `docs/TEST_REPORT.md`, `docs/DEVELOPMENT_LOG.md`, `docs/SESSION_LOG.md`, `docs/CHANGELOG.md`, `docs/CURRENT_TASK.md`, `docs/PROJECT_STATE.json`, `docs/HANDOVER.md`
+- **Dependencies Added/Removed**: None (frontend installation deferred to Phase 02).
+- **API Endpoints Involved**: Read-only `GET /openapi.json`, unauthenticated `GET /api/auth/me.php` (`401`), and `OPTIONS` preflight checks on `/api/auth/login.php`, `/index.php`, `/mcqs.php`, `/timetable.php`, `/school_onboard.php`.
+- **Important Technical Decisions**: `DEC-004` (logical operation IDs), `DEC-005` (no overloading `add_video` for documents; `BACKEND_EXTENSION_PROPOSAL.md` marked `NOT IMPLEMENTED`), `DEC-006` (defensive `success ?? Success` error parsing & runtime test-account gate).
+- **Commands Executed**:
+  - `Invoke-WebRequest https://lms.childinfo.in/lms_v3/openapi.json` (HTTP `200`, `52,642` bytes)
+  - `node` extraction/validation scripts (`46` unique paths, `63` operations, `7` tags)
+  - `OPTIONS` and unauthenticated `GET` CORS/connectivity checks
+- **Errors Encountered**: `ERR-002` — PowerShell `ConvertFrom-Json` rejected duplicate casing (`Success` vs `success`) in `ErrorResponse`; resolved using case-sensitive Node `JSON.parse`.
+- **Test Results**: OpenAPI validation & CORS preflight checks `PASSED`; authenticated runtime behavior `UNVERIFIED` (pending dedicated test accounts).
+- **Current Task Status**: `COMPLETED`
+- **Next Recommended Action**: Await explicit user authorization to begin Phase 02 (Frontend architecture and initialization).

@@ -23,3 +23,21 @@
 - **Phase**: `Phase 00`
 - **Decision**: Set `git config user.name "roushadsk"` locally within the repository instead of altering global Git configuration.
 - **Rationale**: Global `user.email` was already set while `user.name` was unset; local repo config enables clean commits without unintended global side effects.
+
+## DEC-004: Assign Deterministic Logical Operation IDs in `API_CONTRACT.md`
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 01`
+- **Decision**: Assign deterministic logical IDs (`auth.01`, `catalog.01`, etc.) in `docs/api/contracts/*.md` because `operationId` is omitted in `openapi.json`.
+- **Rationale**: Enables unambiguous traceability between frontend services, route mappings, and PHP action endpoints.
+
+## DEC-005: Separate Video Lifecycle from Missing Document/Resource Capabilities
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 01`
+- **Decision**: Do not map or overload `POST /index.php?action=add_video` for documents, PDFs, Office files, or ZIPs. Document the missing resource/upload endpoints in `docs/BACKEND_EXTENSION_PROPOSAL.md` (`NOT IMPLEMENTED`).
+- **Rationale**: `add_video` creates videos in `draft` state tied to MCQ auto-publishing; overloading it would corrupt domain invariants.
+
+## DEC-006: Defensive Error Parsing (`success ?? Success`) & Runtime Verification Gate
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 01`
+- **Decision**: Parse API errors defensively (`data?.message`, `data?.success ?? data?.Success`) and require dedicated non-production test accounts before runtime-verifying response schemas.
+- **Rationale**: `ErrorResponse` contains both `Success` and `success`, and most OpenAPI responses omit formal JSON schemas (`schema=null`).

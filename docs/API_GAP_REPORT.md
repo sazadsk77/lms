@@ -1,17 +1,88 @@
 # API Gap Report — LMS v3
 
-> **Audit Status**: `PENDING_PHASE_01_AUDIT`
+> **Audit Status**: `PHASE_01_OPENAPI_AUDITED` (`2026-12-13`)
 >
 > Purpose: Document every product requirement that is missing, partial, undocumented, or incompatible in the authoritative PHP REST API (`https://lms.childinfo.in/lms_v3/openapi.json`). Never pretend unsupported functionality works.
 
-## 1. Known Pre-Audit Risks (From Master Directive)
+## 1. Known Pre-Audit Risks (Historical Baseline from Phase 00 — Preserved)
 | ID | Requirement Area | Risk / Concern | Verification Needed in Phase 01 | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `GAP-PRE-01` | Direct binary file uploads (videos, PDFs, Office docs, images, audio, text, code, ZIPs) | Directive notes direct binary uploads are not confirmed in the supplied summary | Inspect `openapi.json` for `multipart/form-data`, upload endpoints, max file size, and storage URLs | `OPEN_FOR_AUDIT` |
-| `GAP-PRE-02` | General document & resource management (rename, move, preview metadata, permitted downloads) | Directive notes general document management is unconfirmed | Inspect `openapi.json` for document CRUD, folder move/rename, MIME/preview metadata, and download endpoints | `OPEN_FOR_AUDIT` |
-| `GAP-PRE-03` | Student profile management | Directive specifies "where supported" | Inspect `openapi.json` for profile read/update endpoints for Student role | `OPEN_FOR_AUDIT` |
-| `GAP-PRE-04` | Platform-wide & school analytics | Directive specifies "where supported by the API" | Inspect `openapi.json` for dashboard/aggregation endpoints vs client-computed metrics | `OPEN_FOR_AUDIT` |
-| `GAP-PRE-05` | Superadmin school context switching / authorized impersonation | Requires explicit backend support via header, query param, or token exchange | Inspect `openapi.json` for impersonation or school-context switching endpoints/parameters | `OPEN_FOR_AUDIT` |
+| `GAP-PRE-01` | Direct binary file uploads (videos, PDFs, Office docs, images, audio, text, code, ZIPs) | Directive notes direct binary uploads are not confirmed in the supplied summary | Inspect `openapi.json` for `multipart/form-data`, upload endpoints, max file size, and storage URLs | `CONFIRMED_MISSING` (See `GAP-001`) |
+| `GAP-PRE-02` | General document & resource management (rename, move, preview metadata, permitted downloads) | Directive notes general document management is unconfirmed | Inspect `openapi.json` for document CRUD, folder move/rename, MIME/preview metadata, and download endpoints | `CONFIRMED_MISSING` (See `GAP-002`) |
+| `GAP-PRE-03` | Student profile management | Directive specifies "where supported" | Inspect `openapi.json` for profile read/update endpoints for Student role | `CONFIRMED_PARTIAL` (See `GAP-003`) |
+| `GAP-PRE-04` | Platform-wide & school analytics | Directive specifies "where supported by the API" | Inspect `openapi.json` for dashboard/aggregation endpoints vs client-computed metrics | `CONFIRMED_MISSING` (See `GAP-004`) |
+| `GAP-PRE-05` | Superadmin school context switching / authorized impersonation | Requires explicit backend support via header, query param, or token exchange | Inspect `openapi.json` for impersonation or school-context switching endpoints/parameters | `PARTIALLY_SUPPORTED` (See `GAP-005`) |
 
-## 2. Confirmed Gaps (To Be Populated in Phase 01+)
-_No confirmed gaps logged yet. Phase 01 will populate confirmed gaps with exact affected user stories, UI fallback behavior (e.g., disabled/hidden UI or informational notice), and backend change requests._
+---
+
+## 2. Confirmed Phase 01 Gaps & Findings
+
+### `GAP-001` — Direct Binary Video & Media Uploads (`GAP-PRE-01`)
+- **Affected Feature**: Direct video file uploads, thumbnail binary uploads, upload progress, HTTP `Range` streaming for uploaded videos.
+- **Supporting Evidence**: `docs/api/openapi.json` contains **0** `multipart/form-data` operations. `POST /index.php?action=add_video` and `PUT /index.php?action=update_video` accept `application/json` with string `video_url` and `thumbnail_url` only.
+- **Severity**: `HIGH`
+- **Current Backend Capability**: Registers YouTube and external `video_url` links (`application/json`).
+- **Missing Functionality**: Binary upload endpoint, file size/MIME validation, private storage, and authorized HTTP `206` Range streaming.
+- **Proposed Resolution**: Implement `POST /api/resources/upload.php` and `GET /api/resources/stream.php` per `docs/BACKEND_EXTENSION_PROPOSAL.md` (`NOT IMPLEMENTED`). In frontend Phase 10, support YouTube and external video URLs natively and clearly gate direct file upload UI behind backend availability.
+- **Affected Phases**: Phase 10, Phase 11, Phase 15.
+- **Frontend Can Continue?**: Yes (for YouTube/external video URLs). Direct binary upload requires backend developer assistance.
+
+### `GAP-002` — General Document & Multimedia Resource Management (`GAP-PRE-02`)
+- **Affected Feature**: PDF, Word, PowerPoint, Excel, Image, Audio, Text, Code, ZIP archives, and external educational link management, previews, and permitted downloads.
+- **Supporting Evidence**: `docs/api/openapi.json` has no document/resource endpoints. Using `POST /index.php?action=add_video` for documents would violate the video draft/MCQ auto-publish lifecycle.
+- **Severity**: `CRITICAL`
+- **Current Backend Capability**: Folder hierarchy (`index.php`) and URL-based video lectures (`add_video`) only.
+- **Missing Functionality**: Dedicated resource table, upload/link/list/rename/move/delete/download endpoints, MIME/size validation, school-isolated download authorization.
+- **Proposed Resolution**: Implement the `resources` endpoints specified in `docs/BACKEND_EXTENSION_PROPOSAL.md` (`NOT IMPLEMENTED`).
+- **Affected Phases**: Phase 11, Phase 15.
+- **Frontend Can Continue?**: Phase 11 UI can only be built as a gated/placeholder or deferred module until backend endpoints are implemented; backend developer assistance is required.
+
+### `GAP-003` — Self-Service Student Profile Updates (`GAP-PRE-03`)
+- **Affected Feature**: Student profile editing.
+- **Supporting Evidence**: `GET /api/auth/me.php` is read-only; no `PUT`/`PATCH` profile endpoint exists in `Authentication` or `Students, Teachers & Parents`. Only School Admin can update student details via `PUT /student_manage.php`.
+- **Severity**: `MEDIUM`
+- **Current Backend Capability**: Read-only profile via `GET /api/auth/me.php`.
+- **Missing Functionality**: Self-service student profile/password update endpoint.
+- **Proposed Resolution**: Render `/student/profile` as a clean read-only profile view (matching directive: "where supported").
+- **Affected Phases**: Phase 15.
+- **Frontend Can Continue?**: Yes (read-only profile).
+
+### `GAP-004` — Dedicated Analytics & Aggregation Endpoints (`GAP-PRE-04`)
+- **Affected Feature**: Superadmin platform dashboard charts, School Admin dashboard KPIs, Student progress analytics.
+- **Supporting Evidence**: `docs/api/openapi.json` has no `/analytics` or `/dashboard` endpoints.
+- **Severity**: `LOW`
+- **Current Backend Capability**: List endpoints (`school_onboard.php`, `onboard_class.php`, `list_students`, `onboard_teacher.php`, `list_delete_requests`, `list_enrollments`).
+- **Missing Functionality**: Pre-aggregated time-series/engagement analytics.
+- **Proposed Resolution**: Compute honest summary KPIs and charts from existing list endpoints in Phases 05, 07, and 16 without fabricating time-series data.
+- **Affected Phases**: Phase 05, Phase 07, Phase 15, Phase 16.
+- **Frontend Can Continue?**: Yes.
+
+### `GAP-005` — Superadmin School Context Switching & Impersonation Scope (`GAP-PRE-05`)
+- **Affected Feature**: Superadmin operating inside a specific school context across all School Admin workflows.
+- **Supporting Evidence**: `info.description` documents `?school_id=...` impersonation for Superadmin, and most catalog/class/section/timetable endpoints accept `school_id`. However, `student_manage.php` (`GET`, `PUT`, `promote`, `reassign`) explicitly states `Admin Only` / `School Admin only` (`403`).
+- **Severity**: `MEDIUM`
+- **Current Backend Capability**: `school_id` query/body scoping on most endpoints; `student_manage.php` restricted to `admin`.
+- **Missing Functionality**: Dedicated impersonation token exchange or Superadmin access to `student_manage.php`.
+- **Proposed Resolution**: Implement `?school_id=` context switching for all Superadmin-supported endpoints and clearly indicate/handle `403` on `Admin Only` endpoints.
+- **Affected Phases**: Phase 06, Phase 08.
+- **Frontend Can Continue?**: Yes.
+
+### `GAP-006` — Unspecified Response JSON Schemas & Missing `operationId`s in OpenAPI
+- **Affected Feature**: TypeScript type generation and Zod response validation across all endpoints.
+- **Supporting Evidence**: Only `ErrorResponse`, `LoginRequest`, and `LoginSuccessResponse` are defined in `components.schemas`; most operations have `schema=null` on responses and omit `operationId`. Also `ErrorResponse` defines both `Success` and `success`.
+- **Severity**: `MEDIUM`
+- **Current Backend Capability**: Returns JSON responses, but exact field shapes are undocumented in `openapi.json`.
+- **Missing Functionality**: Formal OpenAPI response schemas.
+- **Proposed Resolution**: Assign deterministic logical IDs in `docs/API_CONTRACT.md`, handle `success ?? Success` in Axios error parsing, and verify exact response shapes using safe read-only `GET` tests with dedicated test accounts (`docs/API_TEST_PLAN.md`) before Phase 04+ integration.
+- **Affected Phases**: Phase 02, Phase 04–16.
+- **Frontend Can Continue?**: Yes, with defensive Zod parsing and staging/test-account verification.
+
+### `GAP-007` — Missing Standalone CRUD Endpoints (Delete School/Class/Student/Teacher, Unenroll Folder)
+- **Affected Feature**: Full lifecycle management for schools, classes, teachers, students, and folder unenrollment.
+- **Supporting Evidence**: `openapi.json` has no `DELETE` for schools, classes, teachers, or students; no `PUT` for classes/teachers; no explicit unenroll/revoke endpoint for `Student_access` / `folder_access.php`; no `POST`/`PUT` for standalone parent onboarding outside `onboard_student.php`.
+- **Severity**: `MEDIUM`
+- **Current Backend Capability**: Create/read/update for schools, create/read for classes/teachers, create/read/promote/reassign for students, grant access for folders.
+- **Missing Functionality**: Delete/archive/revoke endpoints for those entities.
+- **Proposed Resolution**: Build UI strictly for supported operations; do not expose fake delete/revoke buttons.
+- **Affected Phases**: Phase 06, Phase 08, Phase 12.
+- **Frontend Can Continue?**: Yes.

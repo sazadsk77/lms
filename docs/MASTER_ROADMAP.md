@@ -5,7 +5,7 @@ This roadmap governs the 20-phase delivery lifecycle (Phase 00 through Phase 19)
 | Phase | Title | Primary Objective | Status | Doc |
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 00** | Project governance, persistent memory and recovery | Workspace inspection, `AGENTS.md`, `docs/` governance suite, `.agent/` rules/workflows, `.gitignore`, initial Git checkpoint | `COMPLETED` | [PHASE_00.md](./phases/PHASE_00.md) |
-| **Phase 01** | OpenAPI audit and backend capability mapping | Fetch and audit `openapi.json`, populate `API_CONTRACT.md` & `API_GAP_REPORT.md` | `NOT_STARTED` | [PHASE_01.md](./phases/PHASE_01.md) |
+| **Phase 01** | OpenAPI audit and backend capability mapping | Fetch and audit `openapi.json`, populate `API_CONTRACT.md` & `API_GAP_REPORT.md` | `COMPLETED` | [PHASE_01.md](./phases/PHASE_01.md) |
 | **Phase 02** | Frontend architecture and initialization | Initialize React + Vite + TS strict app, tooling, folder structure, Axios/TanStack Query base | `NOT_STARTED` | `TBD` |
 | **Phase 03** | Design system and reusable components | Tokens, typography, light/dark themes, shadcn/ui primitives, shells, tables, skeletons, empty/error states | `NOT_STARTED` | `TBD` |
 | **Phase 04** | Unified authentication and role guards | Login page, JWT session lifecycle, Axios auth interceptor, 401/403 handling, role-based routing | `NOT_STARTED` | `TBD` |
