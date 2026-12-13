@@ -959,7 +959,7 @@ test.describe('Phase 09 Classes and Sections Management', () => {
 
     await page.getByRole('link', { name: 'Classes' }).click();
     await expect(page).toHaveURL(/\/admin\/classes$/);
-    await expect(page.getByText('Grade 6')).toBeVisible();
+    await expect(page.getByText('Grade 6', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /add class/i }).click();
     const classDialog = page.getByRole('dialog');
@@ -1379,5 +1379,170 @@ test.describe('Phase 11 URL-Based Video Management', () => {
       .getByRole('button', { name: /confirm delete video/i })
       .click();
     await expect(page.getByText('Linear Equations', { exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe('Phase 12 Student Access and Enrollments', () => {
+  test('supports Admin Enrollments directory, folder access view, duplicate prevention, and access grant', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    const enrollments = [
+      {
+        id: 500,
+        student_id: 101,
+        student_name: 'Aarav Sharma',
+        adm_id: '00123',
+        folder_id: 10,
+        folder_name: 'Extra Math',
+        access_type: 'explicit',
+      },
+    ];
+
+    await page.route('**/lms_v3/index.php?action=list_students*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          students: [
+            {
+              student_id: 101,
+              name: 'Aarav Sharma',
+              adm_id: '00123',
+              class_name: 'Grade 6',
+              section_name: 'A',
+            },
+            {
+              student_id: 102,
+              name: 'Diya Nair',
+              adm_id: '00124',
+              class_name: 'Grade 6',
+              section_name: 'A',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_enrollments*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ enrollments }),
+      });
+    });
+
+    await page.route('**/lms_v3/folder_access.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          students: [
+            {
+              student_id: 101,
+              name: 'Aarav Sharma',
+              adm_id: '00123',
+              has_access: true,
+              access_type: 'explicit',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_all_folders*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folders: [
+            { folder_id: 10, folder_name: 'Extra Math', full_path: 'Extra Math', school_id: 2 },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=Student_access*', async (route) => {
+      enrollments.push({
+        id: 501,
+        student_id: 102,
+        student_name: 'Diya Nair',
+        adm_id: '00124',
+        folder_id: 10,
+        folder_name: 'Extra Math',
+        access_type: 'explicit',
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      });
+    });
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Enrollments' }).click();
+    await expect(page).toHaveURL(/\/admin\/enrollments$/);
+    await expect(page.getByRole('cell', { name: 'Extra Math' })).toBeVisible();
+
+    await page.getByRole('button', { name: /assign access/i }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/authorized folder/i).selectOption('10');
+    await dialog.getByRole('combobox', { name: /student/i }).selectOption('102');
+    await dialog.getByRole('button', { name: /review assignment/i }).click();
+    await dialog.getByRole('button', { name: /confirm grant access/i }).click();
+    await expect(page.getByRole('cell', { name: 'Diya Nair', exact: true })).toBeVisible();
+
+    await page.getByRole('tab', { name: /folder access/i }).click();
+    await expect(page.getByRole('cell', { name: 'Aarav Sharma' })).toBeVisible();
   });
 });

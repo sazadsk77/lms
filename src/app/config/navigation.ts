@@ -94,7 +94,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Enrollments',
       to: '/admin/enrollments',
       icon: UserCheck,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-timetable',

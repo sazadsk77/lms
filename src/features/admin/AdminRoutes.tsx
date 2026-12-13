@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminContentLibraryPage } from '@/features/admin/AdminContentLibraryPage';
 import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage';
+import { AdminEnrollmentsPage } from '@/features/admin/AdminEnrollmentsPage';
 import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
 import { SectionsManagementPage } from '@/features/admin/academics/SectionsManagementPage';
 import { StudentManagementPage } from '@/features/admin/students/StudentManagementPage';
@@ -28,7 +29,7 @@ export default function AdminRoutes() {
         <Route path="classes" element={<ClassesManagementPage />} />
         <Route path="sections" element={<SectionsManagementPage />} />
         <Route path="content" element={<AdminContentLibraryPage />} />
-        <Route path="enrollments" element={<AdminFutureSection title="Student Enrollments" />} />
+        <Route path="enrollments" element={<AdminEnrollmentsPage />} />
         <Route path="timetable" element={<AdminFutureSection title="Timetable" />} />
         <Route path="*" element={<Navigate to="dashboard" replace />} />
       </Route>

@@ -73,3 +73,9 @@ All notable project milestones and changes will be documented in this file.
 - URL-based video management (`POST /index.php?action=add_video`, `PUT ?action=update_video`, `PUT ?action=move_video`, `DELETE ?action=video`) inside Superadmin Master Library and School Admin Content Library.
 - Safe media URL validator (`src/utils/videoUrl.ts`) rejecting unsafe schemes, embedded credentials, and deceptive YouTube hostnames.
 - `AddVideoDialog`, `VideoDetailsDialog`, `EditVideoDialog`, `MoveVideoDialog`, `DeleteVideoDialog`, thumbnail error fallback, and multi-folder cycle detection in `parseAllFoldersResponse`.
+
+## [0.1.0-phase12] — 2026-12-13
+### Added
+- School Admin Student Enrollments & Access (`/admin/enrollments`) integrating `list_students`, `list_enrollments`, `folder_access.php`, and `POST /index.php?action=Student_access`.
+- Reusable fail-closed access validation service (`src/api/services/accessService.ts` for `GET/POST /ac.php`) prepared for Phase 15.
+- `FolderExplorer` Manage Access action on school-owned folders and `StudentManagementPage` Enrollments navigation; enabled `Enrollments` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.

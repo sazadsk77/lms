@@ -1,6 +1,6 @@
 import { FolderTree, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CatalogFolderItem } from '@/api/contracts/catalog';
 import type { FolderBreadcrumbSegment } from '@/components/learning/CatalogComponents';
 import { Badge, Card, CardContent } from '@/components/ui/DataDisplay';
@@ -15,6 +15,7 @@ import { FolderExplorer } from '@/features/catalog/components/FolderExplorer';
 import { useCatalogQueries } from '@/features/catalog/hooks/useCatalogQueries';
 
 export function AdminContentLibraryPage() {
+  const navigate = useNavigate();
   const { role, schoolId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -166,6 +167,7 @@ export function AdminContentLibraryPage() {
             schoolId={schoolId}
             owner={selectedOwner === 'Superadmin' ? 'Superadmin' : null}
             capabilities={capabilities}
+            onManageFolderAccess={(folder) => navigate(`/admin/enrollments?folder_id=${folder.id}`)}
           />
         </TabsContent>
 

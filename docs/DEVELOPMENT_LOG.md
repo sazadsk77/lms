@@ -288,3 +288,12 @@
 - **Files Modified**: `src/api/contracts/catalog.ts`, `src/components/learning/CatalogComponents.tsx`, `src/features/catalog/capabilities.ts`, `src/features/catalog/components/FolderExplorer.tsx`, `src/features/superadmin/MasterLibraryPage.tsx`, `src/features/admin/AdminContentLibraryPage.tsx`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`65/65`, `71.67%` stmts / `74.53%` lines), `build` (`0`), `test:e2e` (`22/22` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
 - **Status**: `P11-T22` live backend verification `BLOCKED` awaiting dedicated non-production Superadmin & Admin test accounts.
+
+---
+
+## 2026-12-13 23:57 +05:30 — Phase 12 Implementation (`P12-T01`–`P12-T25` VERIFIED, `P12-T26` BLOCKED)
+- **Objective**: Implement School Admin Student Access & Enrollments (`/admin/enrollments`), `AssignAccessDialog` (`POST /index.php?action=Student_access`), and reusable fail-closed `ac.php` validation services.
+- **Files Created**: `src/api/contracts/enrollments.ts`, `src/api/contracts/access.ts`, `src/api/services/enrollmentService.ts`, `src/api/services/accessService.ts`, `src/features/enrollments/*`, `src/features/admin/AdminEnrollmentsPage.tsx`, `tests/unit/enrollmentsPhase12.test.tsx`, `docs/phases/PHASE_12.md`.
+- **Files Modified**: `src/features/admin/AdminContentLibraryPage.tsx`, `src/features/admin/students/StudentManagementPage.tsx`, `src/features/catalog/components/FolderExplorer.tsx`, `src/features/admin/AdminRoutes.tsx`, `src/app/config/navigation.ts`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`69/69`, `71.68%` stmts / `74.60%` lines), `build` (`0`), `test:e2e` (`23/23` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
+- **Status**: `P12-T26` live backend verification `BLOCKED` awaiting dedicated non-production Admin & Student test accounts.

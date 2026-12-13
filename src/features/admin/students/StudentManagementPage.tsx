@@ -1,5 +1,6 @@
-import { ArrowUpRight, Eye, GraduationCap, Plus, RefreshCw, Repeat } from 'lucide-react';
+import { ArrowUpRight, Eye, GraduationCap, Plus, RefreshCw, Repeat, UserCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import type { StudentRecord } from '@/api/contracts/students';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
@@ -18,6 +19,7 @@ import { StudentReassignDialog } from '@/features/admin/students/StudentReassign
 import { useStudentManagementQueries } from '@/features/admin/students/useStudentQueries';
 
 export function StudentManagementPage() {
+  const navigate = useNavigate();
   const [classFilter, setClassFilter] = useState<string>('');
   const [sectionFilter, setSectionFilter] = useState<string>('');
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
@@ -280,6 +282,16 @@ export function StudentManagementPage() {
               leftIcon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Promote
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => navigate(`/admin/enrollments?student_id=${row.id}`)}
+              aria-label={`Enrollments for ${row.name}`}
+              leftIcon={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+            >
+              Enrollments
             </Button>
           </div>
         )}

@@ -7,6 +7,7 @@ import {
   List,
   Pencil,
   Trash2,
+  UserCheck,
   Video,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -51,6 +52,7 @@ export interface FolderExplorerProps {
   schoolId: number | null;
   owner: string | null;
   capabilities: CatalogCapabilities;
+  onManageFolderAccess?: (folder: CatalogFolderItem) => void;
 }
 
 export function FolderExplorer({
@@ -65,6 +67,7 @@ export function FolderExplorer({
   schoolId,
   owner,
   capabilities,
+  onManageFolderAccess,
 }: FolderExplorerProps) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,6 +113,13 @@ export function FolderExplorer({
         onClick={() => setDetailsFolder(folder)}
         icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
       />
+      {onManageFolderAccess && capabilities.canCreate ? (
+        <IconButton
+          aria-label={`Manage access for ${folder.name}`}
+          onClick={() => onManageFolderAccess(folder)}
+          icon={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+        />
+      ) : null}
       {capabilities.canRename ? (
         <IconButton
           aria-label={`Rename ${folder.name}`}
