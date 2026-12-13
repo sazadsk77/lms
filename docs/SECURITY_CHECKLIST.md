@@ -1,0 +1,27 @@
+# Security Checklist — LMS v3
+
+This checklist is enforced across every phase and verified formally in Phase 17 and at each Phase Completion Gate.
+
+## 1. Authentication & Token Hygiene
+- [ ] JWT signing secret is never present, referenced, or exposed in frontend code or docs.
+- [ ] Authentication tokens are never written to `console.*`, `DEVELOPMENT_LOG.md`, `SESSION_LOG.md`, `ERROR_LOG.md`, or Git commits.
+- [ ] `Authorization: Bearer <TOKEN>` header is used instead of query-string tokens.
+- [ ] HTTP `401` clears invalid session state cleanly and redirects to the unified login page without redirect loops.
+- [ ] HTTP `403` displays an explicit permission denied state without crashing or bypassing guards.
+
+## 2. Authorization & Multi-Tenant Isolation
+- [ ] Role-based route guards enforce `Superadmin`, `School Admin`, and `Student` portal boundaries.
+- [ ] Frontend guards are treated strictly as UX routing, never as a substitute for backend authorization.
+- [ ] TanStack Query cache keys scope data by user/role and `schoolId` (clearing or scoping cache on logout and Superadmin school context switch).
+
+## 3. Input, Content & File Safety
+- [ ] All forms validate client-side via Zod schemas aligned with OpenAPI constraints.
+- [ ] Untrusted HTML is never rendered (`dangerouslySetInnerHTML` prohibited unless explicitly sanitized for verified safe content).
+- [ ] External links (`YouTube`, educational URLs) validate protocol (`https:`/`http:`) and use `rel="noopener noreferrer"`.
+- [ ] File upload metadata (extension, MIME type, size) is validated before submission (where upload endpoints exist).
+- [ ] File previews and downloads use safe blob/URL handling without executing active content in-origin.
+
+## 4. Environment, Build & Operational Safety
+- [ ] `.env` files, production credentials, student PII, and uploaded documents are excluded via `.gitignore` and never committed.
+- [ ] CORS and browser security controls are respected (no proxy/security bypass hacks).
+- [ ] No destructive requests are executed against the production backend (`https://lms.childinfo.in/lms_v3`) during development or automated testing.
