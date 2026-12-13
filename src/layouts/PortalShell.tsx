@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { getOperationalNavItems, type PortalNavItem } from '@/app/config/navigation';
+import { useAuth } from '@/app/providers/AuthContext';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { IconButton } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/DataDisplay';
@@ -27,18 +28,28 @@ export function PortalShell({
   breadcrumbs,
   pageTitle,
   navItemsOverride,
-  userName = 'Authenticated User',
+  userName,
   children,
 }: PortalShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const { user, role: authRole, logout } = useAuth();
+
+  const resolvedName = userName ?? user?.name ?? user?.username ?? user?.admId ?? 'Signed-in User';
+  const resolvedRole = authRole ?? role;
 
   const navItems = navItemsOverride ?? getOperationalNavItems(role);
   const activeBreadcrumbs: readonly BreadcrumbItem[] = breadcrumbs ?? [
     { label: portalName },
     ...(pageTitle ? [{ label: pageTitle }] : []),
   ];
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   const renderNavLinks = (isCollapsed: boolean) => (
     <nav aria-label={`${portalName} navigation`} className="flex flex-col gap-1 p-2">
@@ -75,7 +86,6 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop / Tablet Sidebar */}
       <aside
         aria-label={`${portalName} sidebar`}
         className={cn(
@@ -103,12 +113,11 @@ export function PortalShell({
         <div className="flex-1 overflow-y-auto">{renderNavLinks(collapsed)}</div>
         {!collapsed ? (
           <div className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-            Role: <span className="font-medium text-foreground">{role}</span>
+            Role: <span className="font-medium text-foreground">{resolvedRole}</span>
           </div>
         ) : null}
       </aside>
 
-      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 md:hidden" role="presentation">
@@ -143,7 +152,6 @@ export function PortalShell({
         ) : null}
       </AnimatePresence>
 
-      {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -166,15 +174,18 @@ export function PortalShell({
                   aria-label="Open user menu"
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full p-0.5 hover:bg-surface-muted"
                 >
-                  <Avatar name={userName} size="sm" />
+                  <Avatar name={resolvedName} size="sm" />
                 </button>
               }
             >
               <div className="border-b border-border px-2.5 py-2 text-xs">
-                <div className="font-semibold text-foreground">{userName}</div>
-                <div className="text-muted-foreground">{role}</div>
+                <div className="font-semibold text-foreground">{resolvedName}</div>
+                <div className="text-muted-foreground">{resolvedRole}</div>
               </div>
-              <DropdownMenuItem disabled>Profile (Phase 04+)</DropdownMenuItem>
+              <DropdownMenuItem destructive onClick={handleLogout}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>Sign Out</span>
+              </DropdownMenuItem>
             </DropdownMenu>
           </div>
         </header>

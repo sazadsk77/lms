@@ -65,3 +65,8 @@ tests/
 - `src/components/learning/*`: Catalog (`FolderCard`, `VideoCard`, `DraftStatusBadge`/`PublishedStatusBadge`), `MCQCard`/`QuizOption`, `TimetableGrid`/`TimetableCell`.
 - `src/app/config/navigation.ts` & `src/layouts/PortalShell.tsx`: Role-scoped navigation configs (`implemented` gated) + responsive collapsible sidebar & mobile drawer.
 - `src/features/dev/DesignSystemShowcase.tsx`: Strictly `import.meta.env.DEV`-gated visual showcase.
+
+## 5. Phase 04 Authentication & Session Architecture (`2026-12-13`)
+- `src/api/services/authService.ts`: Typed boundary for `login.php`, `verify_token.php`, `me.php`, and role-locked login endpoints.
+- `src/features/auth/jwtUtils.ts`: Client-side structural & `exp` check only; backend `verify_token.php` remains authoritative.
+- `src/app/providers/AuthContext.tsx`: In-memory JWT storage (`tokenRef`), monotonic `sessionEpochRef` + `AbortController` concurrency guard, transient `pendingCredentialsRef` cleared on completion/cancellation/unmount, `401` `SESSION_EXPIRED` handling, `logout()` cache wipe (`clearPortalCache`), and `SchoolContextState` foundation.

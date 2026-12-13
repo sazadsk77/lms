@@ -1,22 +1,64 @@
-import { useState, type FormEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getRouteForRole, isBackendRole } from '@/api/adapters/roleAdapter';
+import { LoginFormSchema, type LoginFormValues } from '@/api/contracts/auth';
+import { useAuth } from '@/app/providers/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Feedback';
 import { FormField } from '@/components/ui/Form';
 import { Input, PasswordInput } from '@/components/ui/Input';
+import { RoleSelectionDialog } from '@/features/auth/RoleSelectionDialog';
 import { AuthLayout } from '@/layouts/AuthLayout';
+import type { BackendRole } from '@/types/roles';
 
 export function LoginPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { status, role, roleChoices, authError, login, selectRole, cancelRoleSelection } =
+    useAuth();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!username.trim() || !password) {
-      setFormError('Please enter your Admission ID or registered mobile number and password.');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(LoginFormSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
+  });
+
+  useEffect(() => {
+    if (status === 'AUTHENTICATED' && role && isBackendRole(role)) {
+      navigate(getRouteForRole(role), { replace: true });
+    }
+  }, [navigate, role, status]);
+
+  const isSubmitting = status === 'AUTHENTICATING';
+  const isSessionExpiredNotice =
+    status === 'SESSION_EXPIRED' || searchParams.get('reason') === 'session_expired';
+
+  const onSubmit = async (values: LoginFormValues) => {
+    if (isSubmitting) {
       return;
     }
-    setFormError('Authentication integration will be enabled in Phase 04.');
+    const resolvedRole = await login({
+      username: values.username,
+      password: values.password,
+    });
+    if (resolvedRole && isBackendRole(resolvedRole)) {
+      navigate(getRouteForRole(resolvedRole), { replace: true });
+    }
+  };
+
+  const handleSelectRole = async (selectedRole: BackendRole) => {
+    const resolvedRole = await selectRole(selectedRole);
+    if (resolvedRole && isBackendRole(resolvedRole)) {
+      navigate(getRouteForRole(resolvedRole), { replace: true });
+    }
   };
 
   return (
@@ -28,39 +70,61 @@ export function LoginPage() {
         </p>
       </div>
 
-      {formError ? (
+      {authError ? (
         <div className="mb-4">
-          <Alert variant="info">{formError}</Alert>
+          <Alert variant="destructive">{authError}</Alert>
+        </div>
+      ) : isSessionExpiredNotice ? (
+        <div className="mb-4">
+          <Alert variant="warning">Your session has expired. Please sign in again.</Alert>
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <FormField label="Admission ID or Mobile Number" htmlFor="login-username" required>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <FormField
+          label="Admission ID or Mobile Number"
+          htmlFor="login-username"
+          required
+          error={errors.username?.message}
+        >
           <Input
             id="login-username"
-            name="username"
             autoComplete="username"
             placeholder="e.g. ADM2026001 or 9876543210"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            hasError={Boolean(errors.username)}
+            disabled={isSubmitting}
+            {...register('username')}
           />
         </FormField>
 
-        <FormField label="Password" htmlFor="login-password" required>
+        <FormField
+          label="Password"
+          htmlFor="login-password"
+          required
+          error={errors.password?.message}
+        >
           <PasswordInput
             id="login-password"
-            name="password"
             autoComplete="current-password"
             placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            hasError={Boolean(errors.password)}
+            disabled={isSubmitting}
+            {...register('password')}
           />
         </FormField>
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" isLoading={isSubmitting} disabled={isSubmitting}>
           Sign In
         </Button>
       </form>
+
+      <RoleSelectionDialog
+        open={status === 'ROLE_SELECTION_REQUIRED'}
+        onClose={cancelRoleSelection}
+        roles={roleChoices}
+        onSelectRole={handleSelectRole}
+        isLoading={isSubmitting}
+      />
     </AuthLayout>
   );
 }

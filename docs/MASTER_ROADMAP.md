@@ -10,7 +10,7 @@
 | **Phase 01** | API audit and capability mapping | Retrieve & audit `openapi.json` (`46` paths, `63` ops), `API_CONTRACT.md`, `API_ROLE_MATRIX.md`, `API_GAP_REPORT.md`, `API_TEST_PLAN.md` | `COMPLETED` | [PHASE_01.md](./phases/PHASE_01.md) |
 | **Phase 02** | Frontend architecture and initialization | Initialize React + Vite + TS strict app, tooling, feature-based folder structure, Axios/TanStack Query base | `COMPLETED` | [PHASE_02.md](./phases/PHASE_02.md) |
 | **Phase 03** | Premium UI/UX design system | Tokens, typography, light/dark themes, shadcn/ui primitives, shells, tables, skeletons, empty/error states | `COMPLETED` | [PHASE_03.md](./phases/PHASE_03.md) |
-| **Phase 04** | Unified login and JWT authentication | Unified login page (`choose_role` support), HS256 JWT lifecycle, `verify_token`/`me`, 401/403 handling, role guards | `NOT_STARTED` | `TBD` |
+| **Phase 04** | Unified login and JWT authentication | Unified login page (`choose_role` support), HS256 JWT lifecycle, `verify_token`/`me`, 401/403 handling, role guards | `BLOCKED` | [PHASE_04.md](./phases/PHASE_04.md) |
 | **Phase 05** | Superadmin portal | Superadmin shell, platform dashboard (derived from existing list APIs), Master Library navigation, context switching | `NOT_STARTED` | `TBD` |
 | **Phase 06** | School onboarding and management | School list, onboarding + School Admin creation, details/settings, password reset, `include_superadmin_content` toggle | `NOT_STARTED` | `TBD` |
 | **Phase 07** | School Admin portal | School Admin shell, school dashboard (derived from existing list APIs), folder deletion approval requests overview | `NOT_STARTED` | `TBD` |

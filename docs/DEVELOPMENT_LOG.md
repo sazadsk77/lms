@@ -185,3 +185,20 @@
 - **Commands & Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`23/23` passed), `build` (`4.43s`), `test:e2e` (`10/10` passed across all 7 viewports).
 - **Current Task Status**: `COMPLETED`
 - **Next Recommended Action**: Await explicit user authorization to begin Phase 04 (`Unified login and JWT authentication`).
+
+---
+
+## Entry 007 — Phase 04 (`P04-PREFLIGHT`, `P04-T01` – `P04-T16`) Unified Login & JWT Authentication
+- **Date & Time**: `2026-12-13 22:27 +05:30`
+- **Session Identifier**: `018e795f-caef-4035-b0bd-209aedf36b64`
+- **Phase Number**: `Phase 04`
+- **Task Identifier**: `P04-PREFLIGHT` through `P04-T16`
+- **Objective**: Remediate `zod`/`vitest` security advisories (`d9ddc95`), implement unified login, `choose_role` multi-role selection, in-memory JWT session management, `verify_token.php` & `me.php` integration, fail-closed `ProtectedRoute`, `logout()` & `401` session expiry, `SchoolContextState`, and isolated unit + Playwright tests.
+- **Files Created**:
+  - `src/features/auth/jwtUtils.ts`, `src/api/contracts/auth.ts`, `src/api/services/authService.ts`, `tests/unit/authPhase04.test.tsx`, `docs/phases/PHASE_04.md`
+- **Files Modified**:
+  - `package.json`, `package-lock.json`, `src/api/contracts/common.ts`, `src/app/providers/{AuthContext.tsx,AppProviders.tsx}`, `src/app/router/ProtectedRoute.tsx`, `src/features/auth/{LoginPage.tsx,RoleSelectionDialog.tsx}`, `src/layouts/PortalShell.tsx`, `tests/unit/designSystem.test.tsx`, `tests/e2e/smoke.spec.ts`, `docs/{API_CONTRACT.md,API_TEST_PLAN.md,ARCHITECTURE.md,CHANGELOG.md,CURRENT_TASK.md,DECISION_LOG.md,DEVELOPMENT_LOG.md,HANDOVER.md,MASTER_ROADMAP.md,PROJECT_STATE.json,SECURITY_CHECKLIST.md,SESSION_LOG.md,TEST_REPORT.md,phases/README.md}`
+- **Dependencies Added/Updated**: `zod@^4.6.7`, `vitest@^5.1.2`, `@vitest/coverage-v8@^5.1.2` (`0` audit vulnerabilities).
+- **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`33/33` passed), `test:e2e` (`12/12` passed), `build` (`0`), `npm audit` (`0` vulnerabilities). Authenticated live backend verification (`P04-T16`) is **`BLOCKED`** awaiting dedicated non-production test accounts.
+- **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P04-T16` live backend verification).
+- **Next Recommended Action**: Request dedicated non-production test accounts (`Superadmin`, `admin`, `student`) to complete `P04-T16` or obtain explicit user authorization to proceed to Phase 05.

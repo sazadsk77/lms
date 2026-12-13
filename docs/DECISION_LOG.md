@@ -70,3 +70,9 @@
 - **Phase**: `Phase 04 Security Preflight`
 - **Decision**: Safely upgraded `zod` (`^4.6.7`), `vitest` (`^5.1.2`), and `@vitest/coverage-v8` (`^5.1.2`) and updated `z.record(z.string(), z.unknown())` in `src/api/contracts/common.ts`.
 - **Rationale**: Eliminated all 8 `npm audit` advisories (`0` vulnerabilities in both `npm audit` and `npm audit --omit=dev`) while maintaining full `@hookform/resolvers` and Vite 7 compatibility.
+
+## DEC-011: In-Memory JWT Storage & Fail-Closed Session Policy
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 04`
+- **Decision**: Store the backend-issued HS256 JWT strictly in in-memory React refs (`tokenRef`) rather than `localStorage` or `sessionStorage`.
+- **Rationale**: Eliminates persistent XSS token-theft exposure across browser reloads in the absence of backend `HttpOnly` cookie support. Page refresh returns to `UNAUTHENTICATED` cleanly.

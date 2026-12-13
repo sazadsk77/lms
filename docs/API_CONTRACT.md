@@ -107,3 +107,9 @@ Safe non-destructive HTTP checks executed on `2026-12-13` from `Origin: http://l
 
 - **Local Development**: Vite can call `https://lms.childinfo.in/lms_v3` directly (CORS allows `*` and `Authorization`), or optionally use a Vite dev proxy if desired.
 - **Production Deployment**: No CORS proxy is needed because the PHP backend already emits `Access-Control-Allow-Origin: *` and allows `Authorization` and `Content-Type`. Note: if production later restricts `Access-Control-Allow-Origin` to specific domains, the deployed frontend origin must be whitelisted server-side.
+
+---
+
+## 6. Phase 04 Authentication Contract Notes (`2026-12-13`)
+- Frontend implementation in `src/api/contracts/auth.ts` and `src/api/services/authService.ts` strictly uses `POST /api/auth/login.php`, `GET`/`POST /api/auth/verify_token.php`, and `GET /api/auth/me.php` (never passing JWTs in URL query strings).
+- `choose_role: true` role list fields (`roles` / `available_roles` / `options`) and nested `user` object fields (`id`, `school_id`, `adm_id`, `name`, `username`) remain defensively parsed via Zod `.passthrough()` and `unknown` because formal response schemas are omitted in `openapi.json` (`P04-T16` runtime verification `BLOCKED` pending test accounts).

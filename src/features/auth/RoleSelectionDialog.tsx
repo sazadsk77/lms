@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { RadioGroup } from '@/components/ui/SelectionControls';
@@ -18,10 +18,6 @@ export interface RoleSelectionDialogProps {
   isLoading?: boolean;
 }
 
-/**
- * Presentation foundation for multi-role mobile disambiguation (`choose_role: true`).
- * Connected to live auth in Phase 04.
- */
 export function RoleSelectionDialog({
   open,
   onClose,
@@ -31,10 +27,18 @@ export function RoleSelectionDialog({
 }: RoleSelectionDialogProps) {
   const [selected, setSelected] = useState<string>(roles[0]?.role ?? '');
 
+  useEffect(() => {
+    if (open) {
+      setSelected(roles[0]?.role ?? '');
+    }
+  }, [open, roles]);
+
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        if (!isLoading) onClose();
+      }}
       title="Select Account Role"
       description="Multiple roles match this mobile number. Choose how you want to continue."
       footer={
@@ -43,10 +47,10 @@ export function RoleSelectionDialog({
             Cancel
           </Button>
           <Button
-            disabled={!selected}
+            disabled={!selected || isLoading}
             isLoading={isLoading}
             onClick={() => {
-              if (selected) {
+              if (selected && !isLoading) {
                 onSelectRole(selected as BackendRole);
               }
             }}

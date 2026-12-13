@@ -52,3 +52,13 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - Upgraded `vitest` and `@vitest/coverage-v8` from `3.2.7` to `^5.1.2`.
 - Verified `npm audit`: **`0` vulnerabilities**; `npm audit --omit=dev`: **`0` vulnerabilities**.
 - Regression checks: `typecheck` (`0`), `lint` (`0`), `test` (`23/23` passed), `build` (`0`).
+
+---
+
+## Phase 04 Authentication Security Review (`2026-12-13`)
+- **In-Memory Token Storage**: JWTs are stored strictly in React `useRef` memory (`tokenRef`)—never in `localStorage`, `sessionStorage`, URLs, or logs (`DEC-011`). Reloading the browser cleanly resets to `UNAUTHENTICATED`.
+- **Transient Role-Selection Credentials**: `pendingCredentialsRef` holds credentials in memory only during `ROLE_SELECTION_REQUIRED` and is cleared on success, cancellation, error, or unmount.
+- **No Frontend Secret / No HS256 Verification**: `jwtUtils.ts` checks only 3-part structure and `exp`; server `GET /api/auth/verify_token.php` is authoritative.
+- **Race Condition & Cache Isolation**: Monotonic `sessionEpochRef` + `AbortController` discards stale in-flight auth responses; `logout()` and `setSuperadminSchoolContext()` call `clearPortalCache(queryClient)`.
+- **Safe Redirects**: Redirect targets derive exclusively from `getRouteForRole(verifiedRole)` (`Superadmin` -> `/superadmin/dashboard`, `admin` -> `/admin/dashboard`, `student` -> `/student/dashboard`, `teacher`/`parent` -> `/unsupported-role`). No open redirect query param is followed.
+- **Remaining Backend Limitations**: No server-side logout/token revocation, no refresh-token endpoint, and `student_manage.php` remains `Admin Only` (`403` for Superadmin).

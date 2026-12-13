@@ -1,13 +1,14 @@
 # Phase 04 — Unified Login & JWT Authentication
 
-- **Status**: `IN_PROGRESS`
-- **Prerequisite**: Phases `00`–`03` (`cf8535e`, `COMPLETED`), explicit user authorization (granted).
+- **Implementation Status**: `VERIFIED` (Automated unit, integration, Playwright, typecheck, lint, build, and `npm audit` all `PASSED`)
+- **Runtime Backend Verification (`P04-T16`)**: `BLOCKED` (No dedicated non-production test accounts or staging environment provided; do not mark Phase 04 `COMPLETED` until authorized runtime verification is performed or explicitly waived by user).
+- **Security Preflight**: `COMPLETED` (`d9ddc95` — upgraded `zod@^4.6.7`, `vitest@^5.1.2`, `@vitest/coverage-v8@^5.1.2`; `0` vulnerabilities).
 
-## Objectives
-1. Mandatory Security Preflight: audit & safely remediate `zod` / `vitest` advisories where compatible, run regression tests, and create a security remediation commit if packages change.
-2. Auth contract review (`P04-T01`) & centralized auth service (`P04-T02`).
-3. Unified `LoginPage` (`P04-T03`) + `RoleSelectionDialog` (`choose_role: true`, `P04-T04`).
-4. Extended `AuthContext` / `AuthProvider` state machine (`P04-T05`) + in-memory JWT session management (`P04-T06`).
-5. Exact role-based routing (`P04-T07`) + `ProtectedRoute` (`P04-T08`) + read-only `/api/auth/me.php` integration (`P04-T09`).
-6. Logout, `onUnauthorized` 401 session-expiry handling, race-condition guards, school context foundation (`P04-T10`–`P04-T13`).
-7. Comprehensive unit & Playwright tests (`P04-T14`, `P04-T15`) + authenticated API verification status (`P04-T16`).
+## Deliverables Completed
+- [src/features/auth/jwtUtils.ts](../../src/features/auth/jwtUtils.ts) — Untrusted client JWT structure & `exp` check only (never verifies HS256 secrets or generates JWTs).
+- [src/api/contracts/auth.ts](../../src/api/contracts/auth.ts) — Zod `LoginFormSchema`, `VerifyTokenResponseSchema`, `MeResponseSchema`, `extractRoleChoices`, `normalizeUserProfile`.
+- [src/api/services/authService.ts](../../src/api/services/authService.ts) — Centralized service for `login.php`, `verify_token.php` (`GET`/`POST`), `me.php`, and typed role-locked login endpoints.
+- [src/app/providers/AuthContext.tsx](../../src/app/providers/AuthContext.tsx) — Explicit state machine (`INITIALIZING`, `UNAUTHENTICATED`, `AUTHENTICATING`, `ROLE_SELECTION_REQUIRED`, `AUTHENTICATED`, `SESSION_EXPIRED`), in-memory token storage, monotonic `sessionEpochRef` + `AbortController` race protection, `401` `onUnauthorized` expiry, `logout` cache clearing, and `SchoolContextState`.
+- [src/features/auth/LoginPage.tsx](../../src/features/auth/LoginPage.tsx) & [RoleSelectionDialog.tsx](../../src/features/auth/RoleSelectionDialog.tsx) — React Hook Form + Zod unified login + `choose_role` workflow.
+- [src/app/router/ProtectedRoute.tsx](../../src/app/router/ProtectedRoute.tsx) & [src/layouts/PortalShell.tsx](../../src/layouts/PortalShell.tsx) — Role-based fail-closed routing, `me.php` user menu display, and Sign Out.
+- [tests/unit/authPhase04.test.tsx](../../tests/unit/authPhase04.test.tsx) & [tests/e2e/smoke.spec.ts](../../tests/e2e/smoke.spec.ts) — `33/33` unit tests & `12/12` Playwright tests passing with isolated mocks.

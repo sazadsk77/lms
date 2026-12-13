@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Settings } from 'lucide-react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { AppProviders } from '@/app/providers/AppProviders';
 import { ThemeProvider, useTheme } from '@/app/providers/ThemeProvider';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -119,13 +120,13 @@ describe('Phase 03 Design System components', () => {
   it('renders PortalShell navigation controls and supports sidebar collapse + mobile drawer', async () => {
     const user = userEvent.setup();
     render(
-      <ThemeProvider>
+      <AppProviders>
         <MemoryRouter>
           <PortalShell portalName="School Admin Portal" role="admin" pageTitle="Overview">
             <div>Portal body</div>
           </PortalShell>
         </MemoryRouter>
-      </ThemeProvider>,
+      </AppProviders>,
     );
 
     const collapseBtn = screen.getByRole('button', { name: 'Collapse sidebar' });
@@ -137,17 +138,21 @@ describe('Phase 03 Design System components', () => {
     expect(screen.getByRole('button', { name: 'Close navigation menu' })).toBeInTheDocument();
   });
 
-  it('renders accessible LoginPage controls without calling backend auth', async () => {
+  it('renders accessible LoginPage controls with required-field validation', async () => {
     const user = userEvent.setup();
     render(
-      <ThemeProvider>
-        <LoginPage />
-      </ThemeProvider>,
+      <AppProviders>
+        <MemoryRouter>
+          <LoginPage />
+        </MemoryRouter>
+      </AppProviders>,
     );
 
     expect(screen.getByLabelText(/admission id or mobile number/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^password/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /sign in/i }));
-    expect(screen.getByRole('status')).toHaveTextContent(/enter your admission id/i);
+    expect(
+      await screen.findByText(/admission id or mobile number is required/i),
+    ).toBeInTheDocument();
   });
 });

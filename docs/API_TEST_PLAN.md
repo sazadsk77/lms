@@ -30,3 +30,10 @@ Before Phase 04+ integration, request dedicated non-production test accounts (on
 
 ### Stage C — Write & E2E Mutation Testing (Staging / Mocked Only)
 - Execute `POST`/`PUT`/`DELETE` tests **only** against a dedicated staging environment or deterministic MSW/Playwright network mocks—never against production data.
+
+---
+
+## 3. Phase 04 Status Update (`2026-12-13`)
+- **Stage A (Unauthenticated / CORS)**: `VERIFIED` (Phase 01).
+- **Isolated Automated Auth Tests**: `PASSED` (`33/33` Vitest unit/integration tests, `12/12` Playwright tests with mocked `/api/auth/*` responses).
+- **Stage B (`P04-T16` Authenticated Runtime Verification)**: **`BLOCKED`** — Dedicated non-production test accounts (`Superadmin`, `admin`, `student`) or staging environment have not been provided yet.

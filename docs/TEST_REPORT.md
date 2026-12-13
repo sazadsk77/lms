@@ -56,3 +56,16 @@
   - Fail-closed protected route redirects (`/superadmin/dashboard`, `/admin/dashboard`, `/student/dashboard` -> `/login`).
   - Theme switching (`dark` class applied) & password visibility toggle (`password` -> `text`).
   - Zero horizontal overflow (`scrollWidth <= clientWidth`) at all 7 viewports: `360x800`, `390x844`, `768x1024`, `1024x768`, `1366x768`, `1440x900`, `1920x1080`.
+
+---
+
+## Phase 04 Verification (`P04-PREFLIGHT` & `P04-T01` – `P04-T16`)
+- **Date**: `2026-12-13 22:27 +05:30`
+- **Security Preflight (`npm audit` & `npm audit --omit=dev`)**: `PASSED` (`0` vulnerabilities in both after upgrading `zod@^4.6.7`, `vitest@^5.1.2`, `@vitest/coverage-v8@^5.1.2`, committed at `d9ddc95`).
+- **Formatting (`npm run format:check`)**: `PASSED` (`EXIT=0`).
+- **Typecheck (`npm run typecheck`)**: `PASSED` (`EXIT=0`).
+- **Lint (`npm run lint`)**: `PASSED` (`EXIT=0`).
+- **Unit & Integration Tests (`npm run test:coverage`)**: `PASSED` (`6` test files, `33/33` tests passed; `55.65%` statements / `56.61%` lines overall; `87.03%` on `src/features/auth`, `100%` on `roleAdapter.ts`, `endpoints.ts`, `common.ts`). Note: auth API responses are mocked in isolated tests.
+- **Playwright Browser Tests (`npm run test:e2e`)**: `PASSED` (`12/12` tests passed in `37.9s` via `channel: 'chrome'` with isolated `/api/auth/*` network mocks).
+- **Production Build (`npm run build`)**: `PASSED` (`2294` modules transformed, built in `5.39s`, `BUILD_EXIT=0`).
+- **Authenticated Live Backend Verification (`P04-T16`)**: **`BLOCKED`** — No dedicated non-production test accounts or staging environment provided; live `login.php`, `verify_token.php`, and `me.php` payloads remain `UNVERIFIED` against the production server.
