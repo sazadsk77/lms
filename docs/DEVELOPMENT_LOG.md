@@ -260,3 +260,13 @@
 - **Endpoints Integrated**: `GET /student_manage.php`, `PUT /student_manage.php`, `POST /student_manage.php?action=promote`, `GET /onboard_student.php`, `POST /onboard_student.php`, `GET /onboard_teacher.php`, `POST /onboard_teacher.php`. (`GET /parent_api.php` contract preserved, not called from Admin portal.)
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`52/52` passed, `72.31%` stmts / `74.65%` lines), `build` (`0`), `test:e2e` (`18/18` passed with fail-closed production API guard), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
 - **Status**: `P08-T21` live backend verification `BLOCKED` awaiting dedicated non-production Admin test account.
+
+---
+
+## 2026-12-13 23:12 +05:30 — Phase 09 Implementation (`P09-T01`–`P09-T18` VERIFIED, `P09-T19` BLOCKED)
+- **Objective**: Implement School Admin Classes Management (`/admin/classes`) and Sections Management (`/admin/sections`) strictly scoped to documented OpenAPI operations.
+- **Files Created**: `src/api/contracts/academics.ts`, `src/api/services/academicService.ts`, `src/features/admin/academics/*`, `tests/unit/academicsPhase09.test.tsx`, `docs/phases/PHASE_09.md`.
+- **Files Modified**: `src/features/admin/AdminRoutes.tsx`, `src/app/config/navigation.ts`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
+- **Endpoints Integrated**: `GET /onboard_class.php`, `POST /onboard_class.php`, `GET /sections.php`, `POST /sections.php`, `DELETE /sections.php?section_id=...`.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`56/56`), `build` (`0`), `test:e2e` (`19/19` passed with fail-closed production API guard), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
+- **Status**: `P09-T19` live backend verification `BLOCKED` awaiting dedicated non-production Admin test account.

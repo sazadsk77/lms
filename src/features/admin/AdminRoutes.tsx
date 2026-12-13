@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage';
+import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
+import { SectionsManagementPage } from '@/features/admin/academics/SectionsManagementPage';
 import { StudentManagementPage } from '@/features/admin/students/StudentManagementPage';
 import { TeacherManagementPage } from '@/features/admin/teachers/TeacherManagementPage';
 import { PortalShell } from '@/layouts/PortalShell';
@@ -22,8 +24,8 @@ export default function AdminRoutes() {
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="students" element={<StudentManagementPage />} />
         <Route path="teachers" element={<TeacherManagementPage />} />
-        <Route path="classes" element={<AdminFutureSection title="Classes" />} />
-        <Route path="sections" element={<AdminFutureSection title="Sections" />} />
+        <Route path="classes" element={<ClassesManagementPage />} />
+        <Route path="sections" element={<SectionsManagementPage />} />
         <Route path="content" element={<AdminFutureSection title="Content Library" />} />
         <Route path="enrollments" element={<AdminFutureSection title="Student Enrollments" />} />
         <Route path="timetable" element={<AdminFutureSection title="Timetable" />} />

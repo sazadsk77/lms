@@ -56,3 +56,9 @@ All notable project milestones and changes will be documented in this file.
 - School Admin Student Management (`/admin/students`) with class/section filtering, search, onboarding (`POST /onboard_student.php`), existing/new parent linking, read-only details, reassignment (`PUT /student_manage.php`), 3-mode promotion (`POST /student_manage.php?action=promote`), and bulk selection safety.
 - School Admin Teacher Management (`/admin/teachers`) with subject filtering, search, onboarding (`POST /onboard_teacher.php`), and read-only details.
 - Enabled `Students` and `Teachers` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.
+
+## [0.1.0-phase09] — 2026-12-13
+### Added
+- School Admin Classes Management (`/admin/classes`) with medium filter, search, read-only details, View Sections navigation, and single-request class + initial section creation (`POST /onboard_class.php`).
+- School Admin Sections Management (`/admin/sections`) with class filter (`?class_id=`), search, read-only details, section creation (`POST /sections.php`), and safe unused-section deletion (`DELETE /sections.php?section_id=...`).
+- Enabled `Classes` and `Sections` in `PORTAL_NAVIGATION.admin` and `AdminRoutes.tsx`.

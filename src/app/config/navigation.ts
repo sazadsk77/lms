@@ -73,14 +73,14 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Classes',
       to: '/admin/classes',
       icon: Layers,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-sections',
       label: 'Sections',
       to: '/admin/sections',
       icon: FolderKanban,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'admin-content',

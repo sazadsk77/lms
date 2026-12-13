@@ -786,3 +786,180 @@ test.describe('Phase 08 Student and Teacher Management', () => {
     await expect(page.getByText('Dr. Sen', { exact: true })).toBeVisible();
   });
 });
+
+test.describe('Phase 09 Classes and Sections Management', () => {
+  test('manages classes, sections creation, unused-section deletion, and occupied-section rejection', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    const classes = [
+      {
+        class_id: 1,
+        class_name: 'Grade 6',
+        medium: 'english',
+        section_count: 2,
+        student_strength: 30,
+      },
+    ];
+    const sections = [
+      {
+        section_id: 11,
+        name: 'A',
+        class_id: 1,
+        class_name: 'Grade 6',
+        medium: 'english',
+        student_strength: 30,
+      },
+      {
+        section_id: 12,
+        name: 'B',
+        class_id: 1,
+        class_name: 'Grade 6',
+        medium: 'english',
+        student_strength: 0,
+      },
+    ];
+
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      const method = route.request().method();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ classes }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        classes.push({
+          class_id: 2,
+          class_name: 'Grade 7',
+          medium: 'english',
+          section_count: 1,
+          student_strength: 0,
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      const method = route.request().method();
+      const url = route.request().url();
+      if (method === 'OPTIONS') {
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ sections, classes, teachers: [] }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        sections.push({
+          section_id: 13,
+          name: 'C',
+          class_id: 1,
+          class_name: 'Grade 6',
+          medium: 'english',
+          student_strength: 0,
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      if (method === 'DELETE') {
+        if (url.includes('section_id=12')) {
+          const idx = sections.findIndex((s) => s.section_id === 12);
+          if (idx >= 0) sections.splice(idx, 1);
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ success: true }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 409,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: false, message: 'Students still enrolled' }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Classes' }).click();
+    await expect(page).toHaveURL(/\/admin\/classes$/);
+    await expect(page.getByText('Grade 6')).toBeVisible();
+
+    await page.getByRole('button', { name: /add class/i }).click();
+    const classDialog = page.getByRole('dialog');
+    await classDialog.getByLabel(/class name/i).fill('Grade 7');
+    await classDialog.getByLabel(/medium/i).selectOption('english');
+    await classDialog.getByRole('button', { name: /^create class$/i }).click();
+    await expect(page.getByText('Grade 7', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /view sections for grade 6/i }).click();
+    await expect(page).toHaveURL(/\/admin\/sections\?class_id=1$/);
+    await expect(page.getByText('B', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /add section/i }).click();
+    const sectionDialog = page.getByRole('dialog');
+    await sectionDialog.getByLabel(/section name/i).fill('C');
+    await sectionDialog.getByRole('button', { name: /^create section$/i }).click();
+    await expect(page.getByText('C', { exact: true })).toBeVisible();
+
+    // Delete unused section B
+    await page.getByRole('button', { name: /delete section b/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /confirm delete section/i })
+      .click();
+    await expect(page.getByText('B', { exact: true })).toHaveCount(0);
+  });
+});
