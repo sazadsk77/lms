@@ -23,3 +23,9 @@ All notable project milestones and changes will be documented in this file.
 - Initialized React 19 + Vite 7 + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + `@/` aliases with feature-based `src/` and `tests/` architecture.
 - Implemented typed env validation (`env.ts`), centralized Axios client (`axiosClient.ts`, `errorNormalizer.ts`, `urlResolver.ts`, `tokenProvider.ts`), API contract foundations (`endpoints.ts`, `common.ts`), exact role adapter (`roleAdapter.ts`), fail-closed `ProtectedRoute`, lazy portal route shells (`Superadmin`, `admin`, `student`), `AppProviders` (`ErrorBoundary`, `ThemeProvider`, `QueryClientProvider`, `AuthProvider`), and `README.md`.
 - Verified `format:check`, `typecheck`, `lint`, `16/16` Vitest tests (`72.11%` coverage), production `vite build`, and `2/2` Playwright smoke tests.
+
+### Phase 03 — Premium UI/UX Design System (2026-12-13)
+- Established semantic Light, Dark, and System design tokens (`src/styles/index.css`, zero-flash `index.html`, `ThemeProvider.tsx`) with `prefers-reduced-motion` support.
+- Built full accessible UI primitive library (`Button`, `IconButton`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Badge`, `Card`, `Avatar`, `Separator`, `Tooltip`, `Dialog`, `ConfirmationDialog`, `DropdownMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Skeleton`, `Spinner`, `Alert`, `ToastProvider`, `EmptyState`, `ErrorState`), Form system, typed `DataTable`, `ApplicationStates`, and learning presentation components (`FolderCard`, `VideoCard`, `DraftStatusBadge`, `PublishedStatusBadge`, `MCQCard`, `QuizOption`, `TimetableGrid`).
+- Upgraded `PortalShell`, `PORTAL_NAVIGATION` (`Superadmin`, `admin`, `student`), `AuthLayout`, `LoginPage`, `RoleSelectionDialog`, and dev-only `DesignSystemShowcase` (`import.meta.env.DEV`).
+- Verified `format:check`, `typecheck`, `lint`, `23/23` Vitest tests, `vite build`, and `10/10` Playwright tests across 7 viewports.

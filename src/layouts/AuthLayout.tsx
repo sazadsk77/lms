@@ -1,15 +1,23 @@
+import { GraduationCap } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ThemeToggle } from '@/components/shared/ThemeToggle';
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="mb-6 text-center">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          LMS v3 Platform
-        </span>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="flex items-center justify-between px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span>LMS v3</span>
+        </div>
+        <ThemeToggle />
       </header>
-      <main className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        {children}
+      <main className="flex flex-1 items-center justify-center px-4 py-8">
+        <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-md sm:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );

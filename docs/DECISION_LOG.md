@@ -56,3 +56,11 @@
   1. Keep `zod@3.25.76` and `vitest@3.2.7` rather than running breaking major upgrades (`npm audit fix --force` -> `zod@4.x` / `vitest@4.x`), and record the `8` `npm audit` advisories (`1` high runtime `zod` DoS on oversized constrained collections; `7` dev-only `vitest`/tooling advisories).
   2. Configure Playwright `chromium` project to use `channel: 'chrome'` after the standalone `chrome-win64.zip` CDN download stalled at `10%` (`ERR-004`).
 - **Rationale**: Preserves stable compatibility with `@hookform/resolvers` and Vite/React 19 while enabling real browser smoke testing in the local Windows environment.
+
+## DEC-009: Phase 03 Accessibility Contrast Adjustments & Dev Showcase Gating
+- **Date**: `2026-12-13`
+- **Phase**: `Phase 03`
+- **Decision**:
+  1. Keep `--success: #10B981` and `--warning: #F59E0B` for semantic accents while pairing tinted badge/alert backgrounds with `#047857` / `#92400E` text (`#DC2626` for solid destructive buttons) to guarantee WCAG AA text contrast.
+  2. Gate `DesignSystemShowcase` strictly behind `import.meta.env.DEV` in `src/app/router/routes.tsx` so Vite tree-shakes it out of production builds.
+- **Rationale**: Ensures accessible contrast across both themes and guarantees no dev-only fixtures leak into production bundles.

@@ -1,24 +1,47 @@
 # Design System Specification — LMS v3
 
-> **Lifecycle Status**: Design principles established in Phase 00. Concrete tokens, CSS variables, and shadcn/ui component inventory will be built in Phase 03.
+> **Lifecycle Status**: **Phase 03 COMPLETED (`2026-12-13`)**. Design tokens, themes, core UI primitives, form system, typed `DataTable`, `PortalShell`, role navigation config, auth presentation, learning content components, and feedback states are implemented and verified.
 
-## 1. Visual & UX Philosophy
-- **Positioning**: Enterprise educational SaaS—clean, calm, high-contrast, structured, and purposeful. Not a generic marketing template.
-- **Anti-Patterns**: Avoid gratuitous gradients, noisy glassmorphism, excessive animations, and decorative clutter that competes with academic content.
+---
 
-## 2. Core Foundations (To Be Implemented in Phase 03)
-- **Typography**: Clean geometric/humanist sans-serif for UI (`Inter` or `Plus Jakarta Sans` + system fallbacks) and monospace for Admission IDs, codes, and programming resources. Clear scale hierarchy (`page-title`, `section-heading`, `card-title`, `body`, `caption`, `table-header`).
-- **Color & Themes**:
-  - Accessible **Light** and **Dark** themes via CSS variables and Tailwind semantic tokens (`background`, `surface`, `card`, `border`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `success`, `warning`).
-  - WCAG AA minimum contrast for all text, badges, form controls, and chart series.
-- **Layout & Navigation**:
-  - Responsive collapsible sidebar per portal with persistent desktop collapse state and drawer behavior on mobile.
-  - Sticky top header with breadcrumbs, school-context indicator (where applicable), theme toggle, and user menu.
-- **Standard Interactive Patterns**:
-  - Enterprise data tables (sorting, search/filtering, pagination, row actions).
-  - Dashboard KPI cards and Recharts visualizations with consistent tooltips and empty states.
-  - Loading skeletons matching final layout geometry.
-  - Clear empty states with contextual primary action.
-  - Recoverable error states and non-blocking toast notifications.
-  - Confirmation dialogs for destructive actions (delete, approve/reject deletion, promote/reassign).
-  - Subtle Motion transitions respecting `prefers-reduced-motion`.
+## 1. Semantic Design Tokens (`src/styles/index.css` & `index.html`)
+- **Light Theme (`:root`)**:
+  - `--primary`: `#4F46E5` (`--primary-hover`: `#4338CA`, `--primary-foreground`: `#FFFFFF`)
+  - `--background`: `#F8FAFC`, `--surface`: `#FFFFFF`, `--surface-muted`: `#F1F5F9`
+  - `--foreground`: `#0F172A`, `--muted-foreground`: `#64748B`, `--border`: `#E2E8F0`
+  - `--success`: `#10B981` (`--success-text`: `#047857`, `--success-bg`: `#ECFDF5` for WCAG AA text contrast)
+  - `--warning`: `#F59E0B` (`--warning-text`: `#92400E`, `--warning-bg`: `#FFFBEB`)
+  - `--destructive`: `#DC2626` (`--destructive-hover`: `#B91C1C`, `--destructive-bg`: `#FEF2F2`)
+- **Dark Theme (`.dark`)**:
+  - `--background`: `#0B1120`, `--surface`: `#111827`, `--surface-muted`: `#1E293B`
+  - `--foreground`: `#F8FAFC`, `--muted-foreground`: `#94A3B8`, `--border`: `#1E293B`
+  - `--primary`: `#6366F1` (`--primary-hover`: `#818CF8`), `--destructive`: `#EF4444`
+- **Scale & Motion**: Radii (`--radius-sm`..`xl`), shadows (`--shadow-sm/md`), z-index layers (`--z-header: 30`..`--z-toast: 60`), durations (`150ms`/`220ms`), global `:focus-visible` ring, and `@media (prefers-reduced-motion: reduce)` override.
+- **Zero-Flash Theme Initialization**: Pre-hydration inline script in `index.html` applies `.dark` before React mounts; `ThemeProvider` supports `'light' | 'dark' | 'system'` persisted to `localStorage` (`lms-v3-theme`).
+
+## 2. Typography & Iconography
+- `src/components/ui/Typography.tsx`: `PageTitle`, `SectionHeading`, `CardTitleText`, `BodyText`, `CaptionText` using `Inter` + high-quality system sans stack (no external font requests).
+- Consistent `lucide-react` icons; `IconButton` requires `aria-label` at the TypeScript type level.
+
+## 3. Component Inventory
+- **Core UI (`src/components/ui/`)**:
+  - `Button.tsx`: `Button` (`primary | secondary | outline | ghost | destructive`, `sm | md | lg`, `isLoading`), `IconButton`
+  - `Input.tsx`: `Input`, `PasswordInput` (show/hide toggle with `aria-pressed`), `Textarea`
+  - `SelectionControls.tsx`: `Select`, `Checkbox`, `RadioGroup`, `Switch`
+  - `DataDisplay.tsx`: `Badge`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Avatar`, `Separator`
+  - `Tooltip.tsx`: `Tooltip`
+  - `Dialog.tsx`: `Dialog` (focus management, `Escape` close, `Motion` transition), `ConfirmationDialog`
+  - `DropdownMenu.tsx`: `DropdownMenu`, `DropdownMenuItem`
+  - `NavigationPrimitives.tsx`: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `Breadcrumb`, `Pagination`
+  - `Feedback.tsx`: `Skeleton`, `Spinner`, `Alert`, `ToastProvider`, `useToast`, `EmptyState`, `ErrorState`
+  - `Form.tsx`: `FormField`, `FormLabel`, `FormDescription`, `FormError`, `RequiredFieldIndicator`, `FormSection`, `FormActions`
+- **Shared & Layouts**:
+  - `src/components/shared/DataTable.tsx`: Typed columns, skeletons, empty/error states, horizontal scroll, search, sorting, pagination, row selection, row actions
+  - `src/components/shared/ApplicationStates.tsx`: Initial/background loading, empty, network failure, unauthorized, forbidden, session expired, unsupported role, not found, validation, server failure
+  - `src/components/shared/ThemeToggle.tsx`
+  - `src/layouts/PortalShell.tsx` & `src/app/config/navigation.ts`: Desktop collapsible sidebar, mobile `Motion` drawer, header with `Breadcrumb`, `ThemeToggle`, user menu foundation, and role navigation configs (`Superadmin`, `admin`, `student` — operational items gated by `implemented`)
+  - `src/layouts/AuthLayout.tsx`, `src/features/auth/LoginPage.tsx`, `src/features/auth/RoleSelectionDialog.tsx`
+- **Learning Presentation (`src/components/learning/`)**:
+  - `CatalogComponents.tsx`: `FolderCard`, `FolderListItem`, `FolderBreadcrumb`, `VideoCard`, `VideoListItem`, `DraftStatusBadge`, `PublishedStatusBadge` (URL-based video only)
+  - `AssessmentAndTimetable.tsx`: `MCQCard`, `QuizOption`, `TimetableCell`, `TimetableGrid`
+- **Dev-Only Showcase**: `src/features/dev/DesignSystemShowcase.tsx` (`/dev/design-system`, gated by `import.meta.env.DEV` and excluded from production builds).

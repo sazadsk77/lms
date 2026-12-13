@@ -1,17 +1,16 @@
 # Handover — LMS v3
 
-- **Last Updated**: `2026-12-13 22:13 +05:30`
-- **Current Phase**: `Phase 02` (`COMPLETED`)
-- **Current Task**: `P02-T14` (`COMPLETED`)
-- **Last Verified Checkpoint**: `Phase 02 — Frontend Architecture & Initialization` (`feat: initialize LMS frontend architecture`)
+- **Last Updated**: `2026-12-13 22:20 +05:30`
+- **Current Phase**: `Phase 03` (`COMPLETED`)
+- **Current Task**: `P03-T15` (`COMPLETED`)
+- **Last Verified Checkpoint**: `Phase 03 — Premium UI/UX Design System` (`feat: establish premium LMS design system`)
 
 ## Summary of Current State
-- React 19 + Vite 7 + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + `@/` aliases initialized cleanly alongside existing `docs/` and `.agent/` governance.
-- Typed env validation (`env.ts`), centralized Axios client (`axiosClient.ts`, `errorNormalizer.ts`, `urlResolver.ts`, `tokenProvider.ts`), API contract constants (`endpoints.ts`), role adapter (`roleAdapter.ts`), fail-closed `ProtectedRoute`, lazy portal route shells, and `AppProviders` (`ErrorBoundary`, `ThemeProvider`, `QueryClientProvider`, `AuthProvider`) are implemented and verified.
-- All automated checks passed: `format:check`, `typecheck`, `lint`, `test` (`16/16`), `test:coverage` (`72.11%`), `build` (`1.56s`), and `test:e2e` (`2/2` via Chrome).
-- `npm audit` recorded `8` advisories (`1` high runtime in `zod@3.25.76`, `7` dev-only in `vitest@3.2.7`/tooling).
+- Complete semantic Light/Dark/System design system (`src/styles/index.css`, zero-flash `index.html`, `ThemeProvider.tsx`).
+- Full accessible UI primitive library (`src/components/ui/*`), Form system (`Form.tsx`), typed `DataTable`, `ApplicationStates`, responsive `PortalShell`, role navigation config (`Superadmin`, `admin`, `student`), `AuthLayout`/`LoginPage`/`RoleSelectionDialog`, learning presentation components (`CatalogComponents.tsx`, `AssessmentAndTimetable.tsx`), and dev-only `DesignSystemShowcase` (`import.meta.env.DEV`).
+- All automated checks passed: `format:check`, `typecheck`, `lint`, `test:coverage` (`23/23` tests), `build` (`4.43s`), and `test:e2e` (`10/10` tests across `360x800`–`1920x1080`).
 
 ## Exact Resume Instructions for Next Session
 1. Execute the 10-step Mandatory Session Startup Protocol in `AGENTS.md`.
-2. Confirm explicit user authorization to begin **Phase 03: Premium UI/UX design system**.
-3. Once authorized, create `docs/phases/PHASE_03.md`, update `CURRENT_TASK.md` and `PROJECT_STATE.json` to `Phase 03` (`IN_PROGRESS`), and implement the enterprise design system tokens, light/dark theme polish, reusable shadcn/ui primitives, data table, skeletons, empty/error states, confirmation dialogs, and toast notifications.
+2. Confirm explicit user authorization to begin **Phase 04: Unified login and JWT authentication**.
+3. Once authorized, create `docs/phases/PHASE_04.md`, update `CURRENT_TASK.md` and `PROJECT_STATE.json` to `Phase 04` (`IN_PROGRESS`), and wire `POST /api/auth/login.php`, `GET /api/auth/verify_token.php`, `GET /api/auth/me.php`, multi-role `choose_role` handling, and JWT session lifecycle.

@@ -57,3 +57,11 @@ tests/
 3. **Subpath & PHP Quirk Resilience**:
    - `resolveApiUrl` preserves `/lms_v3` and raw `?action=...` query parameters.
    - `axiosClient` treats HTTP `200` with `success: false` or `Success: false` as `ApiError('BUSINESS_ERROR')`.
+
+## 4. Phase 03 Design System & Presentation Layers (`2026-12-13`)
+- `src/styles/index.css` & `index.html`: Semantic Light/Dark CSS variables, Tailwind v4 `@theme inline`, reduced-motion rules, and zero-flash pre-hydration theme script.
+- `src/components/ui/*`: Accessible primitive library, Form system (`Form.tsx`), `Dialog`/`ConfirmationDialog` (`motion/react` + `useReducedMotion`), `ToastProvider`.
+- `src/components/shared/*`: Typed `DataTable`, `ApplicationStates`, `ThemeToggle`.
+- `src/components/learning/*`: Catalog (`FolderCard`, `VideoCard`, `DraftStatusBadge`/`PublishedStatusBadge`), `MCQCard`/`QuizOption`, `TimetableGrid`/`TimetableCell`.
+- `src/app/config/navigation.ts` & `src/layouts/PortalShell.tsx`: Role-scoped navigation configs (`implemented` gated) + responsive collapsible sidebar & mobile drawer.
+- `src/features/dev/DesignSystemShowcase.tsx`: Strictly `import.meta.env.DEV`-gated visual showcase.

@@ -4,6 +4,7 @@ import { createAppQueryClient } from '@/app/config/queryClient';
 import { AuthProvider } from '@/app/providers/AuthContext';
 import { ErrorBoundary } from '@/app/providers/ErrorBoundary';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { ToastProvider } from '@/components/ui/Feedback';
 import type { AuthSessionSnapshot } from '@/types/roles';
 
 interface AppProvidersProps {
@@ -17,9 +18,13 @@ export function AppProviders({ children, authOverride }: AppProvidersProps) {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider {...(authOverride ? { value: authOverride } : {})}>{children}</AuthProvider>
-        </QueryClientProvider>
+        <ToastProvider>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider {...(authOverride ? { value: authOverride } : {})}>
+              {children}
+            </AuthProvider>
+          </QueryClientProvider>
+        </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

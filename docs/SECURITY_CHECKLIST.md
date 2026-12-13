@@ -36,3 +36,11 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **Dependency Audit (`npm audit`)**: `8` advisories (`5` moderate, `1` high, `2` critical):
   - Production/Runtime (`1` high): `zod <4.6.6` (installed `3.25.76`; upgrade to `4.6.7` is a breaking major change, deferred per `DEC-008`).
   - Dev-only (`2` critical, `5` moderate): `vitest@3.2.7`, `@vitest/coverage-v8`, `tinypool`, `@vitest/mocker`, `glob`, `minimatch`, `test-exclude` (upgrade requires breaking `vitest` v4).
+
+---
+
+## Phase 03 Design System Security Review (`2026-12-13`)
+- **Theme Persistence**: `lms-v3-theme` stores only `'light' | 'dark' | 'system'` in `localStorage`; zero auth tokens or PII stored.
+- **Dev-Only Showcase**: `/dev/design-system` is gated behind `import.meta.env.DEV` in `src/app/router/routes.tsx` and verified excluded (`Page Not Found`) in production `vite preview` via Playwright.
+- **Fail-Closed Auth Preserved**: `LoginPage` and `RoleSelectionDialog` are presentation-only in Phase 03; `ProtectedRoute` continues to fail closed.
+- **No Deferred Feature UI**: Zero upload buttons, document cards, or fake analytics widgets added.

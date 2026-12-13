@@ -1,25 +1,91 @@
-import type { ButtonHTMLAttributes } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline';
+const buttonVariants = cva(
+  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-xs',
+        secondary: 'bg-secondary text-secondary-foreground hover:opacity-90',
+        outline: 'border border-border bg-surface text-foreground hover:bg-surface-muted',
+        ghost: 'bg-transparent text-foreground hover:bg-surface-muted',
+        destructive:
+          'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-xs',
+      },
+      size: {
+        sm: 'h-8 px-3 text-xs',
+        md: 'h-9 px-4 text-sm',
+        lg: 'h-10 px-5 text-sm',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+    },
+  },
+);
+
+export interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  isLoading?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
-export function Button({ className, variant = 'primary', type = 'button', ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  type = 'button',
+  isLoading = false,
+  disabled,
+  leftIcon,
+  rightIcon,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
       type={type}
-      className={cn(
-        'inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:pointer-events-none disabled:opacity-50',
-        variant === 'primary' &&
-          'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900',
-        variant === 'secondary' &&
-          'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100',
-        variant === 'outline' &&
-          'border border-slate-300 bg-transparent hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800',
-        className,
-      )}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : leftIcon}
+      {children}
+      {!isLoading ? rightIcon : null}
+    </button>
+  );
+}
+
+export interface IconButtonProps
+  extends
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'>,
+    VariantProps<typeof buttonVariants> {
+  'aria-label': string;
+  icon: ReactNode;
+}
+
+export function IconButton({
+  className,
+  variant = 'ghost',
+  size = 'md',
+  type = 'button',
+  icon,
+  ...props
+}: IconButtonProps) {
+  const dimensionClass = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-10 w-10' : 'h-9 w-9';
+  return (
+    <button
+      type={type}
+      className={cn(buttonVariants({ variant, size }), 'p-0', dimensionClass, className)}
+      {...props}
+    >
+      {icon}
+    </button>
   );
 }
