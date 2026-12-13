@@ -38,3 +38,11 @@
 - **Context**: `npx playwright install chromium` (`chrome-win64.zip`, `314 MiB`)
 - **Error**: Download stalled at `10%` with no progress for `1m54s` (exceeded 180s).
 - **Resolution**: Terminated stalled download task, verified system Google Chrome (`C:\Program Files\Google\Chrome\Application\chrome.exe`) is installed, and configured `channel: 'chrome'` in `playwright.config.ts`.
+
+---
+
+## ERR-005: Playwright Cross-Origin `POST`/`PUT` Hung on Unhandled `OPTIONS` Preflight
+- **Date**: `2026-12-13 22:43 +05:30`
+- **Phase / Task**: `Phase 06` / `P06-T15`
+- **Context**: Playwright `page.route('**/lms_v3/school_onboard.php*')` only handled `GET`, `POST`, `PUT` while Chromium issued an `OPTIONS` preflight for cross-origin JSON requests with `Authorization` header.
+- **Resolution**: Added explicit `OPTIONS` CORS preflight fulfillment (`200`, `Access-Control-Allow-*`) in the route mock and verified all `14/14` Playwright tests pass with the fail-closed `https://lms.childinfo.in/lms_v3/**` guard active.

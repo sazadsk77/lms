@@ -39,3 +39,9 @@ All notable project milestones and changes will be documented in this file.
 - Implemented `GET /school_onboard.php` and `GET /index.php?action=get_content_groups` contracts, services, and user/school-scoped TanStack Query hooks (`useSuperadminQueries.ts`), registering `AuthProvider` token provider on shared `apiClient`.
 - Built `/superadmin/dashboard` (`SuperadminDashboardPage.tsx`) with authenticated welcome header, real-API KPI cards, `SchoolContextSelector` (with cache clear & query cancellation), `ContentSourceOverview`, and read-only `SchoolDirectoryPreview` (`DataTable`), enabling `Dashboard` in `PORTAL_NAVIGATION.Superadmin`.
 - Verified `38/38` Vitest unit/integration tests and `14/14` Playwright browser tests (isolated mocks). `P04-T16` and `P05-T11` live backend verification remain `BLOCKED`.
+
+### Phase 06 — School Onboarding & Management (2026-12-13)
+- Implemented `/superadmin/schools` (`SchoolsManagementPage.tsx`) and enabled `Schools` in `PORTAL_NAVIGATION.Superadmin`.
+- Added Zod schemas, service methods, and TanStack Query hooks for `GET /school_onboard.php?school_id=...`, `POST /school_onboard.php`, and `PUT /school_onboard.php` (school details, `new_password` reset, `include_superadmin_content` toggle) with targeted cache invalidation.
+- Built `SchoolOnboardingDialog`, `SchoolDetailDialog`, `SchoolEditDialog`, `SchoolPasswordResetDialog` (with deliberate confirmation & password cleanup), and `SharedContentDialog`, plus scrollable `Dialog` (`max-h-[90vh] overflow-y-auto`).
+- Added fail-closed Playwright production network guard (`42/42` Vitest, `14/14` Playwright passed). Live verification (`P04-T16`, `P05-T11`, `P06-T16`) remains `BLOCKED`.

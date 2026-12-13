@@ -70,3 +70,11 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **No `Admin Only` API Usage**: `student_manage.php` is not called in the Superadmin portal.
 - **Context Isolation**: `setSuperadminSchoolContext` cancels in-flight queries (`queryClient.cancelQueries()`) and clears cached queries (`clearPortalCache(queryClient)`); `useSuperadminContentGroupsQuery` keys cache by `{ role, userId, schoolId }`.
 - **No Impersonation Simulation**: Selecting a school only passes documented `school_id` query parameters to supported Superadmin read endpoints and never alters `Superadmin` role or generates school JWTs.
+
+---
+
+## Phase 06 Mutation & Network Isolation Security Review (`2026-12-13`)
+- **Fail-Closed Playwright Network Guard**: `tests/e2e/smoke.spec.ts` intercepts `https://lms.childinfo.in/lms_v3/**` in `beforeEach` and aborts/fails on any unexpected unmocked production API request.
+- **Password & Form Cleanup**: `SchoolOnboardingDialog` and `SchoolPasswordResetDialog` clear password fields on close, cancel, success, and disposal, never log/persist passwords, and disable automatic mutation retries (`retry: false`).
+- **Deliberate Confirmation**: `SchoolPasswordResetDialog` requires explicit checkbox confirmation before enabling submission.
+- **No Unsupported Mutations**: School deletion, suspension, and Admin Only endpoints are excluded.

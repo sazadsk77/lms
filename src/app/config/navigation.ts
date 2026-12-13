@@ -36,7 +36,7 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Schools',
       to: '/superadmin/schools',
       icon: Building2,
-      implemented: false,
+      implemented: true,
     },
     {
       id: 'superadmin-library',

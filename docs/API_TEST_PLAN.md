@@ -37,3 +37,9 @@ Before Phase 04+ integration, request dedicated non-production test accounts (on
 - **Stage A (Unauthenticated / CORS)**: `VERIFIED` (Phase 01).
 - **Isolated Automated Auth Tests**: `PASSED` (`33/33` Vitest unit/integration tests, `12/12` Playwright tests with mocked `/api/auth/*` responses).
 - **Stage B (`P04-T16` Authenticated Runtime Verification)**: **`BLOCKED`** — Dedicated non-production test accounts (`Superadmin`, `admin`, `student`) or staging environment have not been provided yet.
+
+---
+
+## 4. Phase 06 Status Update (`2026-12-13`)
+- **Automated Isolated Tests**: `PASSED` (`42/42` Vitest tests, `14/14` Playwright tests with fail-closed `https://lms.childinfo.in/lms_v3/**` guard + CORS `OPTIONS` mock handling).
+- **Stage C (`P06-T16` Live School Mutations)**: **`BLOCKED`** — School onboarding, edit, password reset, and shared content toggle must NOT run against production schools without a dedicated staging environment or explicit authorization.

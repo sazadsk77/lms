@@ -1,13 +1,13 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `P05-T01`–`P05-T10` (`VERIFIED`), `P04-T16` & `P05-T11` (`BLOCKED`)
-- **Phase**: Phase 05 — Superadmin Portal
-- **Status**: `BLOCKED` (Implementation & automated tests verified; live backend verification requires dedicated test accounts)
+- **Task Identifier**: `P06-T01`–`P06-T15` (`VERIFIED`), `P04-T16` / `P05-T11` / `P06-T16` (`BLOCKED`)
+- **Phase**: Phase 06 — School Onboarding and Management
+- **Status**: `BLOCKED` (Implementation & automated tests verified; live backend verification requires staging/test accounts)
 
 ## Summary
-- `/superadmin/dashboard` implemented with `SchoolContextSelector`, `ContentSourceOverview`, `SchoolDirectoryPreview`, `useSuperadminQueries`, and `PORTAL_NAVIGATION.Superadmin` Dashboard enabled.
-- All automated checks passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`38/38`), `test:e2e` (`14/14`), `build` (`0`), `npm audit` (`0` vulnerabilities).
-- **Blockers**: `P04-T16` & `P05-T11` live authenticated backend verification remain `BLOCKED` awaiting dedicated non-production test accounts.
+- `/superadmin/schools` implemented with onboarding, details, edit, admin password reset, shared content toggle, and school context refresh.
+- Automated verification passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`42/42`, `68.99%` stmts), `build` (`0`), `test:e2e` (`14/14` fail-closed), `npm audit` (`0` vulns).
+- **Blockers**: `P04-T16`, `P05-T11`, and `P06-T16` remain `BLOCKED` awaiting dedicated staging/non-production test accounts.
 
 ## Recovery Instructions
-Start next session with the 10-step Mandatory Session Startup Protocol in `AGENTS.md`. Do not begin Phase 06 without explicit user authorization.
+Start next session with the 10-step Mandatory Session Startup Protocol in `AGENTS.md`. Do not begin Phase 07 without explicit user authorization.

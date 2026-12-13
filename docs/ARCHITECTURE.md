@@ -75,3 +75,8 @@ tests/
 - `src/api/client/tokenProvider.ts` & `axiosClient.ts`: Shared `apiClient` now resolves `getActiveTokenProvider()` registered by `AuthProvider`, so all feature services inherit Bearer JWT injection and `401` expiry handling cleanly.
 - `src/api/contracts/superadmin.ts` & `src/api/services/superadminService.ts`: Conservative parsers & typed read services for `GET /school_onboard.php` and `GET /index.php?action=get_content_groups` (never treating missing counts as zero).
 - `src/features/superadmin/*`: `SuperadminDashboardPage`, `SchoolContextSelector`, `ContentSourceOverview`, `SchoolDirectoryPreview`, and `useSuperadminQueries` with user/school-scoped query keys and query cancellation on context change.
+
+## 7. Phase 06 School Onboarding & Management (`2026-12-13`)
+- `src/api/contracts/superadmin.ts` & `superadminService.ts`: Added `OnboardSchoolRequestSchema`, `UpdateSchoolRequestSchema`, `ResetSchoolAdminPasswordSchema`, `ToggleSharedContentSchema`, `getSchoolById`, `onboardSchool`, `updateSchool`, `resetSchoolAdminPassword`, and `updateSharedContent`.
+- `src/features/superadmin/useSuperadminQueries.ts`: Added `useSuperadminSchoolDetailQuery` and mutation hooks (`retry: false`) with targeted invalidation of `superadmin-schools`, `superadmin-school-detail`, and `superadmin-content-groups` only after confirmed API success.
+- `src/features/superadmin/SchoolsManagementPage.tsx` & `components/{SchoolOnboardingDialog,SchoolDetailDialog,SchoolEditDialog,SchoolPasswordResetDialog,SharedContentDialog}.tsx`: Implemented `/superadmin/schools` and enabled `Schools` in `PORTAL_NAVIGATION.Superadmin`.

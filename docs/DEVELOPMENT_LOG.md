@@ -218,3 +218,19 @@
 - **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`38/38` passed, `64.76%` statements), `test:e2e` (`14/14` passed), `build` (`0`), `npm audit` (`0` vulnerabilities). Live backend verification (`P05-T11`) remains **`BLOCKED`** alongside `P04-T16`.
 - **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P05-T11` live backend verification).
 - **Next Recommended Action**: Provide dedicated non-production test accounts for `P04-T16` / `P05-T11` or explicitly authorize proceeding to Phase 06 (`School onboarding and management`).
+
+---
+
+## Entry 009 — Phase 06 (`P06-T01` – `P06-T16`) School Onboarding & Management
+- **Date & Time**: `2026-12-13 22:45 +05:30`
+- **Session Identifier**: `018e795f-caef-4035-b0bd-209aedf36b64`
+- **Phase Number**: `Phase 06`
+- **Task Identifier**: `P06-T01` through `P06-T16`
+- **Objective**: Implement `/superadmin/schools` management page, school onboarding (`POST /school_onboard.php`), school details (`GET ?school_id=...`), school edit (`PUT`), admin password reset (`PUT`), shared content toggle (`PUT`), school context integration, and fail-closed unit + Playwright tests.
+- **Files Created**:
+  - `src/features/superadmin/SchoolsManagementPage.tsx`, `src/features/superadmin/components/{SchoolOnboardingDialog.tsx,SchoolDetailDialog.tsx,SchoolEditDialog.tsx,SchoolPasswordResetDialog.tsx,SharedContentDialog.tsx}`, `tests/unit/schoolsPhase06.test.tsx`, `docs/phases/PHASE_06.md`
+- **Files Modified**:
+  - `src/api/contracts/superadmin.ts`, `src/api/services/superadminService.ts`, `src/features/superadmin/useSuperadminQueries.ts`, `src/features/superadmin/SuperadminRoutes.tsx`, `src/app/config/navigation.ts`, `src/components/ui/Dialog.tsx`, `tests/e2e/smoke.spec.ts`, `docs/{API_CONTRACT.md,API_TEST_PLAN.md,ARCHITECTURE.md,CHANGELOG.md,CURRENT_TASK.md,DECISION_LOG.md,DEVELOPMENT_LOG.md,ERROR_LOG.md,HANDOVER.md,MASTER_ROADMAP.md,PROJECT_STATE.json,SECURITY_CHECKLIST.md,SESSION_LOG.md,TEST_REPORT.md,phases/README.md}`
+- **Test Results**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`42/42` passed, `68.99%` statements / `70.82%` lines), `build` (`0`), `test:e2e` (`14/14` passed with fail-closed production network guard), `npm audit` (`0` vulns). Live backend verification (`P06-T16`) remains **`BLOCKED`** alongside `P04-T16` & `P05-T11`.
+- **Current Task Status**: `VERIFIED` (implementation & automated suite) / `BLOCKED` (`P06-T16` live backend verification).
+- **Next Recommended Action**: Provide dedicated staging/test accounts for `P04-T16`/`P05-T11`/`P06-T16` or explicitly authorize proceeding to Phase 07 (`School Admin portal`).

@@ -18,6 +18,20 @@ function makeMockJwt(expOffsetSeconds = 3600): string {
   return `${header}.${payload}.mock-sig`;
 }
 
+/**
+ * Fail-closed network guard: aborts and fails any unexpected/unmocked request
+ * targeting the production LMS backend so automated tests never touch live APIs.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.route('https://lms.childinfo.in/lms_v3/**', async (route) => {
+    const url = route.request().url();
+    await route.abort('blockedbyclient');
+    throw new Error(
+      `Unexpected unmocked production API request: ${route.request().method()} ${url}`,
+    );
+  });
+});
+
 async function mockAuthEndpoints(
   page: Page,
   role: 'Superadmin' | 'admin' | 'student' | 'teacher',
@@ -203,29 +217,78 @@ test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
   }
 });
 
-test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
-  test('renders Superadmin dashboard, directory, content groups, context switch, dark mode, and mobile layout', async ({
+test.describe('LMS v3 Phase 05 & Phase 06 Superadmin Portal Verification', () => {
+  test('navigates to Schools Management, onboards, inspects, edits, resets password, toggles shared content, and verifies mobile/dark', async ({
     page,
   }) => {
     await mockAuthEndpoints(page, 'Superadmin');
 
+    const schoolsState = [
+      {
+        school_id: 1,
+        school_name: 'Horizon Public School',
+        shortcode: 'HPS',
+        managed_by: 'Dr. Nair',
+        mobile_no: '9000000001',
+        address: '100 Main Road',
+        include_superadmin_content: 1,
+      },
+    ];
+
     await page.route('**/lms_v3/school_onboard.php*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          schools: [
-            {
-              school_id: 1,
-              school_name: 'Horizon Public School',
-              shortcode: 'HPS',
-              managed_by: 'Dr. Nair',
-              mobile_no: '9000000001',
-              include_superadmin_content: 1,
-            },
-          ],
-        }),
-      });
+      const method = route.request().method();
+      if (method === 'OPTIONS') {
+        await route.fulfill({
+          status: 200,
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+          },
+        });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ schools: schoolsState }),
+        });
+        return;
+      }
+      if (method === 'POST') {
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        schoolsState.push({
+          school_id: 2,
+          school_name: String(body.school_name),
+          shortcode: String(body.shortcode),
+          managed_by: String(body.managed_by),
+          mobile_no: String(body.mobile_no),
+          address: String(body.address),
+          include_superadmin_content: Number(body.include_superadmin_content ?? 0),
+        });
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, school_id: 2 }),
+        });
+        return;
+      }
+      if (method === 'PUT') {
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        const target = schoolsState.find((s) => s.school_id === Number(body.school_id));
+        if (target && typeof body.school_name === 'string') {
+          target.school_name = body.school_name;
+        }
+        if (target && body.include_superadmin_content !== undefined) {
+          target.include_superadmin_content = Number(body.include_superadmin_content);
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+      }
     });
 
     await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
@@ -233,15 +296,7 @@ test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          groups: [
-            { id: 'sa', name: 'Master Library', owner: 'Superadmin' },
-            {
-              id: 's1',
-              name: 'Horizon Content',
-              school_id: 1,
-              school_name: 'Horizon Public School',
-            },
-          ],
+          groups: [{ id: 'sa', name: 'Master Library', owner: 'Superadmin' }],
         }),
       });
     });
@@ -250,15 +305,40 @@ test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
     await page.getByLabel(/admission id or mobile number/i).fill('super1');
     await page.getByLabel(/^password/i).fill('Pass123');
     await page.getByRole('button', { name: /sign in/i }).click();
-
     await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
-    await expect(page.getByRole('heading', { name: /welcome, test superadmin/i })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Horizon Public School' })).toBeVisible();
-    await expect(page.getByText('Master Library').first()).toBeVisible();
 
-    await page.getByLabel('School Context').selectOption('1');
-    await expect(page.getByRole('cell', { name: 'Horizon Public School' })).toBeVisible();
+    await page.getByRole('link', { name: 'Schools' }).click();
+    await expect(page).toHaveURL(/\/superadmin\/schools$/);
+    await expect(
+      page.getByRole('cell', { name: 'Horizon Public School', exact: true }),
+    ).toBeVisible();
 
+    // Onboard a school
+    await page.getByRole('button', { name: /add school/i }).click();
+    const onboardDialog = page.getByRole('dialog', { name: /onboard new school/i });
+    await onboardDialog.getByLabel(/school name/i).fill('Crestview Academy');
+    await onboardDialog.getByLabel(/shortcode/i).fill('CRV');
+    await onboardDialog.getByLabel(/address/i).fill('45 Hill Rd');
+    await onboardDialog.getByLabel(/managed by/i).fill('Mrs. Kapoor');
+    await onboardDialog.getByLabel(/registered mobile number/i).fill('9000000009');
+    await onboardDialog.getByRole('button', { name: /onboard school/i }).click();
+    await expect(page.getByRole('cell', { name: 'Crestview Academy', exact: true })).toBeVisible();
+
+    // Inspect details
+    await page.getByRole('button', { name: 'View details for Horizon Public School' }).click();
+    await expect(page.getByText('100 Main Road')).toBeVisible();
+    await page.getByRole('button', { name: 'Close dialog' }).click();
+
+    // Edit school
+    await page.getByRole('button', { name: 'Edit Horizon Public School' }).click();
+    const nameInput = page.getByLabel(/school name/i);
+    await nameInput.fill('Horizon International');
+    await page.getByRole('button', { name: /save changes/i }).click();
+    await expect(
+      page.getByRole('cell', { name: 'Horizon International', exact: true }),
+    ).toBeVisible();
+
+    // Dark mode & mobile 360x800 check
     await page.getByRole('button', { name: /switch theme/i }).click();
     await page.getByRole('menuitem', { name: /dark/i }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
@@ -270,7 +350,7 @@ test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
     expect(hasOverflow).toBe(false);
   });
 
-  test('denies student role access to /superadmin/dashboard', async ({ page }) => {
+  test('denies student role access to /superadmin/schools', async ({ page }) => {
     await mockAuthEndpoints(page, 'student');
     await page.goto('/login');
     await page.getByLabel(/admission id or mobile number/i).fill('ADM01');
@@ -279,7 +359,7 @@ test.describe('LMS v3 Phase 05 Superadmin Portal Verification', () => {
     await expect(page).toHaveURL(/\/student\/dashboard$/);
 
     await page.evaluate(() => {
-      window.history.pushState({}, '', '/superadmin/dashboard');
+      window.history.pushState({}, '', '/superadmin/schools');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();

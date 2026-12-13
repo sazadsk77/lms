@@ -113,3 +113,9 @@ Safe non-destructive HTTP checks executed on `2026-12-13` from `Origin: http://l
 ## 6. Phase 04 Authentication Contract Notes (`2026-12-13`)
 - Frontend implementation in `src/api/contracts/auth.ts` and `src/api/services/authService.ts` strictly uses `POST /api/auth/login.php`, `GET`/`POST /api/auth/verify_token.php`, and `GET /api/auth/me.php` (never passing JWTs in URL query strings).
 - `choose_role: true` role list fields (`roles` / `available_roles` / `options`) and nested `user` object fields (`id`, `school_id`, `adm_id`, `name`, `username`) remain defensively parsed via Zod `.passthrough()` and `unknown` because formal response schemas are omitted in `openapi.json` (`P04-T16` runtime verification `BLOCKED` pending test accounts).
+
+---
+
+## 7. Phase 06 School Onboarding Contract Notes (`2026-12-13`)
+- `GET /school_onboard.php?school_id=...`, `POST /school_onboard.php`, and `PUT /school_onboard.php` (details update, `new_password` reset, `include_superadmin_content` toggle) are integrated in `superadminService.ts`.
+- Omitted/blank optional fields in `SchoolEditDialog` are excluded from the `PUT` payload rather than overwriting with empty strings or `null` (`P06-T16` live mutation verification `BLOCKED`).
