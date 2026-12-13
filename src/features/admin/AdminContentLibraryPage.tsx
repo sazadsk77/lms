@@ -46,6 +46,7 @@ export function AdminContentLibraryPage() {
     authenticatedSchoolId: schoolId,
     activeSchoolContextId: schoolId,
     activeOwner: selectedOwner === 'Superadmin' ? 'Superadmin' : null,
+    activeFolderId,
   });
 
   const handleOpenFolder = (folder: CatalogFolderItem) => {

@@ -144,3 +144,15 @@
 - `npm run test:e2e`: PASSED — `21/21` Playwright Chromium tests with fail-closed production API guard
 - `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
 - **Live Backend Verification (`P10-T25`)**: `BLOCKED` — requires dedicated non-production Superadmin & Admin test accounts.
+
+---
+
+## Phase 11 Automated Verification (2026-12-13 23:39 +05:30)
+- `npm run format:check`: PASSED (exit `0`)
+- `npm run typecheck`: PASSED (exit `0`)
+- `npm run lint`: PASSED (exit `0`)
+- `npm run test:coverage`: PASSED — `13/13` test files, `65/65` tests (`71.67%` statements, `59.29%` branches, `67.65%` functions, `74.53%` lines)
+- `npm run build`: PASSED (exit `0`, built in `8.07s`)
+- `npm run test:e2e`: PASSED — `22/22` Playwright Chromium tests with fail-closed production API guard
+- `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
+- **Live Backend Verification (`P11-T22`)**: `BLOCKED` — requires dedicated non-production Superadmin & Admin test accounts.

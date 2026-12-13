@@ -1,5 +1,5 @@
 import { FolderTree, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { CatalogFolderItem } from '@/api/contracts/catalog';
 import type { FolderBreadcrumbSegment } from '@/components/learning/CatalogComponents';
@@ -44,8 +44,12 @@ export function MasterLibraryPage() {
     [contentGroupsQuery.data?.groups],
   );
 
-  // Reset folder selection when Superadmin school context changes
+  const prevSchoolIdRef = useRef<number | null>(activeSchoolId);
+
+  // Reset folder selection only when Superadmin school context actually changes
   useEffect(() => {
+    if (prevSchoolIdRef.current === activeSchoolId) return;
+    prevSchoolIdRef.current = activeSchoolId;
     setActiveFolderId(0);
     setBreadcrumbs([{ id: 0, name: 'Root' }]);
     setSearchParams({}, { replace: true });
@@ -65,6 +69,7 @@ export function MasterLibraryPage() {
     authenticatedSchoolId: null,
     activeSchoolContextId: activeSchoolId,
     activeOwner: selectedOwner || null,
+    activeFolderId,
   });
 
   const handleOpenFolder = (folder: CatalogFolderItem) => {

@@ -19,9 +19,12 @@ export interface CatalogFolderItem {
 export interface CatalogVideoItem {
   id: number;
   title: string;
+  folderId: number | null;
   videoUrl: string | null;
   thumbnailUrl: string | null;
-  status: 'draft' | 'published';
+  owner: string | null;
+  schoolId: number | null;
+  status: 'draft' | 'published' | 'unknown';
 }
 
 export interface CatalogBreadcrumbItem {
@@ -189,20 +192,37 @@ export function parseCatalogTreeResponse(raw: unknown, folderId: number): Catalo
 
   const videoArr = root.success ? (extractArray(root.data.videos, ['videos']) ?? []) : [];
   const videos: CatalogVideoItem[] = [];
-  videoArr.forEach((entry, idx) => {
+  const seenVideoIds = new Set<number>();
+  videoArr.forEach((entry) => {
     const parsed = RecordSchema.safeParse(entry);
     if (!parsed.success) return;
     const r = parsed.data;
-    const id = toIntOrNull(r.video_id ?? r.id) ?? idx + 1;
+    const id = toIntOrNull(r.video_id ?? r.id);
+    if (id === null) {
+      malformedError = malformedError ?? 'Malformed video entry missing a valid video identifier.';
+      return;
+    }
+    if (seenVideoIds.has(id)) {
+      malformedError = malformedError ?? `Duplicate video identifier (${id}) detected.`;
+      return;
+    }
+    seenVideoIds.add(id);
     const rawStatus = toStringOrNull(r.status)?.toLowerCase();
-    const isPublished =
-      rawStatus === 'published' || r.is_published === 1 || r.is_published === true;
+    let status: CatalogVideoItem['status'] = 'unknown';
+    if (rawStatus === 'published' || r.is_published === 1 || r.is_published === true) {
+      status = 'published';
+    } else if (rawStatus === 'draft' || r.is_published === 0 || r.is_published === false) {
+      status = 'draft';
+    }
     videos.push({
       id,
       title: toStringOrNull(r.title ?? r.video_title ?? r.name) ?? `Video #${id}`,
+      folderId: toIntOrNull(r.folder_id) ?? (folderId > 0 ? folderId : null),
       videoUrl: toStringOrNull(r.video_url ?? r.url),
       thumbnailUrl: toStringOrNull(r.thumbnail_url),
-      status: isPublished ? 'published' : 'draft',
+      owner: toStringOrNull(r.owner ?? r.created_by),
+      schoolId: toIntOrNull(r.school_id ?? r.School_id),
+      status,
     });
   });
 
@@ -255,6 +275,24 @@ export function parseAllFoldersResponse(raw: unknown): {
       owner: toStringOrNull(r.owner ?? r.created_by),
       schoolId: toIntOrNull(r.school_id ?? r.School_id),
     });
+  }
+
+  if (!hasCycle) {
+    const parentById = new Map<number, number | null>();
+    folders.forEach((f) => parentById.set(f.id, f.parentFolderId));
+    for (const f of folders) {
+      const pathSeen = new Set<number>([f.id]);
+      let curr = f.parentFolderId;
+      while (curr !== null) {
+        if (pathSeen.has(curr)) {
+          hasCycle = true;
+          break;
+        }
+        pathSeen.add(curr);
+        curr = parentById.get(curr) ?? null;
+      }
+      if (hasCycle) break;
+    }
   }
 
   return { folders, hasCycle };

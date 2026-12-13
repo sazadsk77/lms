@@ -279,3 +279,12 @@
 - **Files Modified**: `src/features/superadmin/SuperadminRoutes.tsx`, `src/features/admin/AdminRoutes.tsx`, `src/app/config/navigation.ts`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`60/60`, `70.95%` stmts / `73.84%` lines), `build` (`0`), `test:e2e` (`21/21` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
 - **Status**: `P10-T25` live backend verification `BLOCKED` awaiting dedicated non-production Superadmin & Admin test accounts.
+
+---
+
+## 2026-12-13 23:39 +05:30 — Phase 11 Implementation (`P11-T01`–`P11-T21` VERIFIED, `P11-T22` BLOCKED)
+- **Objective**: Implement URL-based video management (`add_video`, `update_video`, `move_video`, `video` delete) inside Superadmin Master Library and School Admin Content Library.
+- **Files Created**: `src/utils/videoUrl.ts`, `src/api/contracts/videos.ts`, `src/api/services/videoService.ts`, `src/features/videos/*`, `tests/unit/videosPhase11.test.tsx`, `docs/phases/PHASE_11.md`.
+- **Files Modified**: `src/api/contracts/catalog.ts`, `src/components/learning/CatalogComponents.tsx`, `src/features/catalog/capabilities.ts`, `src/features/catalog/components/FolderExplorer.tsx`, `src/features/superadmin/MasterLibraryPage.tsx`, `src/features/admin/AdminContentLibraryPage.tsx`, `tests/e2e/smoke.spec.ts`, recovery/status docs.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `test:coverage` (`65/65`, `71.67%` stmts / `74.53%` lines), `build` (`0`), `test:e2e` (`22/22` fail-closed), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities).
+- **Status**: `P11-T22` live backend verification `BLOCKED` awaiting dedicated non-production Superadmin & Admin test accounts.

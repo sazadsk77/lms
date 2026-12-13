@@ -1,5 +1,5 @@
 import { ChevronRight, Folder, PlayCircle, Video } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Badge, Card, CardContent } from '@/components/ui/DataDisplay';
 import { cn } from '@/utils/cn';
 
@@ -9,6 +9,10 @@ export function DraftStatusBadge() {
 
 export function PublishedStatusBadge() {
   return <Badge variant="success">Published</Badge>;
+}
+
+export function UnknownStatusBadge() {
+  return <Badge variant="outline">Status unavailable</Badge>;
 }
 
 export interface FolderCardProps {
@@ -115,7 +119,7 @@ export function FolderBreadcrumb({
 export interface VideoPresentationProps {
   title: string;
   sourceLabel?: string;
-  status: 'draft' | 'published';
+  status: 'draft' | 'published' | 'unknown';
   thumbnailUrl?: string | null;
   onPlay?: () => void;
   actions?: ReactNode;
@@ -129,15 +133,25 @@ export function VideoCard({
   onPlay,
   actions,
 }: VideoPresentationProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
     <Card className="overflow-hidden transition-shadow hover:shadow-md">
       <button
         type="button"
         onClick={onPlay}
+        aria-label={`Inspect ${title}`}
         className="relative flex aspect-video w-full cursor-pointer items-center justify-center bg-surface-muted"
       >
-        {thumbnailUrl ? (
-          <img src={thumbnailUrl} alt={title} className="h-full w-full object-cover" />
+        {thumbnailUrl && !imgFailed ? (
+          <img
+            src={thumbnailUrl}
+            alt={title}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover"
+          />
         ) : (
           <Video className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
         )}
@@ -148,8 +162,14 @@ export function VideoCard({
       <CardContent className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="truncate text-sm font-semibold text-foreground">{title}</div>
-          <div className="flex items-center gap-2">
-            {status === 'published' ? <PublishedStatusBadge /> : <DraftStatusBadge />}
+          <div className="flex flex-wrap items-center gap-2">
+            {status === 'published' ? (
+              <PublishedStatusBadge />
+            ) : status === 'draft' ? (
+              <DraftStatusBadge />
+            ) : (
+              <UnknownStatusBadge />
+            )}
             <span className="text-xs text-muted-foreground">{sourceLabel}</span>
           </div>
         </div>
@@ -177,7 +197,13 @@ export function VideoListItem({
         <span className="truncate text-sm font-medium text-foreground">{title}</span>
         <span className="hidden text-xs text-muted-foreground sm:inline">{sourceLabel}</span>
         <span className="ml-auto shrink-0">
-          {status === 'published' ? <PublishedStatusBadge /> : <DraftStatusBadge />}
+          {status === 'published' ? (
+            <PublishedStatusBadge />
+          ) : status === 'draft' ? (
+            <DraftStatusBadge />
+          ) : (
+            <UnknownStatusBadge />
+          )}
         </span>
       </button>
       {actions ? <div className="shrink-0">{actions}</div> : null}

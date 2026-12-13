@@ -649,6 +649,14 @@ test.describe('Phase 08 Student and Teacher Management', () => {
       });
     });
 
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
+      });
+    });
+
     await page.goto('/login');
     await page.getByLabel(/admission id or mobile number/i).fill('admin2');
     await page.getByLabel(/^password/i).fill('Pass123');
@@ -763,6 +771,14 @@ test.describe('Phase 08 Student and Teacher Management', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
       });
     });
 
@@ -924,6 +940,14 @@ test.describe('Phase 09 Classes and Sections Management', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
       });
     });
 
@@ -1135,6 +1159,14 @@ test.describe('Phase 10 Catalog and Folder Management', () => {
         body: JSON.stringify({ requests: [] }),
       });
     });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
+      });
+    });
     await page.route('**/lms_v3/student_manage.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -1183,5 +1215,169 @@ test.describe('Phase 10 Catalog and Folder Management', () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(hasOverflow).toBe(false);
+  });
+});
+
+test.describe('Phase 11 URL-Based Video Management', () => {
+  test('supports Superadmin video creation, validation, details, edit, move, and delete with fail-closed isolation', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'Superadmin');
+
+    const rootFolders = [
+      { folder_id: 10, folder_name: 'Mathematics', parent_folder_id: null, owner: 'Superadmin' },
+      { folder_id: 12, folder_name: 'Physics', parent_folder_id: null, owner: 'Superadmin' },
+    ];
+    const videos = [
+      {
+        video_id: 50,
+        title: 'Intro to Algebra',
+        folder_id: 10,
+        video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        status: 'draft',
+        owner: 'Superadmin',
+      },
+    ];
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      const url = route.request().url();
+      if (url.includes('folder_id=10')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            folders: [],
+            videos,
+            breadcrumbs: [{ folder_id: 10, folder_name: 'Mathematics' }],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: rootFolders, videos: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_all_folders*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folders: rootFolders.map((f) => ({ ...f, full_path: f.folder_name })),
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], teachers: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=add_video*', async (route) => {
+      videos.push({
+        video_id: 51,
+        title: 'Linear Equations',
+        folder_id: 10,
+        video_url: 'https://youtu.be/dQw4w9WgXcQ',
+        status: 'draft',
+        owner: 'Superadmin',
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, video_id: 51 }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=update_video*', async (route) => {
+      videos[0]!.title = 'Algebra Part 1';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=move_video*', async (route) => {
+      const idx = videos.findIndex((v) => v.video_id === 50);
+      if (idx >= 0) videos.splice(idx, 1);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=video*', async (route) => {
+      if (route.request().method() === 'DELETE') {
+        const idx = videos.findIndex((v) => v.video_id === 51);
+        if (idx >= 0) videos.splice(idx, 1);
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.abort('failed');
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('super1');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Master Library' }).click();
+    await page.getByRole('button', { name: 'Mathematics', exact: true }).click();
+    await expect(page.getByText('Intro to Algebra', { exact: true })).toBeVisible();
+
+    // Add video with invalid URL check -> valid YouTube URL
+    await page.getByRole('button', { name: /add video/i }).click();
+    const addDialog = page.getByRole('dialog');
+    await addDialog.getByLabel(/video title/i).fill('Linear Equations');
+    await addDialog.getByLabel(/video url/i).fill('javascript:alert(1)');
+    await addDialog.getByRole('button', { name: /^add video$/i }).click();
+    await expect(addDialog.getByText(/unsupported url scheme/i)).toBeVisible();
+
+    await addDialog.getByLabel(/video url/i).fill('https://youtu.be/dQw4w9WgXcQ');
+    await addDialog.getByRole('button', { name: /^add video$/i }).click();
+    await expect(page.getByText('Linear Equations', { exact: true })).toBeVisible();
+
+    // Edit video
+    await page.getByRole('button', { name: /edit video intro to algebra/i }).click();
+    const editDialog = page.getByRole('dialog');
+    await editDialog.getByLabel(/video title/i).fill('Algebra Part 1');
+    await editDialog.getByRole('button', { name: /save changes/i }).click();
+    await expect(page.getByText('Algebra Part 1', { exact: true })).toBeVisible();
+
+    // Move video
+    await page.getByRole('button', { name: /move video algebra part 1/i }).click();
+    const moveDialog = page.getByRole('dialog');
+    await moveDialog.getByLabel(/target folder/i).selectOption('12');
+    await moveDialog.getByRole('button', { name: /review move/i }).click();
+    await moveDialog.getByRole('button', { name: /confirm move/i }).click();
+    await expect(page.getByText('Algebra Part 1', { exact: true })).toHaveCount(0);
+
+    // Delete video
+    await page.getByRole('button', { name: /delete video linear equations/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /confirm delete video/i })
+      .click();
+    await expect(page.getByText('Linear Equations', { exact: true })).toHaveCount(0);
   });
 });

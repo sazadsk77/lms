@@ -67,3 +67,9 @@ All notable project milestones and changes will be documented in this file.
 ### Added
 - Superadmin Master Library (`/superadmin/library`) and School Admin Content Library (`/admin/content`) with cycle-safe tree normalization, ownership capability matrix, grid/list `FolderExplorer`, folder create/rename/move/delete, and deletion request approval/rejection.
 - Enabled `Master Library` and `Content Library` in `PORTAL_NAVIGATION`, `SuperadminRoutes.tsx`, and `AdminRoutes.tsx`.
+
+## [0.1.0-phase11] — 2026-12-13
+### Added
+- URL-based video management (`POST /index.php?action=add_video`, `PUT ?action=update_video`, `PUT ?action=move_video`, `DELETE ?action=video`) inside Superadmin Master Library and School Admin Content Library.
+- Safe media URL validator (`src/utils/videoUrl.ts`) rejecting unsafe schemes, embedded credentials, and deceptive YouTube hostnames.
+- `AddVideoDialog`, `VideoDetailsDialog`, `EditVideoDialog`, `MoveVideoDialog`, `DeleteVideoDialog`, thumbnail error fallback, and multi-folder cycle detection in `parseAllFoldersResponse`.

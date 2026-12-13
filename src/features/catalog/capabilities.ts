@@ -7,6 +7,10 @@ export interface CatalogCapabilities {
   canMove: boolean;
   canDelete: boolean;
   canManageDeleteRequests: boolean;
+  canAddVideo: boolean;
+  canEditVideo: boolean;
+  canMoveVideo: boolean;
+  canDeleteVideo: boolean;
   isReadOnlyReason: string | null;
 }
 
@@ -15,16 +19,24 @@ export interface EvaluateCatalogCapabilityInput {
   authenticatedSchoolId: number | null;
   activeSchoolContextId: number | null;
   activeOwner: string | null;
+  activeFolderId?: number;
 }
 
 /**
- * Centralized ownership & role capability matrix for catalog folder actions.
+ * Centralized ownership & role capability matrix for catalog folder and video actions.
  * Frontend capability checks improve UI safety but never replace backend authorization.
  */
 export function evaluateCatalogCapabilities(
   input: EvaluateCatalogCapabilityInput,
 ): CatalogCapabilities {
-  const { role, authenticatedSchoolId, activeSchoolContextId, activeOwner } = input;
+  const {
+    role,
+    authenticatedSchoolId,
+    activeSchoolContextId,
+    activeOwner,
+    activeFolderId = 0,
+  } = input;
+  const inFolder = activeFolderId > 0;
 
   if (role === 'Superadmin') {
     const isMasterLibrary = activeOwner === 'Superadmin';
@@ -36,6 +48,10 @@ export function evaluateCatalogCapabilities(
         canMove: true,
         canDelete: true,
         canManageDeleteRequests: true,
+        canAddVideo: inFolder,
+        canEditVideo: true,
+        canMoveVideo: true,
+        canDeleteVideo: true,
         isReadOnlyReason: null,
       };
     }
@@ -47,8 +63,12 @@ export function evaluateCatalogCapabilities(
       canMove: false,
       canDelete: false,
       canManageDeleteRequests: activeSchoolContextId !== null,
+      canAddVideo: false,
+      canEditVideo: false,
+      canMoveVideo: false,
+      canDeleteVideo: false,
       isReadOnlyReason:
-        'Viewing school-owned content from Superadmin context. Folder mutations are restricted to Superadmin Master Library.',
+        'Viewing school-owned content from Superadmin context. Folder and video mutations are restricted to Superadmin Master Library.',
     };
   }
 
@@ -61,6 +81,10 @@ export function evaluateCatalogCapabilities(
         canMove: false,
         canDelete: false,
         canManageDeleteRequests: false,
+        canAddVideo: false,
+        canEditVideo: false,
+        canMoveVideo: false,
+        canDeleteVideo: false,
         isReadOnlyReason: 'Missing authenticated school identifier.',
       };
     }
@@ -73,6 +97,10 @@ export function evaluateCatalogCapabilities(
         canMove: false,
         canDelete: false,
         canManageDeleteRequests: false,
+        canAddVideo: false,
+        canEditVideo: false,
+        canMoveVideo: false,
+        canDeleteVideo: false,
         isReadOnlyReason: 'Shared Superadmin content is read-only for School Admins.',
       };
     }
@@ -84,6 +112,10 @@ export function evaluateCatalogCapabilities(
       canMove: true,
       canDelete: true,
       canManageDeleteRequests: true,
+      canAddVideo: inFolder,
+      canEditVideo: true,
+      canMoveVideo: true,
+      canDeleteVideo: true,
       isReadOnlyReason: null,
     };
   }
@@ -95,6 +127,10 @@ export function evaluateCatalogCapabilities(
     canMove: false,
     canDelete: false,
     canManageDeleteRequests: false,
+    canAddVideo: false,
+    canEditVideo: false,
+    canMoveVideo: false,
+    canDeleteVideo: false,
     isReadOnlyReason: 'Unauthorized role.',
   };
 }

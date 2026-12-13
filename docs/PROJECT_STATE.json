@@ -1,8 +1,8 @@
 {
   "project_name": "LMS v3",
   "project_version": "0.1.0",
-  "current_phase": "Phase 10",
-  "current_task": "P10-T25",
+  "current_phase": "Phase 11",
+  "current_task": "P11-T22",
   "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
@@ -23,10 +23,11 @@
     "P07-T01 through P07-T15: School Admin dashboard, school-locked identity, student/teacher/class/section/content/deletion previews, and 47 unit + 16 Playwright tests",
     "P08-T01 through P08-T20: Student & Teacher Management, onboarding, parent linking, details, reassignment, 3-mode promotion, bulk selection safety, and 52 unit + 18 Playwright tests",
     "P09-T01 through P09-T18: Classes & Sections Management, single-request class creation, section creation, safe unused-section deletion, and 56 unit + 19 Playwright tests",
-    "P10-T01 through P10-T24: Catalog & Folder Management, Superadmin Master Library, School Admin Content Library, cycle-safe tree & move, ownership capabilities, deletion requests, and 60 unit + 21 Playwright tests"
+    "P10-T01 through P10-T24: Catalog & Folder Management, Superadmin Master Library, School Admin Content Library, cycle-safe tree & move, ownership capabilities, deletion requests, and 60 unit + 21 Playwright tests",
+    "P11-T01 through P11-T21: URL-Based Video Management, safe URL validation, Add/Details/Edit/Move/Delete video dialogs, thumbnail fallback, draft/published badges, and 65 unit + 22 Playwright tests"
   ],
   "pending_tasks": [
-    "Phase 11: URL-based video management (awaiting explicit user authorization)"
+    "Phase 12: Student access and enrollments (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [
     "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)",
@@ -35,30 +36,31 @@
     "P07-T16: Live School Admin read verification (requires dedicated non-production Admin test account)",
     "P08-T21: Live Student, Teacher & Parent management verification (requires dedicated non-production Admin test account & staging records)",
     "P09-T19: Live Classes & Sections management verification (requires dedicated non-production Admin test account & staging records)",
-    "P10-T25: Live Catalog & Folder management verification (requires dedicated non-production Superadmin & Admin test accounts)"
+    "P10-T25: Live Catalog & Folder management verification (requires dedicated non-production Superadmin & Admin test accounts)",
+    "P11-T22: Live URL-based video management verification (requires dedicated non-production Superadmin & Admin test accounts)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Implemented Phase 10 Catalog and Folder Management (/superadmin/library, /admin/content) with cycle-safe tree normalization, ownership capability matrix, folder CRUD/move/delete, and deletion request approval/rejection",
-  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 11 (URL-based video management)",
+  "last_completed_action": "Implemented Phase 11 URL-Based Video Management inside Superadmin Master Library and School Admin Content Library with safe URL validation, thumbnail fallback, and draft/published lifecycle",
+  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 12 (Student access and enrollments)",
   "last_modified_files": [
+    "src/utils/videoUrl.ts",
+    "src/api/contracts/videos.ts",
     "src/api/contracts/catalog.ts",
-    "src/api/services/catalogService.ts",
+    "src/api/services/videoService.ts",
+    "src/components/learning/CatalogComponents.tsx",
     "src/features/catalog/capabilities.ts",
-    "src/features/catalog/hooks/useCatalogQueries.ts",
     "src/features/catalog/components/FolderExplorer.tsx",
-    "src/features/catalog/components/CreateFolderDialog.tsx",
-    "src/features/catalog/components/FolderRenameDialog.tsx",
-    "src/features/catalog/components/MoveFolderDialog.tsx",
-    "src/features/catalog/components/DeleteFolderDialog.tsx",
-    "src/features/catalog/components/DeleteRequestsPanel.tsx",
+    "src/features/videos/hooks/useVideoQueries.ts",
+    "src/features/videos/components/AddVideoDialog.tsx",
+    "src/features/videos/components/VideoDetailsDialog.tsx",
+    "src/features/videos/components/EditVideoDialog.tsx",
+    "src/features/videos/components/MoveVideoDialog.tsx",
+    "src/features/videos/components/DeleteVideoDialog.tsx",
     "src/features/superadmin/MasterLibraryPage.tsx",
     "src/features/admin/AdminContentLibraryPage.tsx",
-    "src/features/superadmin/SuperadminRoutes.tsx",
-    "src/features/admin/AdminRoutes.tsx",
-    "src/app/config/navigation.ts",
-    "tests/unit/catalogPhase10.test.tsx",
+    "tests/unit/videosPhase11.test.tsx",
     "tests/e2e/smoke.spec.ts",
-    "docs/phases/PHASE_10.md",
+    "docs/phases/PHASE_11.md",
     "docs/PROJECT_STATE.json",
     "docs/CURRENT_TASK.md",
     "docs/HANDOVER.md",
@@ -67,8 +69,8 @@
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "Phase 10 Implementation — Catalog and Folder Management (live backend verification BLOCKED)",
-  "last_test_status": "PASSED automated (60/60 vitest, 21/21 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
-  "git_commit": "feat: implement catalog and folder management",
-  "updated_at": "2026-12-13T23:22:00+05:30"
+  "last_verified_checkpoint": "Phase 11 Implementation — URL-Based Video Management (live backend verification BLOCKED)",
+  "last_test_status": "PASSED automated (65/65 vitest, 22/22 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
+  "git_commit": "feat: implement URL-based video management",
+  "updated_at": "2026-12-13T23:39:00+05:30"
 }

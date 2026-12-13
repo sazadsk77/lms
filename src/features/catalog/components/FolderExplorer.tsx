@@ -7,15 +7,21 @@ import {
   List,
   Pencil,
   Trash2,
+  Video,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
-import type { CatalogFolderItem, CatalogTreeResult } from '@/api/contracts/catalog';
+import type {
+  CatalogFolderItem,
+  CatalogTreeResult,
+  CatalogVideoItem,
+} from '@/api/contracts/catalog';
 import {
   FolderBreadcrumb,
   FolderCard,
   FolderListItem,
   VideoCard,
+  VideoListItem,
   type FolderBreadcrumbSegment,
 } from '@/components/learning/CatalogComponents';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -27,6 +33,11 @@ import { CreateFolderDialog } from '@/features/catalog/components/CreateFolderDi
 import { DeleteFolderDialog } from '@/features/catalog/components/DeleteFolderDialog';
 import { FolderRenameDialog } from '@/features/catalog/components/FolderRenameDialog';
 import { MoveFolderDialog } from '@/features/catalog/components/MoveFolderDialog';
+import { AddVideoDialog } from '@/features/videos/components/AddVideoDialog';
+import { DeleteVideoDialog } from '@/features/videos/components/DeleteVideoDialog';
+import { EditVideoDialog } from '@/features/videos/components/EditVideoDialog';
+import { MoveVideoDialog } from '@/features/videos/components/MoveVideoDialog';
+import { VideoDetailsDialog } from '@/features/videos/components/VideoDetailsDialog';
 
 export interface FolderExplorerProps {
   tree: CatalogTreeResult | undefined;
@@ -62,6 +73,11 @@ export function FolderExplorer({
   const [renameFolder, setRenameFolder] = useState<CatalogFolderItem | null>(null);
   const [moveFolder, setMoveFolder] = useState<CatalogFolderItem | null>(null);
   const [deleteFolder, setDeleteFolder] = useState<CatalogFolderItem | null>(null);
+  const [addVideoOpen, setAddVideoOpen] = useState(false);
+  const [detailsVideo, setDetailsVideo] = useState<CatalogVideoItem | null>(null);
+  const [editVideo, setEditVideo] = useState<CatalogVideoItem | null>(null);
+  const [moveVideo, setMoveVideo] = useState<CatalogVideoItem | null>(null);
+  const [deleteVideo, setDeleteVideo] = useState<CatalogVideoItem | null>(null);
 
   const folders = useMemo(() => tree?.folders ?? [], [tree?.folders]);
   const videos = useMemo(() => tree?.videos ?? [], [tree?.videos]);
@@ -71,6 +87,12 @@ export function FolderExplorer({
     if (!q) return folders;
     return folders.filter((f) => f.name.toLowerCase().includes(q));
   }, [folders, searchQuery]);
+
+  const filteredVideos = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return videos;
+    return videos.filter((v) => v.title.toLowerCase().includes(q));
+  }, [videos, searchQuery]);
 
   const segments: readonly FolderBreadcrumbSegment[] = useMemo(() => {
     if (tree?.breadcrumbs && tree.breadcrumbs.length > 0) {
@@ -171,14 +193,26 @@ export function FolderExplorer({
               New Folder
             </Button>
           ) : null}
+
+          {capabilities.canAddVideo ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setAddVideoOpen(true)}
+              leftIcon={<Video className="h-4 w-4" aria-hidden="true" />}
+            >
+              Add Video
+            </Button>
+          ) : null}
         </div>
       </div>
 
       <div className="max-w-xs">
         <Input
           type="search"
-          aria-label="Search folders"
-          placeholder="Search folders..."
+          aria-label="Search folders and videos"
+          placeholder="Search folders and videos..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -204,7 +238,7 @@ export function FolderExplorer({
             </Button>
           ) : null}
         </div>
-      ) : filteredFolders.length === 0 && videos.length === 0 ? (
+      ) : filteredFolders.length === 0 && filteredVideos.length === 0 ? (
         <EmptyState
           title="This folder is empty"
           description={
@@ -245,21 +279,105 @@ export function FolderExplorer({
             )
           ) : null}
 
-          {videos.length > 0 ? (
+          {filteredVideos.length > 0 ? (
             <div className="space-y-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Videos in Folder (Read-only)
+                Videos in Folder
               </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {videos.map((video) => (
-                  <VideoCard
-                    key={video.id}
-                    title={video.title}
-                    status={video.status}
-                    thumbnailUrl={video.thumbnailUrl}
-                  />
-                ))}
-              </div>
+              {viewMode === 'grid' ? (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredVideos.map((video) => (
+                    <VideoCard
+                      key={video.id}
+                      title={video.title}
+                      status={video.status}
+                      thumbnailUrl={video.thumbnailUrl}
+                      onPlay={() => setDetailsVideo(video)}
+                      actions={
+                        <div className="flex flex-wrap items-center gap-1">
+                          <IconButton
+                            aria-label={`Details for video ${video.title}`}
+                            onClick={() => setDetailsVideo(video)}
+                            icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                          />
+                          {capabilities.canEditVideo ? (
+                            <IconButton
+                              aria-label={`Edit video ${video.title}`}
+                              onClick={() => setEditVideo(video)}
+                              icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                            />
+                          ) : null}
+                          {capabilities.canMoveVideo ? (
+                            <IconButton
+                              aria-label={`Move video ${video.title}`}
+                              onClick={() => setMoveVideo(video)}
+                              icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
+                            />
+                          ) : null}
+                          {capabilities.canDeleteVideo ? (
+                            <IconButton
+                              aria-label={`Delete video ${video.title}`}
+                              onClick={() => setDeleteVideo(video)}
+                              icon={
+                                <Trash2
+                                  className="h-3.5 w-3.5 text-destructive"
+                                  aria-hidden="true"
+                                />
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      }
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {filteredVideos.map((video) => (
+                    <VideoListItem
+                      key={video.id}
+                      title={video.title}
+                      status={video.status}
+                      onPlay={() => setDetailsVideo(video)}
+                      actions={
+                        <div className="flex flex-wrap items-center gap-1">
+                          <IconButton
+                            aria-label={`Details for video ${video.title}`}
+                            onClick={() => setDetailsVideo(video)}
+                            icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                          />
+                          {capabilities.canEditVideo ? (
+                            <IconButton
+                              aria-label={`Edit video ${video.title}`}
+                              onClick={() => setEditVideo(video)}
+                              icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                            />
+                          ) : null}
+                          {capabilities.canMoveVideo ? (
+                            <IconButton
+                              aria-label={`Move video ${video.title}`}
+                              onClick={() => setMoveVideo(video)}
+                              icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
+                            />
+                          ) : null}
+                          {capabilities.canDeleteVideo ? (
+                            <IconButton
+                              aria-label={`Delete video ${video.title}`}
+                              onClick={() => setDeleteVideo(video)}
+                              icon={
+                                <Trash2
+                                  className="h-3.5 w-3.5 text-destructive"
+                                  aria-hidden="true"
+                                />
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      }
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           ) : null}
         </div>
@@ -330,6 +448,45 @@ export function FolderExplorer({
         folder={deleteFolder}
         schoolId={schoolId}
         onClose={() => setDeleteFolder(null)}
+      />
+
+      <AddVideoDialog
+        open={addVideoOpen}
+        folderId={activeFolderId}
+        folderName={currentFolderName}
+        schoolId={schoolId}
+        owner={owner}
+        onClose={() => setAddVideoOpen(false)}
+      />
+
+      <VideoDetailsDialog
+        video={detailsVideo}
+        folderName={currentFolderName}
+        onClose={() => setDetailsVideo(null)}
+      />
+
+      <EditVideoDialog
+        video={editVideo}
+        folderId={activeFolderId}
+        schoolId={schoolId}
+        onClose={() => setEditVideo(null)}
+      />
+
+      <MoveVideoDialog
+        video={moveVideo}
+        currentFolderId={activeFolderId}
+        currentFolderName={currentFolderName}
+        schoolId={schoolId}
+        owner={owner}
+        onClose={() => setMoveVideo(null)}
+      />
+
+      <DeleteVideoDialog
+        video={deleteVideo}
+        folderId={activeFolderId}
+        folderName={currentFolderName}
+        schoolId={schoolId}
+        onClose={() => setDeleteVideo(null)}
       />
     </div>
   );
