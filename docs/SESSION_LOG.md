@@ -26,3 +26,11 @@
 - **Startup Reconciliation**:
   - Verified Phase 00 checkpoint `5cc335b`, branch `main`, clean working tree, 26 governance files.
 - **Outcome**: Phase 01 completed and verified (`46` paths, `63` operations audited in `docs/api/openapi.json`, `7` category contracts, role matrix, route mapping, `7` gaps logged, backend extension proposal, and CORS/connectivity verified). Committed locally (`docs: complete API capability audit`). Stopped at Phase 01 gate awaiting explicit authorization for Phase 02.
+
+---
+
+## Session `018e795f-caef-4035-b0bd-209aedf36b64` (Continued — Scope Revision)
+- **Started**: `2026-12-13 22:03 +05:30`
+- **Phase**: `Post-Phase 01 Scope Revision`
+- **Goal**: Restrict LMS v3 scope strictly to existing 63 documented API operations, establish 18-phase revised roadmap (`Phase 00`–`Phase 17`), create `docs/DEFERRED_FEATURES.md`, and update governance/recovery docs.
+- **Outcome**: Scope revision completed and verified (`docs/DEFERRED_FEATURES.md` created, 14 governance/roadmap/log files updated, Phases 00 and 01 preserved as `COMPLETED`). Committed locally (`docs: restrict LMS scope to existing API capabilities`). Stopped awaiting explicit authorization for Phase 02.

@@ -41,3 +41,10 @@
 - **Phase**: `Phase 01`
 - **Decision**: Parse API errors defensively (`data?.message`, `data?.success ?? data?.Success`) and require dedicated non-production test accounts before runtime-verifying response schemas.
 - **Rationale**: `ErrorResponse` contains both `Success` and `success`, and most OpenAPI responses omit formal JSON schemas (`schema=null`).
+
+## DEC-007: Mandatory Scope Revision — Restrict LMS v3 to Existing 63 API Operations & 18-Phase Roadmap
+- **Date**: `2026-12-13`
+- **Phase**: `Post-Phase 01 Scope Revision`
+- **Decision**: Restrict active LMS v3 development strictly to the `63` existing documented HTTP operations (`46` paths) in `docs/api/openapi.json`, consolidate the active roadmap from 20 phases (`Phase 00`–`Phase 19`) to **18 active phases (`Phase 00`–`Phase 17`)**, and defer all unsupported capabilities (binary video/document uploads, document management, storage/download/streaming endpoints, self-service profile updates, dedicated analytics, unsupported delete/revoke operations) to `docs/DEFERRED_FEATURES.md`.
+- **Rationale**: User directive confirmed that no new backend endpoints or PHP modifications will be performed in this cycle. Consolidating the roadmap ensures zero fake/placeholder UIs, preserves `docs/BACKEND_EXTENSION_PROPOSAL.md` as future reference (`NOT IMPLEMENTED`), and keeps Phase 00–01 audit evidence intact.
+- **Impact**: Phases `00` and `01` remain `COMPLETED`. Phase `02` onward will implement strictly supported features (`Superadmin`, `School Admin`, and `Student` portals, unified login, URL-based video management, MCQs, timetable, classes/sections, onboarding/promotions).

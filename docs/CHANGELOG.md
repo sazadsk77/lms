@@ -13,3 +13,8 @@ All notable project milestones and changes will be documented in this file.
 - Populated `docs/API_CONTRACT.md` and `docs/api/contracts/01..07*.md` with full parameter, schema, and business-rule details.
 - Created `docs/API_ROLE_MATRIX.md`, `docs/API_ROUTE_MAPPING.md`, `docs/API_TEST_PLAN.md`, and `docs/BACKEND_EXTENSION_PROPOSAL.md` (`NOT IMPLEMENTED`).
 - Updated `docs/API_GAP_REPORT.md` with confirmed gaps (`GAP-001` through `GAP-007`) and verified permissive CORS (`*`) via safe read-only checks.
+
+### Scope Revision — Existing API Capabilities Only (2026-12-13)
+- Created `docs/DEFERRED_FEATURES.md` documenting all 16 postponed features and their backend dependencies (`DEFERRED`, not implemented or resolved).
+- Revised `docs/MASTER_ROADMAP.md` to 18 active phases (`Phase 00`–`Phase 17`), preserving the historical 20-phase roadmap reference and `DEC-007`.
+- Updated `AGENTS.md`, `.agent/rules/01-api-and-architecture.md`, `docs/PROJECT_OVERVIEW.md`, `docs/API_ROUTE_MAPPING.md`, and `docs/API_GAP_REPORT.md` to strictly enforce existing 63-operation scope with zero placeholder UIs for deferred features.

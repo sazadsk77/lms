@@ -1,30 +1,40 @@
 # Master Roadmap — LMS v3
 
-This roadmap governs the 20-phase delivery lifecycle (Phase 00 through Phase 19). Phases must be executed sequentially and require explicit user authorization after each Phase Completion Gate.
+> **Scope Revision (`2026-12-13`)**: Revised to **18 active phases (`Phase 00`–`Phase 17`)** strictly scoped to the `63` existing documented operations in `docs/api/openapi.json`. Unsupported features are postponed to [DEFERRED_FEATURES.md](./DEFERRED_FEATURES.md).
+
+## 1. Active Development Roadmap (18 Phases)
 
 | Phase | Title | Primary Objective | Status | Doc |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phase 00** | Project governance, persistent memory and recovery | Workspace inspection, `AGENTS.md`, `docs/` governance suite, `.agent/` rules/workflows, `.gitignore`, initial Git checkpoint | `COMPLETED` | [PHASE_00.md](./phases/PHASE_00.md) |
-| **Phase 01** | OpenAPI audit and backend capability mapping | Fetch and audit `openapi.json`, populate `API_CONTRACT.md` & `API_GAP_REPORT.md` | `COMPLETED` | [PHASE_01.md](./phases/PHASE_01.md) |
-| **Phase 02** | Frontend architecture and initialization | Initialize React + Vite + TS strict app, tooling, folder structure, Axios/TanStack Query base | `NOT_STARTED` | `TBD` |
-| **Phase 03** | Design system and reusable components | Tokens, typography, light/dark themes, shadcn/ui primitives, shells, tables, skeletons, empty/error states | `NOT_STARTED` | `TBD` |
-| **Phase 04** | Unified authentication and role guards | Login page, JWT session lifecycle, Axios auth interceptor, 401/403 handling, role-based routing | `NOT_STARTED` | `TBD` |
-| **Phase 05** | Superadmin dashboard | Platform KPIs, charts, recent activity, navigation shell | `NOT_STARTED` | `TBD` |
-| **Phase 06** | School onboarding and management | School CRUD, school admin accounts, school context switching / authorized impersonation | `NOT_STARTED` | `TBD` |
-| **Phase 07** | School Admin dashboard | School-level KPIs, quick actions, alerts/approvals overview | `NOT_STARTED` | `TBD` |
-| **Phase 08** | Student, teacher, parent, class and section management | User onboarding, class/section CRUD, student promotion and reassignment | `NOT_STARTED` | `TBD` |
-| **Phase 09** | Master Library and hierarchical folders | Shared Master Library, nested folders, search/sort, grid/list views, move/rename/delete | `NOT_STARTED` | `TBD` |
-| **Phase 10** | YouTube and video management | YouTube links, external video links, uploaded video playback/management where supported | `NOT_STARTED` | `TBD` |
-| **Phase 11** | Direct uploads and document management | Drag-and-drop uploads, progress, PDF/Office/image/audio/text/code/ZIP previews & downloads (subject to Phase 01 API audit) | `NOT_STARTED` | `TBD` |
-| **Phase 12** | Content permissions, enrollments and approvals | Shared content configuration, student folder enrollment, folder deletion approval workflow | `NOT_STARTED` | `TBD` |
-| **Phase 13** | MCQ management and quiz engine | MCQ authoring/management and non-repeating 5-question student quiz engine | `NOT_STARTED` | `TBD` |
-| **Phase 14** | Timetable management | School Admin timetable scheduling and Student personal timetable view | `NOT_STARTED` | `TBD` |
-| **Phase 15** | Student learning portal | Personalized student dashboard, subject/chapter navigation, lessons, docs, practice, profile | `NOT_STARTED` | `TBD` |
-| **Phase 16** | Real-data analytics, search and UX improvements | Global search, analytics refinements, keyboard & mobile ergonomics, micro-interactions | `NOT_STARTED` | `TBD` |
-| **Phase 17** | Security and performance | Security checklist verification, bundle splitting, query caching audit, accessibility pass | `NOT_STARTED` | `TBD` |
-| **Phase 18** | Integration, end-to-end and regression testing | Vitest, React Testing Library, and Playwright E2E regression suite (safe non-destructive API strategy) | `NOT_STARTED` | `TBD` |
-| **Phase 19** | Production deployment and documentation | Production build verification, environment config guide, final handover & release docs | `NOT_STARTED` | `TBD` |
+| **Phase 00** | Project governance and recovery | Workspace inspection, `AGENTS.md`, `docs/` governance suite, `.agent/` rules/workflows, `.gitignore`, initial Git checkpoint | `COMPLETED` | [PHASE_00.md](./phases/PHASE_00.md) |
+| **Phase 01** | API audit and capability mapping | Retrieve & audit `openapi.json` (`46` paths, `63` ops), `API_CONTRACT.md`, `API_ROLE_MATRIX.md`, `API_GAP_REPORT.md`, `API_TEST_PLAN.md` | `COMPLETED` | [PHASE_01.md](./phases/PHASE_01.md) |
+| **Phase 02** | Frontend architecture and initialization | Initialize React + Vite + TS strict app, tooling, feature-based folder structure, Axios/TanStack Query base | `NOT_STARTED` | `TBD` |
+| **Phase 03** | Premium UI/UX design system | Tokens, typography, light/dark themes, shadcn/ui primitives, shells, tables, skeletons, empty/error states | `NOT_STARTED` | `TBD` |
+| **Phase 04** | Unified login and JWT authentication | Unified login page (`choose_role` support), HS256 JWT lifecycle, `verify_token`/`me`, 401/403 handling, role guards | `NOT_STARTED` | `TBD` |
+| **Phase 05** | Superadmin portal | Superadmin shell, platform dashboard (derived from existing list APIs), Master Library navigation, context switching | `NOT_STARTED` | `TBD` |
+| **Phase 06** | School onboarding and management | School list, onboarding + School Admin creation, details/settings, password reset, `include_superadmin_content` toggle | `NOT_STARTED` | `TBD` |
+| **Phase 07** | School Admin portal | School Admin shell, school dashboard (derived from existing list APIs), folder deletion approval requests overview | `NOT_STARTED` | `TBD` |
+| **Phase 08** | Student, teacher and parent management | Student & teacher onboarding, parent linking metadata, student promotion and reassignment (`student_manage.php`) | `NOT_STARTED` | `TBD` |
+| **Phase 09** | Classes and sections | Class onboarding & listing (`onboard_class.php`), section creation & unused section deletion (`sections.php`) | `NOT_STARTED` | `TBD` |
+| **Phase 10** | Catalog and folder management | Content groups, hierarchical tree (`get_tree`), folder create/rename/move/delete, teacher deletion approval/rejection | `NOT_STARTED` | `TBD` |
+| **Phase 11** | URL-based video management | YouTube & compatible video URL CRUD (`add_video`, `update_video`, `move_video`, `video`), draft-to-publish indicator | `NOT_STARTED` | `TBD` |
+| **Phase 12** | Student access and enrollments | Registered student listing, explicit folder enrollments (`Student_access`, `folder_access.php`), access validation (`ac.php`) | `NOT_STARTED` | `TBD` |
+| **Phase 13** | MCQs and quizzes | Video MCQ CRUD + bulk delete (`mcqs.php`), auto-publish/revert lifecycle, non-repeating 5-question quiz engine | `NOT_STARTED` | `TBD` |
+| **Phase 14** | Timetable management | Timetable matrix (`timetable.php`), periods/repeat config (`save_config`), available teachers lookup, clash-free slot booking/removal | `NOT_STARTED` | `TBD` |
+| **Phase 15** | Student learning portal | Personalized student dashboard, assigned class & enrolled folders, published URL video player, 5-Q quiz, timetable, read-only profile | `NOT_STARTED` | `TBD` |
+| **Phase 16** | Security, performance and integration testing | Security checklist verification, bundle/query optimization, accessibility, Vitest + RTL + Playwright tests (mocked/safe) | `NOT_STARTED` | `TBD` |
+| **Phase 17** | Production build and deployment | Production Vite build verification, environment configuration guide, final handover & release documentation | `NOT_STARTED` | `TBD` |
 
 ## Cross-Cutting Rules
-- **No Phase Skipping**: Complete all gate checks and obtain user authorization before transitioning phases.
-- **API Honesty**: Features blocked by missing backend endpoints (identified in Phase 01) must be tracked in `docs/API_GAP_REPORT.md` and never simulated as live backend persistence.
+- **No Phase Skipping**: Complete all gate checks and obtain explicit user authorization before transitioning phases.
+- **Strict Existing-API Scope**: Implement only the `63` documented operations in `docs/api/openapi.json`. Do not build placeholder UIs or simulated backends for [DEFERRED_FEATURES.md](./DEFERRED_FEATURES.md).
+
+---
+
+## 2. Historical Roadmap Reference (Pre-Revision 20-Phase Baseline — Superseded)
+<details>
+<summary>Preserved historical 20-phase roadmap (Phases 00–19) prior to 2026-12-13 scope revision (`DEC-007`)</summary>
+
+The initial Phase 00 roadmap defined 20 phases (`Phase 00`–`Phase 19`), including *Phase 11: Direct uploads and document management* and dedicated analytics/UX expansion phases. Following the Phase 01 OpenAPI audit (`5a389e8`), the user directed that LMS v3 strictly use existing backend API capabilities (`DEC-007`), consolidating active delivery into the 18-phase roadmap above and deferring unimplemented backend features to `docs/DEFERRED_FEATURES.md`.
+
+</details>

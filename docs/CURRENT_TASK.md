@@ -1,17 +1,18 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `P01-T01` through `P01-T10` (Phase 01 complete; awaiting authorization for Phase 02)
-- **Phase**: Phase 01 — Complete API Intelligence and Backend Capability Audit
+- **Task Identifier**: `SCOPE-REV-01` (Phases 00 & 01 `COMPLETED`; scope revision `COMPLETED`; awaiting authorization for `Phase 02`)
+- **Phase**: `Phase 01` (`COMPLETED`) -> Ready for `Phase 02`
 - **Status**: `COMPLETED`
 
 ## Acceptance Criteria Verification
-1. `docs/api/openapi.json` retrieved (`52,642` bytes), validated (`OpenAPI 3.0.3`, `API v3.0.0`), and scanned for secrets/JWTs (`0` found) — **VERIFIED**.
-2. All `63` operations across `46` unique paths inventoried in `docs/API_CONTRACT.md` and `docs/api/contracts/*.md` — **VERIFIED**.
-3. Auth, 5-role permission matrix, multimedia/file storage, academic workflows, CORS/connectivity, frontend route mapping, backend gaps (`GAP-001`..`GAP-007`), backend extension proposal (`NOT IMPLEMENTED`), and test plan documented — **VERIFIED**.
-4. No frontend dependencies installed; no destructive production API requests executed — **VERIFIED**.
+1. Project scope restricted strictly to the `63` existing documented API operations (`46` paths) — **VERIFIED**.
+2. Revised roadmap contains `18` active phases (`Phase 00`–`Phase 17`), with Phases `00` and `01` preserved as `COMPLETED` — **VERIFIED**.
+3. Unsupported functionality documented in `docs/DEFERRED_FEATURES.md` (`DEFERRED`, not resolved); `docs/BACKEND_EXTENSION_PROPOSAL.md` preserved as future reference — **VERIFIED**.
+4. Existing API audit evidence (`docs/api/openapi.json`, `docs/API_CONTRACT.md`, `docs/API_ROLE_MATRIX.md`) preserved; no backend edits; no frontend dependencies installed — **VERIFIED**.
 
 ## Current Progress
-- Phase 01 complete and verified.
+- Phases `00` and `01` complete.
+- Scope revision complete (`docs: restrict LMS scope to existing API capabilities`).
 - Ready for **Phase 02: Frontend architecture and initialization** upon explicit user authorization.
 
 ## Recovery Instructions

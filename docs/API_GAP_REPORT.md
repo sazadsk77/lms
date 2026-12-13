@@ -1,8 +1,8 @@
 # API Gap Report — LMS v3
 
-> **Audit Status**: `PHASE_01_OPENAPI_AUDITED` (`2026-12-13`)
+> **Audit Status**: `PHASE_01_OPENAPI_AUDITED_SCOPE_REVISED` (`2026-12-13`)
 >
-> Purpose: Document every product requirement that is missing, partial, undocumented, or incompatible in the authoritative PHP REST API (`https://lms.childinfo.in/lms_v3/openapi.json`). Never pretend unsupported functionality works.
+> **Scope Decision (`DEC-007`)**: All missing backend capabilities below remain **`DEFERRED`** and **`NOT_RESOLVED`** (see [DEFERRED_FEATURES.md](./DEFERRED_FEATURES.md)). Current frontend development strictly uses the `63` existing documented operations in [docs/api/openapi.json](./api/openapi.json) and will NOT build placeholder UIs or simulated endpoints for deferred items.
 
 ## 1. Known Pre-Audit Risks (Historical Baseline from Phase 00 — Preserved)
 | ID | Requirement Area | Risk / Concern | Verification Needed in Phase 01 | Status |

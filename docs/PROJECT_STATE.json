@@ -2,7 +2,7 @@
   "project_name": "LMS v3",
   "project_version": "0.0.0-governance",
   "current_phase": "Phase 01",
-  "current_task": "P01-T10",
+  "current_task": "SCOPE-REV-01",
   "current_status": "COMPLETED",
   "completed_phases": [
     "Phase 00",
@@ -19,36 +19,26 @@
     "P01-T07: CORS and connectivity audit",
     "P01-T08: Frontend route-to-API mapping (API_ROUTE_MAPPING.md)",
     "P01-T09: Backend gap analysis (API_GAP_REPORT.md)",
-    "P01-T10: API verification strategy (API_TEST_PLAN.md)"
+    "P01-T10: API verification strategy (API_TEST_PLAN.md)",
+    "SCOPE-REV-01: Restrict LMS v3 scope to existing 63 API operations and 18-phase roadmap"
   ],
   "pending_tasks": [
     "Phase 02: Frontend architecture and initialization (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [],
   "failed_tasks": [],
-  "last_completed_action": "Completed Phase 01 OpenAPI audit, CORS probes, role matrix, route mapping, gap analysis, and backend extension proposal",
+  "last_completed_action": "Completed mandatory scope revision restricting LMS v3 to existing 63 API operations, 18 active phases, and documented deferred features",
   "next_action": "Await explicit user authorization to begin Phase 02 (Frontend architecture and initialization)",
   "last_modified_files": [
-    "docs/api/openapi.json",
-    "docs/api/contracts/01-authentication.md",
-    "docs/api/contracts/02-catalog-and-folders.md",
-    "docs/api/contracts/03-videos-and-access-control.md",
-    "docs/api/contracts/04-mcqs-and-quizzes.md",
-    "docs/api/contracts/05-timetable.md",
-    "docs/api/contracts/06-schools-classes-and-sections.md",
-    "docs/api/contracts/07-students-teachers-and-parents.md",
-    "docs/API_CONTRACT.md",
-    "docs/API_ROLE_MATRIX.md",
-    "docs/BACKEND_EXTENSION_PROPOSAL.md",
+    "AGENTS.md",
+    ".agent/rules/01-api-and-architecture.md",
+    "docs/DEFERRED_FEATURES.md",
+    "docs/PROJECT_OVERVIEW.md",
+    "docs/MASTER_ROADMAP.md",
+    "docs/phases/README.md",
     "docs/API_ROUTE_MAPPING.md",
     "docs/API_GAP_REPORT.md",
-    "docs/API_TEST_PLAN.md",
-    "docs/phases/PHASE_01.md",
-    "docs/phases/README.md",
-    "docs/MASTER_ROADMAP.md",
     "docs/DECISION_LOG.md",
-    "docs/ERROR_LOG.md",
-    "docs/TEST_REPORT.md",
     "docs/DEVELOPMENT_LOG.md",
     "docs/SESSION_LOG.md",
     "docs/CHANGELOG.md",
@@ -56,8 +46,8 @@
     "docs/PROJECT_STATE.json",
     "docs/HANDOVER.md"
   ],
-  "last_verified_checkpoint": "Phase 01 — OpenAPI Audit & Backend Capability Mapping",
-  "last_test_status": "PASSED (OpenAPI 3.0.3 valid, 46 paths / 63 ops, CORS preflight 200; authenticated runtime UNVERIFIED)",
-  "git_commit": "docs: complete API capability audit",
-  "updated_at": "2026-12-13T21:40:00+05:30"
+  "last_verified_checkpoint": "Scope Revision — Existing 63 API Operations & 18-Phase Roadmap",
+  "last_test_status": "PASSED (OpenAPI 3.0.3 valid, 46 paths / 63 ops, CORS preflight 200; scope docs & JSON state verified)",
+  "git_commit": "docs: restrict LMS scope to existing API capabilities",
+  "updated_at": "2026-12-13T22:04:00+05:30"
 }

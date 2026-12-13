@@ -20,11 +20,12 @@ This file is the permanent, portable governance specification for **LMS v3**, a 
 
 ## 2. Non-Negotiable Engineering Constraints
 
-1. **Backend Authority**: The existing PHP REST API is the sole source of truth for business logic and data. Do NOT create a replacement backend, duplicate database, Supabase project, or alternative auth service.
-2. **No Speculative Schemas**: Do NOT invent API endpoints, payloads, response schemas, or backend capabilities. Inspect and verify `openapi.json` before implementing any integration. Document unsupported features in `docs/API_GAP_REPORT.md` instead of faking them.
-3. **Production Safety**: Never modify the production PHP backend without explicit authorization and source access. Never execute destructive operations against the production backend during development or testing.
-4. **Preferred Frontend Stack**: React, Vite, TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, Framer Motion (or Motion), React Router, TanStack Query, Axios, React Hook Form, Zod, Lucide React, Recharts, Vitest, React Testing Library, Playwright.
-5. **Architecture**: Modular, feature-based architecture with reusable UI components, centralized typed API services, and strict type safety.
+1. **Backend Authority**: The existing PHP REST API (`63` documented HTTP operations across `46` paths in `docs/api/openapi.json`) is the sole source of truth for business logic and data. Do NOT create a replacement backend, new database, Firebase project, Supabase project, or alternative auth service.
+2. **Strict Existing-API Scope**: Implement ONLY features supported by the `63` documented operations in `docs/api/openapi.json`. Do NOT invent endpoints, payloads, or response schemas, do NOT simulate successful API operations, and do NOT create placeholder buttons or nonfunctional pages for deferred features (see `docs/DEFERRED_FEATURES.md`).
+3. **Video Scope**: Implement ONLY URL-based video management (`POST /index.php?action=add_video`, `update_video`, `move_video`, `video`), preserving the draft -> MCQ auto-publish lifecycle. Do NOT implement binary video uploads, storage servers, or custom streaming endpoints.
+4. **Production Safety**: Never modify the production PHP backend without explicit authorization and source access. Never execute destructive operations against the production backend during development or testing.
+5. **Preferred Frontend Stack**: React, Vite, TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, Framer Motion (or Motion), React Router, TanStack Query, Axios, React Hook Form, Zod, Lucide React, Recharts, Vitest, React Testing Library, Playwright.
+6. **Architecture**: Modular, feature-based architecture with reusable UI components, centralized typed API services, and strict type safety (`18`-phase active roadmap: Phases `00`–`17`).
 
 ---
 

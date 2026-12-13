@@ -116,3 +116,25 @@
 - **Test Results**: OpenAPI validation & CORS preflight checks `PASSED`; authenticated runtime behavior `UNVERIFIED` (pending dedicated test accounts).
 - **Current Task Status**: `COMPLETED`
 - **Next Recommended Action**: Await explicit user authorization to begin Phase 02 (Frontend architecture and initialization).
+
+---
+
+## Entry 004 — Mandatory Scope Revision (Restrict to Existing 63 API Operations)
+- **Date & Time**: `2026-12-13 22:04 +05:30`
+- **Session Identifier**: `018e795f-caef-4035-b0bd-209aedf36b64`
+- **Phase Number**: `Post-Phase 01 Scope Revision`
+- **Task Identifier**: `SCOPE-REV-01`
+- **Objective**: Align governance, roadmap (18 active phases), route mapping, gap report, and handover docs strictly to the `63` existing documented API operations in `docs/api/openapi.json`, deferring all unsupported features to `docs/DEFERRED_FEATURES.md`.
+- **Files Created**:
+  - `docs/DEFERRED_FEATURES.md`
+- **Files Modified**:
+  - `AGENTS.md`, `.agent/rules/01-api-and-architecture.md`, `docs/PROJECT_OVERVIEW.md`, `docs/MASTER_ROADMAP.md`, `docs/phases/README.md`, `docs/API_ROUTE_MAPPING.md`, `docs/API_GAP_REPORT.md`, `docs/DECISION_LOG.md`, `docs/DEVELOPMENT_LOG.md`, `docs/SESSION_LOG.md`, `docs/CHANGELOG.md`, `docs/CURRENT_TASK.md`, `docs/PROJECT_STATE.json`, `docs/HANDOVER.md`
+- **Dependencies Added/Removed**: None.
+- **API Endpoints Involved**: None (reused verified `docs/api/openapi.json` without re-downloading).
+- **Important Technical Decisions**: `DEC-007` (18-phase active roadmap, deferred features list, zero placeholder UIs for unsupported capabilities).
+- **Commands Executed**:
+  - `git status; git log -n 3 --oneline` (verified `5a389e8` clean)
+- **Errors Encountered**: None.
+- **Test Results**: Documentation consistency & JSON validation pending in final checkpoint step.
+- **Current Task Status**: `COMPLETED`
+- **Next Recommended Action**: Await explicit user authorization to begin Phase 02 (`Frontend architecture and initialization`).
