@@ -29,4 +29,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  preview: {
+    allowedHosts: process.env.PREVIEW_ALLOWED_HOST
+      ? [process.env.PREVIEW_ALLOWED_HOST]
+      : [],
+  },
 });

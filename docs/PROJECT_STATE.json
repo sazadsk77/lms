@@ -20,8 +20,8 @@
     "P17-T25: Public production deployment (blocked pending live backend verification & explicit user deployment authorization)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Prepared LMS v3 1.0.0-rc.1 local release candidate, deployment/rollback/user/API handover guides, and FINAL_HANDOVER.md; stopped at Deployment Authorization Gate",
-  "next_action": "Provision non-production staging test accounts for P17-T17 live verification, then request explicit deployment authorization for P17-T25",
+  "last_completed_action": "Started temporary Cloudflare Quick Tunnel (https://cove-distance-friendship-men.trycloudflare.com -> http://127.0.0.1:4173/) with scoped PREVIEW_ALLOWED_HOST and verified HTTPS, assets, SPA routing, and API CORS",
+  "next_action": "Share temporary preview URL for visual demonstration, stop preview/tunnel when done, and obtain staging credentials for P17-T17 before any permanent deployment",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",

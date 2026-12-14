@@ -326,3 +326,12 @@
 - Reconciled `localStorage` usage (`ThemeProvider.tsx` theme preference only; `0` secrets/JWTs/student PII persisted).
 - Created `docs/DEPLOYMENT_GUIDE.md`, `docs/ROLLBACK_GUIDE.md`, `docs/user-guides/{SUPERADMIN,ADMIN,STUDENT}_GUIDE.md`, `docs/API_INTEGRATION_HANDOVER.md`, `docs/FINAL_HANDOVER.md`, and `docs/phases/PHASE_17.md`.
 - Assembled `release/lms-v3-1.0.0-rc.1/` (`18` files, `SHA256SUMS.txt` SHA-256 `b729b7b480ecc4dd829c7c206dffec1029bc38e7056191c6181adc65e94caa92`); verified `96/96` Vitest, `26/26` Playwright preview (`41.6s`), `build` (`6.24s`, `1,031,269` bytes), `npm audit` (`0`).
+
+## 2026-12-14 15:31 +05:30 — Temporary Team Preview Preparation (`1.0.0-rc.1`)
+- Stopped `npm run dev` and started local production preview (`npm run preview -- --host 127.0.0.1 --port 4173`).
+- Verified `cloudflared` is not installed (`CLOUDFLARED_NOT_INSTALLED`). Created `docs/TEAM_PREVIEW_GUIDE.md` and paused for user approval before installing `cloudflared` or activating an authenticated/Quick Cloudflare Tunnel.
+
+## 2026-12-14 15:35 +05:30 — Cloudflare Quick Tunnel Active (`https://cove-distance-friendship-men.trycloudflare.com`)
+- Installed `cloudflared version 2026.12.0` via `winget install --id Cloudflare.cloudflared --exact`.
+- Added narrowly scoped `preview.allowedHosts` (`PREVIEW_ALLOWED_HOST` env var) in `vite.config.ts` without disabling host validation globally.
+- Verified remote HTTPS `/`, `/login`, `/student/dashboard`, JS/CSS assets, and `https://lms.childinfo.in/lms_v3/api/auth/login.php` CORS `OPTIONS` (`HTTP 200`, `ACAO: *`).

@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-Read `docs/FINAL_HANDOVER.md`. Do not deploy publicly without live backend verification (`P17-T17`) and explicit user deployment authorization (`P17-T25`).
+Temporary Quick Tunnel is active (`https://cove-distance-friendship-men.trycloudflare.com` -> `http://127.0.0.1:4173/`). See `docs/TEAM_PREVIEW_GUIDE.md` for shutdown instructions. Do not deploy permanently without live backend verification (`P17-T17`) and explicit authorization (`P17-T25`).

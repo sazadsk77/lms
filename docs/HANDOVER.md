@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: Provision non-production Superadmin, Admin, and Student test accounts for `P17-T17`, then obtain explicit deployment authorization before publishing `release/lms-v3-1.0.0-rc.1/`.
+- **Exact Next Action**: Temporary team preview is live at `https://cove-distance-friendship-men.trycloudflare.com` (`http://127.0.0.1:4173/`). Stop both processes when demonstration finishes (`docs/TEAM_PREVIEW_GUIDE.md`); `P17-T17` and `P17-T25` remain `BLOCKED`.
