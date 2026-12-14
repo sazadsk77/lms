@@ -213,6 +213,20 @@ test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
     await expect(page).toHaveURL(/\/login$/);
 
     await mockAuthEndpoints(page, 'student');
+    await page.route('**/lms_v3/index.php?action=student_login*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ class_folders: [], enrolled_folders: [], videos: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ school_id: 2, config: { num_periods: 1 }, entries: [] }),
+      });
+    });
     await page.getByLabel(/admission id or mobile number/i).fill('ADM01');
     await page.getByLabel(/^password/i).fill('Pass123');
     await page.getByRole('button', { name: /sign in/i }).click();
@@ -1904,5 +1918,161 @@ test.describe('Phase 14 Timetable Management', () => {
       .getByRole('button', { name: /^remove slot$/i })
       .click();
     await expect(page.getByText('Mathematics')).toHaveCount(0);
+  });
+});
+
+test.describe('Phase 15 Student Learning Portal', () => {
+  test('supports student dashboard, learning discovery, folder access validation/denial, published video + quiz, read-only timetable & profile, and logout', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'student');
+
+    await page.route('**/lms_v3/index.php?action=student_login*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          expanded_single_class: true,
+          class_folders: [{ folder_id: 101, name: 'Grade 6 Science', school_id: 2 }],
+          enrolled_folders: [{ folder_id: 202, name: 'Coding Club', owner: 'Superadmin' }],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/ac.php*', async (route) => {
+      const url = route.request().url();
+      if (url.includes('folder_id=101')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ allowed: true }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({ allowed: false, message: 'Access denied for folder' }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folder_id: 101,
+          folder_name: 'Grade 6 Science',
+          path: [{ folder_id: 101, name: 'Grade 6 Science' }],
+          folders: [],
+          videos: [
+            {
+              video_id: 701,
+              title: 'Solar System Intro',
+              status: 'published',
+              video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              mcq_count: 1,
+            },
+            {
+              video_id: 702,
+              title: 'Hidden Draft Lesson',
+              status: 'draft',
+              video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              mcq_count: 0,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/mcqs.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          questions: [
+            {
+              mcq_id: 1,
+              video_id: 701,
+              question: 'Which planet is closest to the Sun?',
+              option_a: 'Mercury',
+              option_b: 'Venus',
+              correct_option: 'A',
+            },
+          ],
+          pool_reset: false,
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: { num_periods: 2, same_for_all_days: false },
+          entries: [
+            {
+              id: 1,
+              day_of_week: 'Monday',
+              period_no: 1,
+              subject_id: 10,
+              subject_name: 'Science',
+              teacher_name: 'Ms. Rao',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('0042');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/student\/dashboard$/);
+
+    await page.getByRole('link', { name: 'My Learning', exact: true }).click();
+    await expect(page).toHaveURL(/\/student\/learning$/);
+    await expect(page.getByText('Grade 6 Science')).toBeVisible();
+    await expect(page.getByText('Coding Club')).toBeVisible();
+
+    // Open authorized folder -> published video visible, draft excluded
+    await page.getByRole('button', { name: /grade 6 science/i }).click();
+    await expect(page).toHaveURL(/\/student\/learning\/folders\/101$/);
+    await expect(page.getByText('Solar System Intro')).toBeVisible();
+    await expect(page.getByText('Hidden Draft Lesson')).toHaveCount(0);
+
+    // Open video + practice quiz
+    await page.getByRole('button', { name: /solar system intro/i }).click();
+    await expect(page).toHaveURL(/\/student\/learning\/videos\/701\?folder_id=101$/);
+    await expect(page.locator('iframe[title="Solar System Intro"]')).toBeVisible();
+
+    await page.getByRole('button', { name: /practice quiz/i }).click();
+    await expect(page.getByText('Which planet is closest to the Sun?')).toBeVisible();
+    await page.getByRole('button', { name: /a\s+mercury/i }).click();
+    await page.getByRole('button', { name: /finish practice/i }).click();
+    await expect(page.getByText(/practice feedback only/i)).toBeVisible();
+
+    // Unauthorized deep-link folder denial (in-session SPA navigation preserves in-memory JWT)
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/student/learning/folders/999');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page.getByText(/folder access denied/i)).toBeVisible();
+
+    // Read-only Timetable
+    await page.getByRole('link', { name: 'Timetable' }).click();
+    await expect(page).toHaveURL(/\/student\/timetable$/);
+    await expect(page.getByText('Science')).toBeVisible();
+    await expect(page.getByRole('button', { name: /configure timetable/i })).toHaveCount(0);
+
+    // Read-only Profile + Logout
+    await page.getByRole('link', { name: 'Profile' }).click();
+    await expect(page).toHaveURL(/\/student\/profile$/);
+    await expect(page.getByRole('button', { name: /log out/i })).toBeVisible();
+    await page.getByRole('button', { name: /log out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
   });
 });

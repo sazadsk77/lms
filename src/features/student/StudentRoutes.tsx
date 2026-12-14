@@ -1,25 +1,23 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { StudentDashboardPage } from '@/features/student/pages/StudentDashboardPage';
+import { StudentFolderPage } from '@/features/student/pages/StudentFolderPage';
+import { StudentLearningPage } from '@/features/student/pages/StudentLearningPage';
+import { StudentProfilePage } from '@/features/student/pages/StudentProfilePage';
+import { StudentTimetablePage } from '@/features/student/pages/StudentTimetablePage';
+import { StudentVideoLearningPage } from '@/features/student/pages/StudentVideoLearningPage';
 import { PortalShell } from '@/layouts/PortalShell';
-
-function StudentSection({ title }: { title: string }) {
-  return (
-    <section>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        Route architecture initialized. Feature implementation is scheduled for later phases.
-      </p>
-    </section>
-  );
-}
 
 export default function StudentRoutes() {
   return (
     <Routes>
       <Route element={<PortalShell portalName="Student Portal" role="student" />}>
-        <Route path="dashboard" element={<StudentSection title="Student Dashboard" />} />
-        <Route path="courses" element={<StudentSection title="Enrolled Courses" />} />
-        <Route path="timetable" element={<StudentSection title="Personal Timetable" />} />
-        <Route path="profile" element={<StudentSection title="Student Profile" />} />
+        <Route path="dashboard" element={<StudentDashboardPage />} />
+        <Route path="learning" element={<StudentLearningPage />} />
+        <Route path="learning/folders/:folderId" element={<StudentFolderPage />} />
+        <Route path="learning/videos/:videoId" element={<StudentVideoLearningPage />} />
+        <Route path="courses" element={<Navigate to="/student/learning" replace />} />
+        <Route path="timetable" element={<StudentTimetablePage />} />
+        <Route path="profile" element={<StudentProfilePage />} />
         <Route path="*" element={<Navigate to="dashboard" replace />} />
       </Route>
     </Routes>

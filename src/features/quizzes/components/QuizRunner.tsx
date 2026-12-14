@@ -33,6 +33,8 @@ export interface QuizRunnerProps {
   isPreview?: boolean;
   poolReset?: boolean;
   onResetSelections?: () => void;
+  onNewQuizDraw?: () => void;
+  isDrawingNewQuiz?: boolean;
 }
 
 export function QuizRunner({
@@ -40,9 +42,12 @@ export function QuizRunner({
   isPreview = false,
   poolReset = false,
   onResetSelections,
+  onNewQuizDraw,
+  isDrawingNewQuiz = false,
 }: QuizRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, McqOptionKey>>({});
+  const [finished, setFinished] = useState(false);
 
   if (questions.length === 0) {
     return <QuizEmptyState />;
@@ -63,8 +68,14 @@ export function QuizRunner({
   const handleReset = () => {
     setAnswers({});
     setCurrentIndex(0);
+    setFinished(false);
     onResetSelections?.();
   };
+
+  const hasAllCorrectOptions = questions.every((q) => Boolean(q.correctOption));
+  const correctCount = hasAllCorrectOptions
+    ? questions.filter((q) => answers[q.id] === q.correctOption).length
+    : null;
 
   return (
     <div className="space-y-4">
@@ -104,30 +115,86 @@ export function QuizRunner({
         question={current.question}
         options={options}
         selectedOption={answers[current.id] ?? null}
-        onSelectOption={(opt) => setAnswers((prev) => ({ ...prev, [current.id]: opt }))}
+        onSelectOption={(opt) => {
+          if (!finished) {
+            setAnswers((prev) => ({ ...prev, [current.id]: opt }));
+          }
+        }}
       />
 
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={safeIndex === 0}
-          onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-          leftIcon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
-        >
-          Previous
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={safeIndex >= questions.length - 1}
-          onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-          rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
-        >
-          Next
-        </Button>
+      {finished ? (
+        hasAllCorrectOptions && correctCount !== null ? (
+          <Alert variant="success" title="Practice Feedback Only (Not Stored on Server)">
+            Temporary local score: <strong>{correctCount}</strong> out of{' '}
+            <strong>{questions.length}</strong> answered correctly.
+            {answers[current.id] ? (
+              <span className="mt-1 block text-xs">
+                Question {safeIndex + 1}: Your answer ({answers[current.id]}) is{' '}
+                {answers[current.id] === current.correctOption
+                  ? 'correct.'
+                  : `incorrect (correct option: ${current.correctOption}).`}
+              </span>
+            ) : (
+              <span className="mt-1 block text-xs">
+                Question {safeIndex + 1}: Not answered (correct option: {current.correctOption}).
+              </span>
+            )}
+          </Alert>
+        ) : (
+          <Alert variant="info" title="Practice Session Completed">
+            Automatic grading is unavailable through the current API because correct answers are not
+            included in the quiz response. Results are not stored on the server.
+          </Alert>
+        )
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={safeIndex === 0}
+            onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+            leftIcon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
+          >
+            Previous
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={safeIndex >= questions.length - 1}
+            onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+            rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
+          >
+            Next
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {!isPreview && !finished ? (
+            <Button type="button" size="sm" variant="primary" onClick={() => setFinished(true)}>
+              Finish Practice
+            </Button>
+          ) : null}
+          {!isPreview && onNewQuizDraw ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              isLoading={isDrawingNewQuiz}
+              onClick={() => {
+                setAnswers({});
+                setCurrentIndex(0);
+                setFinished(false);
+                onNewQuizDraw();
+              }}
+            >
+              New Quiz
+            </Button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

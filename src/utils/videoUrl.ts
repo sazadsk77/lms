@@ -115,3 +115,19 @@ export function validateSafeMediaUrl(rawUrl: string): VideoUrlValidationResult {
     normalizedUrl: trimmed,
   };
 }
+
+/**
+ * Converts a validated YouTube URL into a canonical privacy-enhanced embed URL.
+ * Returns null for non-YouTube, deceptive, credentialed, or unsafe URLs.
+ */
+export function toYouTubeEmbedUrl(rawUrl: string): string | null {
+  const checked = validateSafeMediaUrl(rawUrl);
+  if (!checked.valid || !checked.isYouTube) return null;
+  try {
+    const parsed = new URL(checked.normalizedUrl);
+    const id = extractYouTubeVideoId(parsed);
+    return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0` : null;
+  } catch {
+    return null;
+  }
+}

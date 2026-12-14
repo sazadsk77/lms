@@ -46,3 +46,13 @@
 - **Phase / Task**: `Phase 06` / `P06-T15`
 - **Context**: Playwright `page.route('**/lms_v3/school_onboard.php*')` only handled `GET`, `POST`, `PUT` while Chromium issued an `OPTIONS` preflight for cross-origin JSON requests with `Authorization` header.
 - **Resolution**: Added explicit `OPTIONS` CORS preflight fulfillment (`200`, `Access-Control-Allow-*`) in the route mock and verified all `14/14` Playwright tests pass with the fail-closed `https://lms.childinfo.in/lms_v3/**` guard active.
+
+
+---
+
+## ERR-006: Quota Interruption During Phase 15 Implementation
+- **Date**: `2026-12-14 00:42 +05:30`
+- **Phase / Task**: `Phase 15` / `P15-T25`
+- **Context**: Antigravity individual quota was reached after completing Phase 15 contracts, services, capabilities, hooks, pages, routes, and navigation.
+- **Impact**: Phase 15 unit/browser tests, verification suite, and Git checkpoint remained pending.
+- **Resolution**: Resumed at `2026-12-14 14:27 +05:30`, reconciled `git status` against `PHASE_15.md`, preserved all valid uncommitted files, and continued to testing and verification.

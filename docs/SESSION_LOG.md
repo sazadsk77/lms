@@ -108,3 +108,12 @@
 - **Contracts Reviewed**: `docs/api/openapi.json`, `docs/api/contracts/05-timetable.md`, `docs/API_ROLE_MATRIX.md`.
 - **Safety Checkpoint**: Verified Phase 08/09 academic IDs & school isolation and preserved Phase 13 live verification backlog.
 - **Completion**: Phase 14 implementation verified (`81/81` Vitest, `25/25` Playwright, `build` 0, `audit` 0). `P14-T26` marked `BLOCKED`. Implemented phases: `15/18` (`83.33%`).
+
+## Session — 2026-12-14 00:34 +05:30 (Phase 15 Start)
+- **Action**: Initialized Phase 15 (Student Learning Portal) from verified checkpoint `1ef3b79` (15/18 implemented phases, 83.33%).
+- **Safety Checkpoint**: Verified AuthContext logout/quiz cleanup, `videoUrl.ts` security, `ac.php` fail-closed validation, and Phase 14 `useStudentTimetableQuery` isolation.
+
+## Session — 2026-12-14 14:27 +05:30 (Resume Interrupted Phase 15)
+- **Context**: Resumed Phase 15 after quota interruption at `2026-12-14 00:42 +05:30`. Preserved all uncommitted Phase 15 implementation files (`studentLearning.ts`, `studentLearningService.ts`, `capabilities.ts`, `useStudentLearningQueries.ts`, Student pages, `StudentRoutes.tsx`, `navigation.ts`, `videoUrl.ts`, `QuizRunner.tsx`).
+- **Next**: Add Phase 15 unit & Playwright tests, run full verification suite, update recovery docs, and commit checkpoint.
+- **Completion**: Phase 15 implementation verified (`90/90` Vitest, `26/26` Playwright, `build` 0, `audit` 0). `P15-T27` marked `BLOCKED`. Implemented phases: `16/18` (`88.89%`).

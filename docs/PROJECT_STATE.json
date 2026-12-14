@@ -1,8 +1,8 @@
 {
   "project_name": "LMS v3",
   "project_version": "0.1.0",
-  "current_phase": "Phase 14",
-  "current_task": "P14-T26",
+  "current_phase": "Phase 15",
+  "current_task": "P15-T27",
   "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
@@ -27,10 +27,11 @@
     "P11-T01 through P11-T21: URL-Based Video Management, safe URL validation, Add/Details/Edit/Move/Delete video dialogs, thumbnail fallback, draft/published badges, and 65 unit + 22 Playwright tests",
     "P12-T01 through P12-T25: Student Access & Enrollments, /admin/enrollments, AssignAccessDialog, Student_access, fail-closed ac.php service, FolderExplorer & StudentManagement integration, and 69 unit + 23 Playwright tests",
     "P13-T01 through P13-T24: MCQs & Quizzes, VideoMcqManagerDialog, McqFormDialog, single & bulk deletion, auto-publish sync, getRandomQuiz & quizSessionStore, QuizRunner, and 72 unit + 24 Playwright tests",
-    "P14-T01 through P14-T25: Timetable Management, /admin/timetable, weekly matrix & daily view, configuration safety dialog, subject-first available_teachers, slot assignment & 409 conflict handling, slot removal, Student read-only foundation, and 81 unit + 25 Playwright tests"
+    "P14-T01 through P14-T25: Timetable Management, /admin/timetable, weekly matrix & daily view, configuration safety dialog, subject-first available_teachers, slot assignment & 409 conflict handling, slot removal, Student read-only foundation, and 81 unit + 25 Playwright tests",
+    "P15-T01 through P15-T26: Student Learning Portal, /student/dashboard, /student/learning, /student/learning/folders/:folderId (ac.php gated + published-only), /student/learning/videos/:videoId (YouTube nocookie + HTTPS media + non-repeating quiz practice), /student/timetable, /student/profile, and 90 unit + 26 Playwright tests"
   ],
   "pending_tasks": [
-    "Phase 15: Student Learning Portal (awaiting explicit user authorization)"
+    "Phase 16: End-to-End QA, Security Audit & Performance Optimization (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [
     "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)",
@@ -43,36 +44,42 @@
     "P11-T22: Live URL-based video management verification (requires dedicated non-production Superadmin & Admin test accounts)",
     "P12-T26: Live Student access & enrollment verification (requires dedicated non-production Admin & Student test accounts)",
     "P13-T25: Live MCQ & random quiz verification (requires dedicated non-production Superadmin, Admin & Student test accounts)",
-    "P14-T26: Live Timetable verification (requires dedicated non-production Admin & Student test accounts)"
+    "P14-T26: Live Timetable verification (requires dedicated non-production Admin & Student test accounts)",
+    "P15-T27: Live Student Learning Portal verification (requires dedicated non-production Student test account)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Implemented Phase 14 Timetable Management (/admin/timetable, weekly matrix & daily view, configuration safety, subject-first available_teachers, clash handling, slot removal, and Student read-only foundation)",
-  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 15 (Student Learning Portal)",
+  "last_completed_action": "Implemented Phase 15 Student Learning Portal (/student/dashboard, /student/learning, /student/learning/folders/:folderId, /student/learning/videos/:videoId, /student/timetable, /student/profile)",
+  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 16 (End-to-End QA, Security Audit & Performance Optimization)",
   "last_modified_files": [
-    "src/api/contracts/timetable.ts",
-    "src/api/services/timetableService.ts",
-    "src/features/timetable/capabilities.ts",
-    "src/features/timetable/hooks/useTimetableQueries.ts",
-    "src/features/timetable/components/TimetableScheduleViews.tsx",
-    "src/features/timetable/components/TimetableConfigurationDialog.tsx",
-    "src/features/timetable/components/AssignTimetableSlotDialog.tsx",
-    "src/features/timetable/components/RemoveTimetableSlotDialog.tsx",
-    "src/features/admin/AdminTimetablePage.tsx",
-    "src/features/admin/AdminRoutes.tsx",
+    "src/utils/videoUrl.ts",
+    "src/api/contracts/studentLearning.ts",
+    "src/api/services/studentLearningService.ts",
+    "src/features/student/capabilities.ts",
+    "src/features/student/hooks/useStudentLearningQueries.ts",
+    "src/features/quizzes/components/QuizRunner.tsx",
+    "src/features/student/pages/StudentDashboardPage.tsx",
+    "src/features/student/pages/StudentLearningPage.tsx",
+    "src/features/student/pages/StudentFolderPage.tsx",
+    "src/features/student/pages/StudentVideoLearningPage.tsx",
+    "src/features/student/pages/StudentTimetablePage.tsx",
+    "src/features/student/pages/StudentProfilePage.tsx",
+    "src/features/student/StudentRoutes.tsx",
     "src/app/config/navigation.ts",
-    "tests/unit/timetablePhase14.test.tsx",
+    "tests/unit/authPhase04.test.tsx",
+    "tests/unit/studentPhase15.test.tsx",
     "tests/e2e/smoke.spec.ts",
-    "docs/phases/PHASE_14.md",
+    "docs/phases/PHASE_15.md",
     "docs/PROJECT_STATE.json",
     "docs/CURRENT_TASK.md",
     "docs/HANDOVER.md",
     "docs/DEVELOPMENT_LOG.md",
     "docs/SESSION_LOG.md",
+    "docs/ERROR_LOG.md",
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "Phase 14 Implementation — Timetable Management (live backend verification BLOCKED)",
-  "last_test_status": "PASSED automated (81/81 vitest, 25/25 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
-  "git_commit": "feat: implement academic timetable management",
-  "updated_at": "2026-12-14T00:28:00+05:30"
+  "last_verified_checkpoint": "Phase 15 Implementation — Student Learning Portal (live backend verification BLOCKED)",
+  "last_test_status": "PASSED automated (90/90 vitest, 26/26 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
+  "git_commit": "feat: implement student learning portal",
+  "updated_at": "2026-12-14T14:36:00+05:30"
 }

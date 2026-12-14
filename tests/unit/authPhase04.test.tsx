@@ -90,7 +90,7 @@ describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
   it.each<[BackendRole, RegExp]>([
     ['Superadmin', /welcome, test account/i],
     ['admin', /welcome, test account/i],
-    ['student', /student dashboard/i],
+    ['student', /welcome, test account/i],
   ])('authenticates %s and redirects to its portal', async (role, headingRegex) => {
     const user = userEvent.setup();
     const token = createFakeJwt(3600);
@@ -324,7 +324,9 @@ describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
       },
     });
 
-    expect(await screen.findByRole('heading', { name: /student dashboard/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /welcome, student one/i }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Open user menu' }));
     await user.click(screen.getByRole('menuitem', { name: /sign out/i }));

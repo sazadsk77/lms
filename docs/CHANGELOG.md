@@ -88,3 +88,7 @@ All notable project milestones and changes will be documented in this file.
 ## [Phase 14] — 2026-12-14
 ### Added
 - School Admin Timetable Management (`/admin/timetable`): Weekly Matrix & mobile-friendly Daily View, `TimetableConfigurationDialog` (1–12 periods + repeat mode with change confirmation), `AssignTimetableSlotDialog` (subject-first `available_teachers` & `409` conflict handling), `RemoveTimetableSlotDialog`, and reusable Student read-only timetable foundation (`useStudentTimetableQuery`, `TimetableDailySchedule`).
+
+## [Phase 15] — 2026-12-14
+### Added
+- Student Learning Portal (`/student/dashboard`, `/student/learning`, `/student/learning/folders/:folderId`, `/student/learning/videos/:videoId`, `/student/timetable`, `/student/profile`): `student_login` learning discovery, `ac.php` fail-closed folder gating, published-only video filtering, `youtube-nocookie.com` embed + HTTPS media playback, non-repeating 5-question practice quizzes (`QuizRunner`), read-only timetable, and read-only profile with logout.
