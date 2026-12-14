@@ -121,3 +121,4 @@
 ## Session — 2026-12-14 15:10 +05:30 (Phase 16 Complete)
 - **Session ID**: `018e795f-caef-4035-b0bd-209aedf36b64`
 - **Completion**: Phase 16 Security Audit, QA & Performance Optimization verified (`96/96` Vitest, `26/26` Playwright, `build` 6.44s / 0 warnings, `audit` 0, `0` OpenAPI drift). `P16-T28` marked `BLOCKED`. Implemented phases: `17/18` (`94.44%`).
+- **Phase 17 Completion (`2026-12-14 15:23 +05:30`)**: Release candidate `1.0.0-rc.1` prepared and verified locally (`96/96` Vitest, `26/26` Playwright preview, `6.24s` build, `0` audit vulns). Stopped at Deployment Authorization Gate (`P17-T17` & `P17-T25` `BLOCKED`).

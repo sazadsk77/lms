@@ -321,3 +321,8 @@
 - Added fail-closed Vitest network guard (`tests/setup.ts`), Vite `manualChunks` splitting (`vite.config.ts`), `tests/unit/securityAuditPhase16.test.tsx`, `docs/phases/PHASE_16.md`, and `docs/PRODUCTION_READINESS_REPORT.md` (`CONDITIONALLY READY`).
 - Confirmed OpenAPI `openapi.json` SHA-256 `ceeebe0fedfc50ec11f7d2a3e70de0ad12b6ce8b21890e711f2a68dc93d0d974` matches live spec with `0` drift.
 - Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`18/18` files, `96/96`, `68.68%` stmts / `71.72%` lines), `build` (`0`, `6.44s`, largest chunk `316.81 kB`), `test:e2e` (`26/26`), `npm audit` (`0`).
+
+## 2026-12-14 15:23 +05:30 — Phase 17 Final Release Preparation & Handover (`VERIFIED` locally, `P17-T17` & `P17-T25` `BLOCKED`)
+- Reconciled `localStorage` usage (`ThemeProvider.tsx` theme preference only; `0` secrets/JWTs/student PII persisted).
+- Created `docs/DEPLOYMENT_GUIDE.md`, `docs/ROLLBACK_GUIDE.md`, `docs/user-guides/{SUPERADMIN,ADMIN,STUDENT}_GUIDE.md`, `docs/API_INTEGRATION_HANDOVER.md`, `docs/FINAL_HANDOVER.md`, and `docs/phases/PHASE_17.md`.
+- Assembled `release/lms-v3-1.0.0-rc.1/` (`18` files, `SHA256SUMS.txt` SHA-256 `b729b7b480ecc4dd829c7c206dffec1029bc38e7056191c6181adc65e94caa92`); verified `96/96` Vitest, `26/26` Playwright preview (`41.6s`), `build` (`6.24s`, `1,031,269` bytes), `npm audit` (`0`).

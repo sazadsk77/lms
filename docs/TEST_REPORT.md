@@ -210,3 +210,13 @@
 - `npm run test:e2e` -> `26/26` Playwright Chromium tests passed with fail-closed production API guard
 - `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
 - `P16-T28` live backend verification -> `BLOCKED` (no dedicated non-production test accounts / staging environment)
+
+## Phase 17 Release Verification — 2026-12-14 15:23 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0`
+- `npx vitest run --coverage --testTimeout=15000` -> `18/18` files, `96/96` tests passed; coverage: `68.68%` statements, `55.47%` branches, `62.51%` functions, `71.72%` lines
+- `npm run build` -> exit `0` (`6.24s`, `13` files, `1,031,269` bytes total, `997,407` JS bytes, `32,652` CSS bytes, largest JS chunk `316.81 kB` / `gzip: 100.33 kB`)
+- `npm run test:e2e` (against `npm run preview -- --host 127.0.0.1 --port 4173`) -> `26/26` Playwright Chromium tests passed (`41.6s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+- `P17-T17` live backend verification & `P17-T25` public deployment -> `BLOCKED`

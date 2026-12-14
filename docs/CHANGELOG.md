@@ -98,3 +98,7 @@ All notable project milestones and changes will be documented in this file.
 - Added fail-closed Vitest network guard (`tests/setup.ts`) and Phase 16 regression suite (`tests/unit/securityAuditPhase16.test.tsx`).
 - Optimized Vite production chunks (`vite.config.ts` `manualChunks`), cutting build time to `6.44s` and largest chunk from `686.65 kB` to `316.81 kB`.
 - Published `docs/phases/PHASE_16.md` and `docs/PRODUCTION_READINESS_REPORT.md` (`CONDITIONALLY READY`).
+
+## [1.0.0-rc.1 — Phase 17] — 2026-12-14
+### Added
+- Release preparation & handover suite: `docs/DEPLOYMENT_GUIDE.md`, `docs/ROLLBACK_GUIDE.md`, `docs/user-guides/{SUPERADMIN,ADMIN,STUDENT}_GUIDE.md`, `docs/API_INTEGRATION_HANDOVER.md`, `docs/FINAL_HANDOVER.md`, and local release candidate `release/lms-v3-1.0.0-rc.1/`.
