@@ -1,12 +1,5 @@
-# LMS v3 — Multi-School Learning Management System
-
-Enterprise multi-school Learning Management System frontend built with React, Vite, strict TypeScript, Tailwind CSS, TanStack Query, React Router, and Axios, connected strictly to the authoritative PHP REST API (`https://lms.childinfo.in/lms_v3`).
-
-## Governance & Documentation
-- Master rules and session protocol: [AGENTS.md](./AGENTS.md)
-- Roadmap (18 active phases): [docs/MASTER_ROADMAP.md](./docs/MASTER_ROADMAP.md)
-- Verified OpenAPI specification: [docs/api/openapi.json](./docs/api/openapi.json) (`46` paths, `63` operations)
-- Deferred features: [docs/DEFERRED_FEATURES.md](./docs/DEFERRED_FEATURES.md)
+## lms 
+local setup with the api connected 
 
 ## Local Setup
 
