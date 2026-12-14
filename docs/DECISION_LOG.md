@@ -96,3 +96,8 @@
 - **Phase**: `Phase 07`
 - **Decision**: Delegate `adminService.getContentGroups(schoolId)` to `superadminService.getContentGroups({ schoolId })` and reuse `ContentSourceOverview` on `/admin/dashboard` instead of duplicating content-group services or UI.
 - **Rationale**: Eliminates code duplication while preserving school-scoped query keys (`{ role: 'admin', userId, schoolId }`) and read-only Superadmin Master Library boundaries.
+
+## DEC-014: Phase 16 Vitest Network Guard, Vendor Chunking & Conditional Readiness (`2026-12-14`)
+- Added fail-closed `apiClient` + `fetch` network guard in `tests/setup.ts` so unit/integration tests cannot accidentally hit `https://lms.childinfo.in/lms_v3/**`.
+- Added `manualChunks` in `vite.config.ts` (`react-vendor`, `query-vendor`, `form-vendor`, `motion-vendor`) reducing largest chunk by `53.9%` (`686.65 kB` -> `316.81 kB`) and eliminating Vite chunk warnings.
+- Classified application `CONDITIONALLY READY` in `docs/PRODUCTION_READINESS_REPORT.md` (`NOT READY` for unrestricted production release until `P04-T16`–`P16-T28` live staging verification completes).

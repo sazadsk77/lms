@@ -316,3 +316,8 @@
 - Created `src/api/contracts/studentLearning.ts`, `src/api/services/studentLearningService.ts`, `src/features/student/capabilities.ts`, `src/features/student/hooks/useStudentLearningQueries.ts`, and all Student Portal pages (`StudentDashboardPage.tsx`, `StudentLearningPage.tsx`, `StudentFolderPage.tsx`, `StudentVideoLearningPage.tsx`, `StudentTimetablePage.tsx`, `StudentProfilePage.tsx`); added `toYouTubeEmbedUrl` to `src/utils/videoUrl.ts` and practice feedback to `QuizRunner.tsx`; enabled `/student/*` routes & navigation.
 - Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`90/90`, `66.71%` stmts / `69.62%` lines), `build` (`0`, `8.41s`), `test:e2e` (`26/26`, `33.6s`), `npm audit` (`0`).
 - `P15-T27` live backend verification remains `BLOCKED` pending non-production Student test accounts / staging environment.
+
+## 2026-12-14 15:15 +05:30 — Phase 16 Security Audit, QA & Performance Optimization (`VERIFIED` locally, `P16-T28` `BLOCKED`)
+- Added fail-closed Vitest network guard (`tests/setup.ts`), Vite `manualChunks` splitting (`vite.config.ts`), `tests/unit/securityAuditPhase16.test.tsx`, `docs/phases/PHASE_16.md`, and `docs/PRODUCTION_READINESS_REPORT.md` (`CONDITIONALLY READY`).
+- Confirmed OpenAPI `openapi.json` SHA-256 `ceeebe0fedfc50ec11f7d2a3e70de0ad12b6ce8b21890e711f2a68dc93d0d974` matches live spec with `0` drift.
+- Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`18/18` files, `96/96`, `68.68%` stmts / `71.72%` lines), `build` (`0`, `6.44s`, largest chunk `316.81 kB`), `test:e2e` (`26/26`), `npm audit` (`0`).

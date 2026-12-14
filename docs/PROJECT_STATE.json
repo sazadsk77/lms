@@ -1,8 +1,8 @@
 {
   "project_name": "LMS v3",
   "project_version": "0.1.0",
-  "current_phase": "Phase 15",
-  "current_task": "P15-T27",
+  "current_phase": "Phase 16",
+  "current_task": "P16-T28",
   "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
@@ -28,10 +28,11 @@
     "P12-T01 through P12-T25: Student Access & Enrollments, /admin/enrollments, AssignAccessDialog, Student_access, fail-closed ac.php service, FolderExplorer & StudentManagement integration, and 69 unit + 23 Playwright tests",
     "P13-T01 through P13-T24: MCQs & Quizzes, VideoMcqManagerDialog, McqFormDialog, single & bulk deletion, auto-publish sync, getRandomQuiz & quizSessionStore, QuizRunner, and 72 unit + 24 Playwright tests",
     "P14-T01 through P14-T25: Timetable Management, /admin/timetable, weekly matrix & daily view, configuration safety dialog, subject-first available_teachers, slot assignment & 409 conflict handling, slot removal, Student read-only foundation, and 81 unit + 25 Playwright tests",
-    "P15-T01 through P15-T26: Student Learning Portal, /student/dashboard, /student/learning, /student/learning/folders/:folderId (ac.php gated + published-only), /student/learning/videos/:videoId (YouTube nocookie + HTTPS media + non-repeating quiz practice), /student/timetable, /student/profile, and 90 unit + 26 Playwright tests"
+    "P15-T01 through P15-T26: Student Learning Portal, /student/dashboard, /student/learning, /student/learning/folders/:folderId (ac.php gated + published-only), /student/learning/videos/:videoId, /student/timetable, /student/profile, and 90 unit + 26 Playwright tests",
+    "P16-T01 through P16-T31 (except P16-T28): Comprehensive security audit, OpenAPI drift check (0 drift), Vitest fail-closed network guard (tests/setup.ts), Vite manualChunks bundle optimization (-53.9% largest chunk, 6.44s build), 96 unit + 26 Playwright tests, and Production Readiness Report (CONDITIONALLY READY)"
   ],
   "pending_tasks": [
-    "Phase 16: End-to-End QA, Security Audit & Performance Optimization (awaiting explicit user authorization)"
+    "Phase 17: Production Build & Deployment Readiness (awaiting explicit user authorization)"
   ],
   "blocked_tasks": [
     "P04-T16: Authenticated live backend verification (requires dedicated non-production test accounts or staging environment)",
@@ -45,41 +46,29 @@
     "P12-T26: Live Student access & enrollment verification (requires dedicated non-production Admin & Student test accounts)",
     "P13-T25: Live MCQ & random quiz verification (requires dedicated non-production Superadmin, Admin & Student test accounts)",
     "P14-T26: Live Timetable verification (requires dedicated non-production Admin & Student test accounts)",
-    "P15-T27: Live Student Learning Portal verification (requires dedicated non-production Student test account)"
+    "P15-T27: Live Student Learning Portal verification (requires dedicated non-production Student test account)",
+    "P16-T28: Live End-to-End staging security & API verification (requires dedicated non-production accounts across all three portals)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Implemented Phase 15 Student Learning Portal (/student/dashboard, /student/learning, /student/learning/folders/:folderId, /student/learning/videos/:videoId, /student/timetable, /student/profile)",
-  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 16 (End-to-End QA, Security Audit & Performance Optimization)",
+  "last_completed_action": "Completed Phase 16 Security Audit, End-to-End QA, OpenAPI Drift Check (0 drift), Vitest network isolation guard, Vite manualChunks optimization, and Production Readiness Report",
+  "next_action": "Provide dedicated staging/test accounts for live verification or explicitly authorize Phase 17 (Deployment Readiness)",
   "last_modified_files": [
-    "src/utils/videoUrl.ts",
-    "src/api/contracts/studentLearning.ts",
-    "src/api/services/studentLearningService.ts",
-    "src/features/student/capabilities.ts",
-    "src/features/student/hooks/useStudentLearningQueries.ts",
-    "src/features/quizzes/components/QuizRunner.tsx",
-    "src/features/student/pages/StudentDashboardPage.tsx",
-    "src/features/student/pages/StudentLearningPage.tsx",
-    "src/features/student/pages/StudentFolderPage.tsx",
-    "src/features/student/pages/StudentVideoLearningPage.tsx",
-    "src/features/student/pages/StudentTimetablePage.tsx",
-    "src/features/student/pages/StudentProfilePage.tsx",
-    "src/features/student/StudentRoutes.tsx",
-    "src/app/config/navigation.ts",
-    "tests/unit/authPhase04.test.tsx",
-    "tests/unit/studentPhase15.test.tsx",
-    "tests/e2e/smoke.spec.ts",
-    "docs/phases/PHASE_15.md",
+    "tests/setup.ts",
+    "vite.config.ts",
+    "tests/unit/securityAuditPhase16.test.tsx",
+    "docs/phases/PHASE_16.md",
+    "docs/PRODUCTION_READINESS_REPORT.md",
     "docs/PROJECT_STATE.json",
     "docs/CURRENT_TASK.md",
     "docs/HANDOVER.md",
     "docs/DEVELOPMENT_LOG.md",
     "docs/SESSION_LOG.md",
-    "docs/ERROR_LOG.md",
+    "docs/DECISION_LOG.md",
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "Phase 15 Implementation — Student Learning Portal (live backend verification BLOCKED)",
-  "last_test_status": "PASSED automated (90/90 vitest, 26/26 fail-closed playwright, build 0, audit 0); live backend BLOCKED",
-  "git_commit": "feat: implement student learning portal",
-  "updated_at": "2026-12-14T14:36:00+05:30"
+  "last_verified_checkpoint": "Phase 16 Implementation — Security Audit, QA & Performance Optimization (live backend verification BLOCKED)",
+  "last_test_status": "PASSED automated (96/96 vitest, 26/26 fail-closed playwright, build 6.44s / 0 warnings, audit 0); live backend BLOCKED",
+  "git_commit": "feat: complete LMS security audit and regression optimization",
+  "updated_at": "2026-12-14T15:15:00+05:30"
 }

@@ -92,3 +92,9 @@ All notable project milestones and changes will be documented in this file.
 ## [Phase 15] — 2026-12-14
 ### Added
 - Student Learning Portal (`/student/dashboard`, `/student/learning`, `/student/learning/folders/:folderId`, `/student/learning/videos/:videoId`, `/student/timetable`, `/student/profile`): `student_login` learning discovery, `ac.php` fail-closed folder gating, published-only video filtering, `youtube-nocookie.com` embed + HTTPS media playback, non-repeating 5-question practice quizzes (`QuizRunner`), read-only timetable, and read-only profile with logout.
+
+## [Phase 16] — 2026-12-14
+### Security, QA & Performance
+- Added fail-closed Vitest network guard (`tests/setup.ts`) and Phase 16 regression suite (`tests/unit/securityAuditPhase16.test.tsx`).
+- Optimized Vite production chunks (`vite.config.ts` `manualChunks`), cutting build time to `6.44s` and largest chunk from `686.65 kB` to `316.81 kB`.
+- Published `docs/phases/PHASE_16.md` and `docs/PRODUCTION_READINESS_REPORT.md` (`CONDITIONALLY READY`).
