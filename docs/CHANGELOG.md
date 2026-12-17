@@ -177,3 +177,6 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-17` — `TEACHER-UI-001` Premium Professional Teacher Portal Redesign
 - **Added**: `TeacherPortalLayout.tsx` (scoped navy sidebar & mobile drawer), `[data-teacher-portal='true']` Light/Dark tokens in `src/styles/index.css`, `isTeacherWritableFolder` / `filterTeacherAuthorizedFolders` authorization helpers, and `docs/TEACHER_UI_001_REPORT.md`.
 - **Changed**: Redesigned `TeacherDashboardPage.tsx` (compact navy banner, 3 metric cards, `Today's Schedule`, `Teaching Workspace` with fail-closed `Add Video` state) and enforced authorized root folder scoping in `TeacherContentPage.tsx`.
+
+### `2026-12-17` — `TEACHER-UI-002` Teacher Daily Timetable Cleanup
+- **Fixed**: Removed duplicate weekday selector row in `TeacherTimetablePage.tsx` Daily View and replaced `"Empty slot"` with `"Free period"` for Teacher Portal via `emptySlotLabel` in `TimetableScheduleViews.tsx`.

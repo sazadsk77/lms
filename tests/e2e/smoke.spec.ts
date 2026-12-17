@@ -2854,7 +2854,15 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
 
     await teacherNav.getByRole('link', { name: 'My Timetable', exact: true }).click();
     await expect(page).toHaveURL(/\/teacher\/timetable$/);
+    await expect(page.getByRole('tab', { name: 'Monday' })).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Tuesday' }).click();
+    await expect(page.getByText('Free period').first()).toBeVisible();
+    await expect(page.getByText('Empty slot')).toHaveCount(0);
+    await page.screenshot({
+      path: 'docs/screenshots/teacher-ui-001/after-timetable-daily-light.png',
+    });
     await page.getByRole('button', { name: 'Weekly View' }).click();
+    await expect(page.getByRole('tab', { name: 'Monday' })).toHaveCount(0);
     await expect(page.getByText(/Mathematics/).first()).toBeVisible();
     await page.screenshot({ path: 'docs/screenshots/teacher-portal/timetable-light.png' });
     await page.screenshot({ path: 'docs/screenshots/teacher-ui-001/after-timetable-light.png' });

@@ -15,6 +15,7 @@ export interface TimetableScheduleViewProps {
   timetable: TimetableDataResult;
   canAssignSlots: boolean;
   canRemoveSlots: boolean;
+  emptySlotLabel?: string;
   onAssignCell?: (day: TimetableDay, periodNo: number) => void;
   onRemoveEntry?: (entry: TimetableSlotEntry) => void;
 }
@@ -35,6 +36,7 @@ function TimetableSlotContent({
   periodMeta,
   canAssignSlots,
   canRemoveSlots,
+  emptySlotLabel = 'Empty slot',
   onAssignCell,
   onRemoveEntry,
 }: {
@@ -42,6 +44,7 @@ function TimetableSlotContent({
   periodMeta: TimetablePeriodMeta;
   canAssignSlots: boolean;
   canRemoveSlots: boolean;
+  emptySlotLabel?: string;
   onAssignCell?: (day: TimetableDay, periodNo: number) => void;
   onRemoveEntry?: (entry: TimetableSlotEntry) => void;
 }) {
@@ -65,7 +68,7 @@ function TimetableSlotContent({
   if (cell.status === 'empty' || !cell.entry) {
     return (
       <div className="flex min-h-[76px] flex-col items-center justify-center gap-1 rounded border border-dashed border-border bg-surface-muted/40 p-2 text-center">
-        <span className="text-[11px] text-muted-foreground">Empty slot</span>
+        <span className="text-[11px] text-muted-foreground">{emptySlotLabel}</span>
         {canAssignSlots && onAssignCell ? (
           <Button
             type="button"
@@ -145,6 +148,7 @@ export function TimetableWeeklyMatrix({
   timetable,
   canAssignSlots,
   canRemoveSlots,
+  emptySlotLabel = 'Empty slot',
   onAssignCell,
   onRemoveEntry,
 }: TimetableScheduleViewProps) {
@@ -180,6 +184,7 @@ export function TimetableWeeklyMatrix({
             periodMeta={meta}
             canAssignSlots={canAssignSlots}
             canRemoveSlots={canRemoveSlots}
+            emptySlotLabel={emptySlotLabel}
             {...(onAssignCell ? { onAssignCell } : {})}
             {...(onRemoveEntry ? { onRemoveEntry } : {})}
           />
@@ -200,6 +205,7 @@ export function TimetableDailySchedule({
   onSelectDay,
   canAssignSlots,
   canRemoveSlots,
+  emptySlotLabel = 'Empty slot',
   onAssignCell,
   onRemoveEntry,
 }: TimetableDailyScheduleProps) {
@@ -282,7 +288,7 @@ export function TimetableDailySchedule({
                       ) : null}
                     </div>
                   ) : (
-                    <div className="text-sm text-muted-foreground">Empty slot</div>
+                    <div className="text-sm text-muted-foreground">{emptySlotLabel}</div>
                   )}
                 </div>
 

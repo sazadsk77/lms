@@ -1,7 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
-import { getTodayTimetableDay, TIMETABLE_DAYS, type TimetableDay } from '@/api/contracts/timetable';
+import { getTodayTimetableDay, type TimetableDay } from '@/api/contracts/timetable';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import {
@@ -60,22 +60,6 @@ export function TeacherTimetablePage() {
         </div>
       </div>
 
-      {viewMode === 'today' ? (
-        <div className="flex flex-wrap gap-1.5">
-          {TIMETABLE_DAYS.map((day) => (
-            <Button
-              key={day}
-              type="button"
-              size="sm"
-              variant={selectedDay === day ? 'primary' : 'outline'}
-              onClick={() => setSelectedDay(day)}
-            >
-              {day}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
       {timetableQuery.isLoading ? (
         <div className="space-y-3" aria-label="Loading timetable">
           <Skeleton className="h-16 w-full" />
@@ -101,12 +85,14 @@ export function TeacherTimetablePage() {
           onSelectDay={setSelectedDay}
           canAssignSlots={false}
           canRemoveSlots={false}
+          emptySlotLabel="Free period"
         />
       ) : (
         <TimetableWeeklyMatrix
           timetable={timetableQuery.data}
           canAssignSlots={false}
           canRemoveSlots={false}
+          emptySlotLabel="Free period"
         />
       )}
     </div>

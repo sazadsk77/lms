@@ -442,3 +442,10 @@
 - **Action**: Redesigned Teacher Portal with `TeacherPortalLayout.tsx` (navy sidebar `#172B4D`/`#101827`, `#4F46E5` active indicator, collapse/expand, mobile drawer), `[data-teacher-portal='true']` Light/Dark semantic tokens in `src/styles/index.css`, redesigned `TeacherDashboardPage.tsx` (navy welcome banner, 3 compact metric cards, `Today's Schedule`, `Teaching Workspace`), and fail-closed `isTeacherWritableFolder` / `filterTeacherAuthorizedFolders` scoping in `useTeacherQueries.ts` and `TeacherContentPage.tsx` (disabling `Add Video` when no authorized writable folder exists).
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `115/115` tests), `vite build` (`2415` modules), `playwright` (`41/41` passed in `44.0s`), `npm audit` & `npm audit --omit=dev` (`0`).
 - **Screenshots**: `docs/screenshots/teacher-ui-001/{before-*,after-*}.png`.
+
+---
+
+### `2026-12-17` — `TEACHER-UI-002` Remove Duplicate Day Selector (`C:\Projects\lms`)
+- **Action**: Removed the duplicate Monday–Saturday button row from `TeacherTimetablePage.tsx` (retaining the single `role="tablist"` selector in `TimetableDailySchedule` inside `TimetableScheduleViews.tsx`) and added `emptySlotLabel="Free period"` support while keeping `'Empty slot'` as the default for Admin.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `115/115` tests), `vite build` (`0`), `playwright` (`41/41` passed in `39.9s`).
+- **Screenshot**: `docs/screenshots/teacher-ui-001/after-timetable-daily-light.png`.

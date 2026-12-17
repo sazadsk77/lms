@@ -227,7 +227,12 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
 
     renderWithRouter(<TeacherTimetablePage />);
     expect(screen.getByRole('heading', { name: 'My Timetable' })).toBeInTheDocument();
+    expect(screen.getAllByRole('tab', { name: 'Monday' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('tab', { name: 'Tuesday' }));
+    expect(screen.getAllByText('Free period').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Empty slot')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Weekly View' }));
+    expect(screen.queryByRole('tab', { name: 'Monday' })).not.toBeInTheDocument();
     expect(screen.getAllByText(/Mathematics/).length).toBeGreaterThan(0);
   });
 
