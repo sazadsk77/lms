@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `ACADEMIC-UI-001` frontend cleanup is committed locally in `C:\Projects\lms` (`107/107` Vitest, `31/31` Playwright). Review `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` and approve GitHub push when ready.
+- **Exact Next Action**: `ACADEMIC-UI-001` (`VERIFIED`) is synchronized to GitHub (`https://github.com/sazadsk77/lms.git`). `GAP-009` is `BLOCKED`, `ACADEMIC-API-001` is `PROPOSED ONLY`, live verification is `BLOCKED`, and permanent deployment is `PAUSED`. Awaiting further instructions.

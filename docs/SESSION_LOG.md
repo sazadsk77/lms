@@ -163,3 +163,7 @@
 - Completed frontend academic subject UI removal in `C:\Projects\lms` (`SubjectsPage`, `/admin/subjects`, `navigation.ts`, `TeacherManagementPage`, `TeacherDetailsDialog`, `AdminTeacherPreview`).
 - Documented remaining mandatory `subject_id` backend dependencies in `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` (`GAP-009`).
 - Verified `20/20` Vitest (`107/107` tests), `31/31` Playwright (`45.4s`), `lint` (`0` warnings), `npm audit` (`0`).
+
+## Session — 2026-12-17 17:27 +05:30 (ACADEMIC-UI-001 GitHub Synchronization)
+- Pushed verified `b7b8d52` to `origin/main` (`https://github.com/sazadsk77/lms.git`, public visibility authorized by user).
+- Recorded `ACADEMIC-UI-001` `VERIFIED`, GitHub sync `COMPLETED`, `GAP-009` `BLOCKED`, `ACADEMIC-API-001` `PROPOSED ONLY`, live verification `BLOCKED`, permanent deployment `PAUSED`.

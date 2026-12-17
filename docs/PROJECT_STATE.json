@@ -18,11 +18,11 @@
   "blocked_tasks": [
     "P04-T16 through P16-T28 & P17-T17: Authorized live backend verification (requires dedicated non-production Superadmin, Admin, and Student test accounts / staging)",
     "P17-T25: Public production deployment (blocked pending live backend verification & explicit user deployment authorization)",
-    "ACADEMIC-UI-001 Backend Phase (GAP-009): Complete subject-free teacher onboarding & timetable allocation blocked until backend makes subject_id optional in POST /onboard_teacher.php, GET /timetable.php?action=available_teachers, and POST /timetable.php"
+    "ACADEMIC-UI-001 Backend Phase (GAP-009 / ACADEMIC-API-001 PROPOSED ONLY): Complete subject-free teacher onboarding & timetable allocation BLOCKED until backend makes subject_id optional in POST /onboard_teacher.php, GET /timetable.php?action=available_teachers, and POST /timetable.php"
   ],
   "failed_tasks": [],
-  "last_completed_action": "ACADEMIC-UI-001 Frontend Cleanup VERIFIED in C:\\Projects\\lms (removed /admin/subjects, nav item, and Teacher directory subject UI; documented mandatory backend subject_id dependencies in docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md; 107/107 Vitest, 31/31 Playwright)",
-  "next_action": "Review ACADEMIC-UI-001 local checkpoint & docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md, authorize GitHub push if desired, and provision staging credentials for P17-T17",
+  "last_completed_action": "ACADEMIC-UI-001 GitHub Synchronization COMPLETED: Pushed b7b8d52 to https://github.com/sazadsk77/lms.git (ACADEMIC-UI-001 frontend cleanup VERIFIED, GAP-009 BLOCKED, ACADEMIC-API-001 PROPOSED ONLY, live backend BLOCKED, permanent deployment PAUSED)",
+  "next_action": "Await further instructions (provision staging credentials for P17-T17 or review docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md for ACADEMIC-API-001)",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -43,6 +43,6 @@
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (107/107 vitest, 31/31 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend & subject-free API BLOCKED",
-  "git_commit": "refactor: simplify academic management and remove redundant subject interfaces",
-  "updated_at": "2026-12-17T17:22:00+05:30"
+  "git_commit": "docs: record ACADEMIC-UI-001 GitHub synchronization",
+  "updated_at": "2026-12-17T17:27:00+05:30"
 }

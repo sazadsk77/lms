@@ -144,3 +144,6 @@ All notable project milestones and changes will be documented in this file.
 
 ### Added
 - `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` (`GAP-009`) detailing backend changes required for complete subject-free teacher onboarding and timetable allocation; `tests/unit/academicCleanup.test.tsx`.
+
+### Synchronized
+- Pushed `ACADEMIC-UI-001` (`b7b8d52`) to `https://github.com/sazadsk77/lms.git` (`main`); `ACADEMIC-API-001` recorded as `PROPOSED ONLY`, `GAP-009` & live verification `BLOCKED`, permanent deployment `PAUSED`.

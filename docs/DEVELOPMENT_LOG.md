@@ -387,3 +387,7 @@
 - Preserved mandatory `subject_id` in `TeacherOnboardingDialog` (`POST /onboard_teacher.php`) and `AssignTimetableSlotDialog` (`GET /timetable.php?action=available_teachers`, `POST /timetable.php`); preserved all Student Portal learning folders and 5 adaptive themes.
 - Created `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` and replaced `tests/unit/subjectsAudit.test.tsx` with `tests/unit/academicCleanup.test.tsx`.
 - Verified `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` (`20/20` files, `107/107` tests, `68.58%` stmts / `71.52%` lines), `build` (`0`), `npx playwright test --workers=3` (`31/31`, `45.4s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+## 2026-12-17 17:27 +05:30 — ACADEMIC-UI-001 GitHub Synchronization
+- Verified Git integrity (`git fsck --full`), clean tree, bundle `C:\Projects\lms-academic-ui-001-20261217-1725.bundle`, and `0` security findings; pushed `b7b8d52` to `https://github.com/sazadsk77/lms.git` (`b1e8904..b7b8d52`).
+- Recorded statuses: `ACADEMIC-UI-001` frontend cleanup `VERIFIED`, GitHub sync `COMPLETED`, `GAP-009` `BLOCKED`, `ACADEMIC-API-001` `PROPOSED ONLY`, live backend verification `BLOCKED`, permanent deployment `PAUSED`.
