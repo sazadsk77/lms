@@ -180,3 +180,7 @@ All notable project milestones and changes will be documented in this file.
 
 ### `2026-12-17` — `TEACHER-UI-002` Teacher Daily Timetable Cleanup
 - **Fixed**: Removed duplicate weekday selector row in `TeacherTimetablePage.tsx` Daily View and replaced `"Empty slot"` with `"Free period"` for Teacher Portal via `emptySlotLabel` in `TimetableScheduleViews.tsx`.
+
+### `2026-12-17` — `TEACHER-ASSIGNMENT-001` Class-Section Authorization & Dynamic Revalidation
+- **Hardened**: Added `sectionId` to `CatalogFolderItem` (`catalog.ts`), enforced strict `(classId, sectionId)` matching in `isTeacherWritableFolder`, derived Teacher class lists strictly from `GET /api/auth/me.php`, and enabled dynamic mount/focus/reconnect revalidation in `useTeacherQueries.ts`.
+- **Documented**: Created `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`NOT IMPLEMENTED`, `GAP-013`) and `docs/TEACHER_ASSIGNMENT_001_REPORT.md`.

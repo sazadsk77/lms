@@ -145,6 +145,20 @@ async function mockAuthEndpoints(
       }),
     });
   });
+  await page.route('**/lms_v3/timetable.php*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        school_id: 2,
+        config: { num_periods: 4, same_for_all_days: 1 },
+        periods: [],
+        classes: [],
+        sections: [],
+        entries: [],
+      }),
+    });
+  });
 }
 
 test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
@@ -2733,6 +2747,7 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
                       parent_id: 0,
                       teacher_id: 12,
                       class_id: 10,
+                      section_id: 1,
                       school_id: 2,
                     },
                   ],

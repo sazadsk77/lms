@@ -181,6 +181,7 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
             schoolId: 2,
             classId: 10,
             className: 'Class 6',
+            sectionId: 1,
             teacherId: 12,
             thumbnailUrl: null,
             itemCount: null,
@@ -261,6 +262,7 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
             schoolId: 2,
             classId: 10,
             className: 'Class 6',
+            sectionId: 1,
             teacherId: 12,
             thumbnailUrl: null,
             itemCount: null,
@@ -359,5 +361,79 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
     expect(screen.getByText('No periods scheduled today')).toBeInTheDocument();
     expect(screen.getByText('Add Video Unavailable')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /add video/i })).not.toBeInTheDocument();
+  });
+
+  it('TEACHER-ASSIGNMENT-001: enforces strict class-section, removed-assignment, and cross-school isolation', () => {
+    const identitySectionA = TeacherQueries.normalizeTeacherIdentity(
+      mockTeacherUser,
+      'teacher',
+      2,
+    )!;
+    const baseFolder = {
+      id: 101,
+      name: 'Class 6 A Math',
+      parentFolderId: 0,
+      owner: null,
+      schoolId: 2,
+      classId: 10,
+      className: 'Class 6',
+      sectionId: 1,
+      teacherId: 12,
+      thumbnailUrl: null,
+      itemCount: null,
+      createdBy: null,
+    };
+
+    expect(TeacherQueries.isTeacherWritableFolder(baseFolder, identitySectionA)).toBe(true);
+    expect(
+      TeacherQueries.isTeacherWritableFolder({ ...baseFolder, sectionId: 2 }, identitySectionA),
+    ).toBe(false);
+    expect(
+      TeacherQueries.isTeacherWritableFolder({ ...baseFolder, sectionId: null }, identitySectionA),
+    ).toBe(false);
+    expect(
+      TeacherQueries.isTeacherWritableFolder({ ...baseFolder, schoolId: 99 }, identitySectionA),
+    ).toBe(false);
+    expect(
+      TeacherQueries.isTeacherWritableFolder({ ...baseFolder, teacherId: 77 }, identitySectionA),
+    ).toBe(false);
+
+    const removedAssignmentIdentity = { ...identitySectionA, assignedClasses: [] };
+    expect(TeacherQueries.isTeacherWritableFolder(baseFolder, removedAssignmentIdentity)).toBe(
+      false,
+    );
+
+    mockTeacherAuth({
+      user: {
+        ...mockTeacherUser,
+        raw: {
+          user_id: 42,
+          teacher_id: 12,
+          school_id: 2,
+          name: 'Ms. Kavita Rao',
+          assigned_classes: [],
+        },
+      },
+    });
+    vi.spyOn(TeacherQueries, 'useTeacherProfileQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: mockTeacherUser,
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherProfileQuery>);
+    vi.spyOn(TeacherQueries, 'useTeacherTimetableQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: parseTimetableResponse({
+        school_id: 2,
+        config: { num_periods: 1, same_for_all_days: 1 },
+        periods: [{ period_no: 1 }],
+        classes: [{ id: 10, class_name: 'Class 6' }],
+        sections: [{ id: 1, name: 'A', class_id: 10 }],
+        entries: [],
+      }),
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherTimetableQuery>);
+
+    renderWithRouter(<TeacherClassesPage />);
+    expect(screen.getByText('No classes assigned')).toBeInTheDocument();
   });
 });

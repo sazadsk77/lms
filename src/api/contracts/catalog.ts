@@ -10,6 +10,7 @@ export interface CatalogFolderItem {
   schoolId: number | null;
   classId: number | null;
   className: string | null;
+  sectionId?: number | null;
   teacherId: number | null;
   thumbnailUrl: string | null;
   itemCount: number | null;
@@ -183,6 +184,7 @@ export function parseCatalogTreeResponse(raw: unknown, folderId: number): Catalo
       schoolId: toIntOrNull(r.school_id ?? r.School_id),
       classId: toIntOrNull(r.class_id),
       className: toStringOrNull(r.class_name ?? r.class),
+      sectionId: toIntOrNull(r.section_id ?? r.sec_id),
       teacherId: toIntOrNull(r.teacher_id),
       thumbnailUrl: toStringOrNull(r.thumbnail_url),
       itemCount,

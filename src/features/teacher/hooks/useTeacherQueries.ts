@@ -116,19 +116,32 @@ export function isTeacherWritableFolder(
   folder: CatalogFolderItem,
   identity: TeacherIdentity,
 ): boolean {
+  if (identity.assignedClasses.length === 0) {
+    return false;
+  }
   if (folder.owner && folder.owner.trim().toLowerCase() === 'superadmin') {
     return false;
   }
   if (folder.schoolId !== null && folder.schoolId !== identity.schoolId) {
     return false;
   }
-  if (folder.teacherId !== null) {
-    return folder.teacherId === identity.teacherId;
+  if (folder.teacherId !== null && folder.teacherId !== identity.teacherId) {
+    return false;
   }
-  if (folder.classId !== null) {
-    return identity.assignedClasses.some((c) => c.classId === folder.classId);
+  if (folder.classId === null) {
+    return false;
   }
-  return false;
+
+  const folderSectionId = folder.sectionId ?? null;
+  return identity.assignedClasses.some((assignment) => {
+    if (assignment.classId !== folder.classId) {
+      return false;
+    }
+    if (folderSectionId !== null) {
+      return assignment.sectionId === folderSectionId || assignment.sectionId === null;
+    }
+    return assignment.sectionId === null;
+  });
 }
 
 export function filterTeacherAuthorizedFolders(
@@ -151,7 +164,12 @@ export function useTeacherProfileQuery(enabled = true) {
     queryKey: queryKeys.scoped({ role: role ?? 'teacher', userId, schoolId }, 'teacher-profile'),
     enabled: enabled && valid,
     queryFn: async () => getCurrentUser(),
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     retry: 1,
   });
 }
@@ -179,7 +197,12 @@ export function useTeacherTimetableQuery(enabled = true) {
         { expectedSchoolId: identity!.schoolId },
         signal,
       ),
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     retry: 1,
   });
 }
@@ -209,6 +232,9 @@ export function useTeacherCatalogTreeQuery(folderId: number, owner: string | nul
         signal,
       ),
     staleTime: 30_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     retry: 1,
   });
 }

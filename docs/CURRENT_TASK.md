@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-`TEACHER-UI-002` Duplicate Day Selector fix is locally `VERIFIED` in `C:\Projects\lms` (`115/115` Vitest, `41/41` Playwright, `0` lint warnings, `dist/` rebuilt; screenshot `docs/screenshots/teacher-ui-001/after-timetable-daily-light.png`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`–`GAP-012`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.
+`TEACHER-ASSIGNMENT-001` is locally `VERIFIED` in `C:\Projects\lms` (`116/116` Vitest, `41/41` Playwright, `0` lint warnings, `0` audit vulns; strict class-section authorization & dynamic revalidation active). Admin assignment CRUD (`GAP-013`), live backend verification (`P04-T16`–`P17-T17`), `GAP-009`–`GAP-012`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.

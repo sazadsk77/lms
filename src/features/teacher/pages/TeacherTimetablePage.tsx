@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import {
   useTeacherIdentity,
+  useTeacherProfileQuery,
   useTeacherTimetableQuery,
 } from '@/features/teacher/hooks/useTeacherQueries';
 import {
@@ -17,6 +18,7 @@ type ScheduleViewMode = 'today' | 'weekly';
 
 export function TeacherTimetablePage() {
   const identity = useTeacherIdentity();
+  useTeacherProfileQuery(Boolean(identity));
   const timetableQuery = useTeacherTimetableQuery(Boolean(identity));
   const [viewMode, setViewMode] = useState<ScheduleViewMode>('today');
   const [selectedDay, setSelectedDay] = useState<TimetableDay>(() => getTodayTimetableDay());

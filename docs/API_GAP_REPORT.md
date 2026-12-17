@@ -122,3 +122,9 @@
 - **Supporting Evidence**: `docs/api/openapi.json` (`LoginRequest.username`) specifies `"Student Admission ID or Mobile Number"` for both `POST /api/auth/login.php` and `POST /api/auth/teacher_login.php`. Attempting `RCM123` returns `401` from the PHP backend.
 - **Severity**: `LOW` (teachers can authenticate using their registered Mobile Number).
 - **Proposed Resolution**: If Staff ID login is desired, update PHP `login.php` and `teacher_login.php` to look up teachers by `sct_id` (and return generic `Invalid credentials.` on `401` to avoid account enumeration).
+
+### `GAP-013` — Missing Admin Teacher Class-Section Assignment CRUD (`TEACHER-ASSIGNMENT-001`)
+- **Affected Feature**: School Admin assigning, updating, or removing permanent `(class_id, section_id)` assignments for existing teachers on `/admin/teachers`.
+- **Supporting Evidence**: `docs/api/openapi.json` has `GET`/`POST /onboard_teacher.php` (initial onboarding only) and `GET`/`POST`/`DELETE /timetable.php` (period slots), but zero endpoints for teacher class-section assignment CRUD.
+- **Severity**: `MEDIUM` (blocks Admin "Assign Classes" UI; Admin timetable allocation remains operational and Teacher Portal enforces strict class-section permissions from `GET /api/auth/me.php`).
+- **Proposed Resolution**: Implement `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`teacher_class_assignments` table, `/api/admin/teacher_assignments.php`, and server-side class-section content/timetable authorization).

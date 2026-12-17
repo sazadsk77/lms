@@ -76,19 +76,8 @@ export function TeacherDashboardPage() {
         sectionName: cls.sectionName,
       });
     }
-    for (const entry of timetableQuery.data?.entries ?? []) {
-      const cName = entry.classId ? classLookup.get(entry.classId) : undefined;
-      if (entry.classId && cName) {
-        const sName = entry.sectionId ? (sectionLookup.get(entry.sectionId) ?? null) : null;
-        map.set(`${entry.classId}:${sName ?? ''}`, {
-          classId: entry.classId,
-          className: cName,
-          sectionName: sName,
-        });
-      }
-    }
     return Array.from(map.values());
-  }, [classLookup, identity?.assignedClasses, sectionLookup, timetableQuery.data?.entries]);
+  }, [identity?.assignedClasses]);
 
   const authorizedFolders = useMemo(() => {
     if (!identity || !rootCatalogQuery.data) return [];

@@ -10,6 +10,7 @@ import {
   filterTeacherAuthorizedFolders,
   useTeacherCatalogTreeQuery,
   useTeacherIdentity,
+  useTeacherProfileQuery,
 } from '@/features/teacher/hooks/useTeacherQueries';
 
 type ContentSourceMode = 'school' | 'shared';
@@ -17,6 +18,7 @@ type ContentSourceMode = 'school' | 'shared';
 export function TeacherContentPage() {
   const [searchParams] = useSearchParams();
   const identity = useTeacherIdentity();
+  useTeacherProfileQuery(Boolean(identity));
   const [sourceMode, setSourceMode] = useState<ContentSourceMode>('school');
   const [activeFolderId, setActiveFolderId] = useState<number>(0);
   const [breadcrumbs, setBreadcrumbs] = useState<FolderBreadcrumbSegment[]>([

@@ -449,3 +449,10 @@
 - **Action**: Removed the duplicate Monday–Saturday button row from `TeacherTimetablePage.tsx` (retaining the single `role="tablist"` selector in `TimetableDailySchedule` inside `TimetableScheduleViews.tsx`) and added `emptySlotLabel="Free period"` support while keeping `'Empty slot'` as the default for Admin.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `115/115` tests), `vite build` (`0`), `playwright` (`41/41` passed in `39.9s`).
 - **Screenshot**: `docs/screenshots/teacher-ui-001/after-timetable-daily-light.png`.
+
+---
+
+### `2026-12-17` — `TEACHER-ASSIGNMENT-001` Strict Class-Section Authorization & Dynamic Revalidation (`C:\Projects\lms`)
+- **Audit**: Confirmed `docs/api/openapi.json` has no School Admin teacher class-section assignment CRUD (`GAP-013`), so no fake button was added to `/admin/teachers` and `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`NOT IMPLEMENTED`) was created.
+- **Hardening**: Added `sectionId` parsing in `src/api/contracts/catalog.ts`; hardened `isTeacherWritableFolder` in `useTeacherQueries.ts` to require active matching `(classId, sectionId)` in `identity.assignedClasses` (preventing folder ownership alone or class-only match from authorizing other sections); added dynamic revalidation (`refetchOnMount: 'always'`, `refetchOnWindowFocus`, `refetchOnReconnect`, `60s` foreground interval); updated `TeacherClassesPage.tsx` (`No classes assigned`).
+- **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `116/116` tests; `71.22%` stmts / `74.23%` lines), `vite build` (`dist/` rebuilt), `playwright` (`41/41` passed in `32.1s`), `npm audit` & `npm audit --omit=dev` (`0`).

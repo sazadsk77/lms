@@ -6,6 +6,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import {
   useTeacherIdentity,
+  useTeacherProfileQuery,
   useTeacherTimetableQuery,
 } from '@/features/teacher/hooks/useTeacherQueries';
 
@@ -18,6 +19,7 @@ interface ClassSummary {
 
 export function TeacherClassesPage() {
   const identity = useTeacherIdentity();
+  useTeacherProfileQuery(Boolean(identity));
   const timetableQuery = useTeacherTimetableQuery(Boolean(identity));
 
   const classes = useMemo<ClassSummary[]>(() => {
@@ -36,37 +38,15 @@ export function TeacherClassesPage() {
       byClass.set(cls.classId, existing);
     }
 
-    const classNameById = new Map<number, string>();
-    for (const c of timetableQuery.data?.classes ?? []) classNameById.set(c.id, c.className);
-
-    const sectionNameById = new Map<number, string>();
-    for (const s of timetableQuery.data?.sections ?? []) sectionNameById.set(s.id, s.name);
-
     for (const entry of timetableQuery.data?.entries ?? []) {
       if (!entry.classId) continue;
-      const cName = classNameById.get(entry.classId);
-      if (!cName) continue;
-      const existing = byClass.get(entry.classId) ?? {
-        classId: entry.classId,
-        className: cName,
-        sections: [],
-        periodCount: 0,
-      };
-      const secName = entry.sectionId ? sectionNameById.get(entry.sectionId) : undefined;
-      if (secName && !existing.sections.includes(secName)) {
-        existing.sections.push(secName);
-      }
+      const existing = byClass.get(entry.classId);
+      if (!existing) continue;
       existing.periodCount += 1;
-      byClass.set(entry.classId, existing);
     }
 
     return Array.from(byClass.values()).sort((a, b) => a.className.localeCompare(b.className));
-  }, [
-    identity?.assignedClasses,
-    timetableQuery.data?.classes,
-    timetableQuery.data?.entries,
-    timetableQuery.data?.sections,
-  ]);
+  }, [identity?.assignedClasses, timetableQuery.data?.entries]);
 
   if (!identity) {
     return (
@@ -100,8 +80,8 @@ export function TeacherClassesPage() {
       ) : classes.length === 0 ? (
         <EmptyState
           icon={<Layers className="h-8 w-8 text-muted-foreground" />}
-          title="No Assigned Classes"
-          description="No classes or teaching periods are assigned to your account yet."
+          title="No classes assigned"
+          description="No classes or sections are currently assigned to your account."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -26,3 +26,11 @@
 | **Video Deletion** | `DELETE /index.php?action=video` | `RESTRICTED` | Undocumented for `teacher` in `openapi.json`; disabled in Teacher UI |
 | **MCQ Authoring (Single CRUD + Preview)** | `GET /mcqs.php`, `POST /mcqs.php`, `PUT /mcqs.php`, `DELETE /mcqs.php?mcq_id=...` | `SUPPORTED` / `UNVERIFIED` | Topic MCQs on authorized videos; adding first MCQ auto-publishes video |
 | **Bulk MCQ Deletion** | `DELETE /mcqs.php?video_id=...`, `POST /mcqs.php?action=delete_video_mcqs` | `RESTRICTED` | Explicitly `Admin / Superadmin Only`; disabled in Teacher UI |
+
+---
+
+## `TEACHER-ASSIGNMENT-001` Update (`2026-12-17`)
+| Feature | Endpoint(s) | Classification | Notes |
+| :--- | :--- | :--- | :--- |
+| **Admin Teacher Class-Section Assignment CRUD** | None in `openapi.json` | **`BLOCKED`** (`GAP-013`) | No endpoint to assign/remove permanent `(class_id, section_id)` pairs on `/admin/teachers`; see `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`NOT IMPLEMENTED`). |
+| **Dynamic Teacher Assignment & Timetable Refresh** | `GET /api/auth/me.php`, `GET /timetable.php`, `GET /index.php?action=get_tree` | `SUPPORTED` (`Runtime: UNVERIFIED`) | Revalidates on mount, window focus, reconnect, and foreground interval (`60s`) without re-login. |

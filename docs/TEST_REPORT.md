@@ -376,3 +376,15 @@
 - `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`22/22` test files, `115/115` tests)
 - `npm run build`: **PASSED** (`dist/` rebuilt)
 - `npx playwright test --workers=2`: **PASSED** (`41/41` tests in `39.9s`, fail-closed API mocks)
+
+---
+
+## `2026-12-17` — `TEACHER-ASSIGNMENT-001` Verification (`C:\Projects\lms`)
+- `git fsck --full --no-progress`: **PASSED** (`0`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`22/22` test files, `116/116` tests in `23.77s`; Statements `71.22%`, Branches `58.03%`, Functions `64.05%`, Lines `74.23%`)
+- `npm run build`: **PASSED** (`dist/` rebuilt)
+- `npx playwright test --workers=2`: **PASSED** (`41/41` tests in `32.1s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

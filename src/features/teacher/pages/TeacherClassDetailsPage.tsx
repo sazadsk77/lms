@@ -20,32 +20,25 @@ export function TeacherClassDetailsPage() {
     const assignedMatches = (identity?.assignedClasses ?? []).filter(
       (c) => c.classId === numericClassId,
     );
-    const timetableMatches = (timetableQuery.data?.entries ?? []).filter(
-      (e) => e.classId === numericClassId,
-    );
-
-    if (assignedMatches.length === 0 && timetableMatches.length === 0) {
+    if (assignedMatches.length === 0) {
       return null;
     }
 
-    const className =
-      assignedMatches[0]?.className ??
-      timetableQuery.data?.classes.find((c) => c.id === numericClassId)?.className ??
-      null;
+    const timetableMatches = (timetableQuery.data?.entries ?? []).filter((e) => {
+      if (e.classId !== numericClassId) return false;
+      return assignedMatches.some(
+        (a) => a.sectionId === null || e.sectionId === null || a.sectionId === e.sectionId,
+      );
+    });
+
+    const className = assignedMatches[0]?.className ?? null;
     if (!className) return null;
 
     const sectionLookup = new Map<number, string>();
     for (const s of timetableQuery.data?.sections ?? []) sectionLookup.set(s.id, s.name);
 
     const sections = Array.from(
-      new Set(
-        [
-          ...assignedMatches.map((m) => m.sectionName),
-          ...timetableMatches.map((m) =>
-            m.sectionId ? (sectionLookup.get(m.sectionId) ?? null) : null,
-          ),
-        ].filter((s): s is string => Boolean(s)),
-      ),
+      new Set(assignedMatches.map((m) => m.sectionName).filter((s): s is string => Boolean(s))),
     );
 
     return {
@@ -58,7 +51,6 @@ export function TeacherClassDetailsPage() {
   }, [
     identity?.assignedClasses,
     numericClassId,
-    timetableQuery.data?.classes,
     timetableQuery.data?.entries,
     timetableQuery.data?.sections,
   ]);
