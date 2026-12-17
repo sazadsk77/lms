@@ -20,6 +20,7 @@ import {
   ASSIGN_TEMPLATE_HEADERS,
   REGISTER_TEMPLATE_HEADERS,
   buildSafeCsv,
+  deriveSampleAdmissionId,
   normalizeHeaderKey,
   summarizeBulkRows,
   validateBulkRows,
@@ -71,9 +72,31 @@ export function BulkStudentImportDialog({ open, schoolId, onClose }: BulkStudent
   const [outcomes, setOutcomes] = useState<RowExecutionOutcome[]>([]);
   const [executionStoppedReason, setExecutionStoppedReason] = useState<string | null>(null);
   const [isReconciling, setIsReconciling] = useState(false);
+  const [templateMeta, setTemplateMeta] = useState<{
+    nextAdmId: string | null;
+    existingStudents: StudentRecord[];
+  }>({ nextAdmId: null, existingStudents: [] });
 
   const cancelRequestedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open || schoolId === null || role !== 'admin') return;
+    let active = true;
+    void Promise.allSettled([
+      studentService.getStudentManageData({ schoolId }),
+      studentService.getOnboardingMetadata({ schoolId }),
+    ]).then(([manageRes, metaRes]) => {
+      if (!active) return;
+      setTemplateMeta({
+        nextAdmId: metaRes.status === 'fulfilled' ? metaRes.value.nextAdmId : null,
+        existingStudents: manageRes.status === 'fulfilled' ? manageRes.value.students : [],
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, role, schoolId]);
 
   const resetWorkflow = () => {
     cancelRequestedRef.current = false;
@@ -114,7 +137,7 @@ export function BulkStudentImportDialog({ open, schoolId, onClose }: BulkStudent
     const required =
       mode === 'assign'
         ? ['admission id', 'class', 'section']
-        : ['student name', 'class', 'section'];
+        : ['student name', 'class', 'section', 'password'];
     return required.filter((col) => {
       if (col === 'student name') {
         return (
@@ -150,12 +173,43 @@ export function BulkStudentImportDialog({ open, schoolId, onClose }: BulkStudent
       const classes = manageData.classes.length > 0 ? manageData.classes : metaData.classes;
       const sections = manageData.sections.length > 0 ? manageData.sections : metaData.sections;
 
+      let allStudents = manageData.students;
+      let directoryIncomplete =
+        manageData.totalStudents === null || manageData.students.length < manageData.totalStudents;
+
+      if (directoryIncomplete && classes.length > 0) {
+        const byId = new Map<number, StudentRecord>();
+        for (const st of allStudents) byId.set(st.id, st);
+        let anySliceIncomplete = false;
+        const sliceResults = await Promise.all(
+          classes.map((cls) => studentService.getStudentManageData({ schoolId, classId: cls.id })),
+        );
+        for (const slice of sliceResults) {
+          for (const st of slice.students) byId.set(st.id, st);
+          if (slice.totalStudents === null || slice.students.length < slice.totalStudents) {
+            anySliceIncomplete = true;
+          }
+        }
+        allStudents = Array.from(byId.values());
+        directoryIncomplete = anySliceIncomplete;
+      }
+
+      if (directoryIncomplete && targetMode === 'assign') {
+        setReferenceError(
+          'Student directory appears paginated or incomplete; Mode A cannot safely verify all student identities.',
+        );
+        return;
+      }
+
+      setTemplateMeta({ nextAdmId: metaData.nextAdmId, existingStudents: allStudents });
+
       const validated = validateBulkRows({
         mode: targetMode,
         rawRows: rowsToValidate,
-        existingStudents: manageData.students,
+        existingStudents: allStudents,
         classes,
         sections,
+        authorizedParents: metaData.parents,
       });
 
       setValidatedRows(validated);
@@ -561,7 +615,15 @@ export function BulkStudentImportDialog({ open, schoolId, onClose }: BulkStudent
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadBulkTemplate(mode, 'xlsx')}
+                    onClick={() =>
+                      downloadBulkTemplate(mode, 'xlsx', {
+                        sampleAdmId: deriveSampleAdmissionId({
+                          mode,
+                          nextAdmId: templateMeta.nextAdmId,
+                          existingStudents: templateMeta.existingStudents,
+                        }),
+                      })
+                    }
                     leftIcon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
                     Excel (.xlsx)
@@ -570,7 +632,15 @@ export function BulkStudentImportDialog({ open, schoolId, onClose }: BulkStudent
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadBulkTemplate(mode, 'csv')}
+                    onClick={() =>
+                      downloadBulkTemplate(mode, 'csv', {
+                        sampleAdmId: deriveSampleAdmissionId({
+                          mode,
+                          nextAdmId: templateMeta.nextAdmId,
+                          existingStudents: templateMeta.existingStudents,
+                        }),
+                      })
+                    }
                     leftIcon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
                     CSV (.csv)

@@ -106,3 +106,8 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - [x] Neutralize CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) via `sanitizeCsvCell` / `buildSafeCsv` on template and error-report exports.
 - [x] Maintain `0` known dependency vulnerabilities (`npm audit` and `npm audit --omit=dev`).
 - [x] Do not persist imported student PII or passwords in `localStorage`, logs, or Git.
+
+## 2026-12-18 — STUDENT-BULK-002 Additional Security Controls
+- [x] Disallow silent shared default password (`Lms@123`) in bulk Mode B student and new parent creation; require unique `>= 6`-char passwords.
+- [x] Enforce mutually exclusive parent linking and validate `Existing Parent ID` against school-scoped `authorizedParents`.
+- [x] Keep automatic password generation disabled until backend provides an authorized credential delivery and forced password-change workflow.

@@ -470,3 +470,12 @@
 - Implemented 5-step `BulkStudentImportDialog` supporting Mode A (`Assign Existing Students` via `PUT /student_manage.php`) and Mode B (`Register New Students` via `POST /onboard_student.php`), local `.csv` & `.xlsx` template generation/parsing (`read-excel-file/browser` + `fflate`), strict school-scoped class/section resolution, duplicate/no-change detection, sequential execution with `Cancel Remaining`, `401` pause, `uncertain` row reconciliation, and formula-injection-safe CSV error export.
 - Added 8 unit tests in `tests/unit/studentBulkImport.test.tsx` and 1 E2E workflow test (`STUDENT-BULK-001`) in `tests/e2e/smoke.spec.ts` with Light/Dark and mobile (`390x844`) verification.
 - Verified: `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (23/23 files, 125/125 tests, 71.99% stmts / 74.85% lines), `build` (5.10s), `playwright` (42/42, 33.1s), `npm audit` & `npm audit --omit=dev` (0 vulnerabilities).
+
+## 2026-12-18 — STUDENT-BULK-002: Bulk Import Schema Validation & Security Refinement
+- Updated `bulkImportUtils.ts`, `bulkSpreadsheet.ts`, and `BulkStudentImportDialog.tsx` to resolve all `SCHEMA-AUDIT-001` findings:
+  - School-derived sample Admission IDs (`deriveSampleAdmissionId`) with no `RCM` assumption and leading-zero preservation.
+  - Mutually exclusive parent linking (`Existing Parent ID` vs new parent fields) + `authorizedParents` validation.
+  - Mandatory unique non-default passwords (`>= 6` chars, rejecting `'Lms@123'`) for Mode B students and new parents.
+  - Non-country-specific string mobile validation (`7–15` digits).
+  - Paginated class-slice student directory aggregation with fail-closed incomplete-directory guard.
+- Added regression tests in `tests/unit/studentBulkImport.test.tsx`; verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (23/23 files, 127/127 tests, 72.2% stmts / 75.06% lines), `build` (6.08s), `playwright` (42/42, 33.3s), `npm audit` & `npm audit --omit=dev` (0).

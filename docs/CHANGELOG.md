@@ -192,3 +192,7 @@ All notable project milestones and changes will be documented in this file.
 ### Added
 - School Admin **Bulk Import** workflow (`BulkStudentImportDialog`) on `/admin/students` supporting `.csv` and `.xlsx` bulk student registration (`POST /onboard_student.php`) and bulk class/section reassignment (`PUT /student_manage.php`), downloadable `.xlsx` (with Instructions sheet) & `.csv` templates, validation preview, sequential execution with `Cancel Remaining`, `uncertain` row reconciliation, and formula-safe CSV error export.
 - Unit tests (`tests/unit/studentBulkImport.test.tsx`) and Playwright E2E regression test (`STUDENT-BULK-001`).
+
+## [Unreleased] — STUDENT-BULK-002 (2026-12-18)
+### Fixed & Improved
+- Enforced unique non-default passwords (`>= 6` chars, disallowing `Lms@123`), mutually exclusive parent linking with school-scoped parent verification, 7–15 digit string mobile validation, school-derived sample Admission IDs, and paginated class-slice student lookup with fail-closed incomplete-directory guard.

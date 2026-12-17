@@ -11,11 +11,16 @@ import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/ui/Feedback';
 import { StudentManagementPage } from '@/features/admin/students/StudentManagementPage';
 import {
+  ASSIGN_TEMPLATE_HEADERS,
+  REGISTER_TEMPLATE_HEADERS,
   buildSafeCsv,
+  deriveSampleAdmissionId,
+  isValidMobileNumber,
   parseCsvText,
   resolveClassAndSection,
   sanitizeCsvCell,
   validateBulkRows,
+  validateImportPassword,
   validateUploadFile,
 } from '@/features/admin/students/bulkImportUtils';
 import {
@@ -198,8 +203,7 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
       students: sampleStudents,
       classes: sampleClasses,
       sections: sampleSections,
-      schoolId: 2,
-      schoolName: 'Sunrise Academy',
+      totalStudents: sampleStudents.length,
     });
     mockGetOnboardingMetadata.mockResolvedValue({
       classes: sampleClasses,
@@ -266,9 +270,9 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
     await user.click(within(dialog).getByRole('button', { name: /^continue$/i }));
 
     const csv = [
-      'Student Name,Class,Section,Admission ID,Parent Name,Parent Mobile',
-      'Kiran Patel,Class 6,A,0050,Meena Patel,9876543210',
-      'Rohan Das,Class 7,A,0051,Suman Das,9876543211',
+      'Student Name,Class,Section,Admission ID,Password,Parent Name,Parent Mobile,Parent Password',
+      'Kiran Patel,Class 6,A,0050,Kiran@2026,Meena Patel,9876543210,Meena@2026',
+      'Rohan Das,Class 7,A,0051,Rohan@2026,Suman Das,9876543211,Suman@2026',
     ].join('\n');
     const fileInput = within(dialog).getByLabelText(/select spreadsheet file/i) as HTMLInputElement;
     fireEvent.change(fileInput, {
@@ -304,8 +308,7 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
       students: sampleStudents,
       classes: sampleClasses,
       sections: sampleSections,
-      schoolId: 2,
-      schoolName: 'Sunrise Academy',
+      totalStudents: sampleStudents.length,
     });
     mockOnboardStudent.mockImplementationOnce(async () => {
       mockGetStudentManageData.mockResolvedValue({
@@ -328,8 +331,7 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
         ],
         classes: sampleClasses,
         sections: sampleSections,
-        schoolId: 2,
-        schoolName: 'Sunrise Academy',
+        totalStudents: sampleStudents.length + 1,
       });
       throw new ApiError('Network Error', 'NETWORK_ERROR', null);
     });
@@ -342,7 +344,10 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
     await user.click(within(dialog).getByRole('button', { name: /register new students/i }));
     await user.click(within(dialog).getByRole('button', { name: /^continue$/i }));
 
-    const csv = ['Student Name,Class,Section,Admission ID', 'Neha Singh,Class 6,A,0060'].join('\n');
+    const csv = [
+      'Student Name,Class,Section,Admission ID,Password',
+      'Neha Singh,Class 6,A,0060,Neha@2026',
+    ].join('\n');
     const fileInput = within(dialog).getByLabelText(/select spreadsheet file/i) as HTMLInputElement;
     await user.upload(fileInput, new File([csv], 'neha.csv', { type: 'text/csv' }));
 
@@ -359,5 +364,131 @@ describe('STUDENT-BULK-001: BulkStudentImportDialog workflows', () => {
     await waitFor(() => {
       expect(within(dialog).getByText(/successful:\s*1/i)).toBeInTheDocument();
     });
+  });
+
+  it('STUDENT-BULK-002: validates shortcode sample Adm IDs, passwords, mobile strings, and mutually exclusive parent linking', () => {
+    expect(
+      deriveSampleAdmissionId({ mode: 'register', nextAdmId: 'SA0044', existingStudents: [] }),
+    ).toBe('SA0044');
+    expect(deriveSampleAdmissionId({ mode: 'assign', nextAdmId: null, existingStudents: [] })).toBe(
+      '<SHORTCODE>0042',
+    );
+    expect(
+      deriveSampleAdmissionId({ mode: 'register', nextAdmId: null, existingStudents: [] }),
+    ).toBe('');
+
+    expect(isValidMobileNumber('0987654321')).toBe(true);
+    expect(isValidMobileNumber('+44 7911 123456')).toBe(true);
+    expect(isValidMobileNumber('not-a-phone')).toBe(false);
+
+    expect(validateImportPassword('', 'Student Password')).toMatch(/required/i);
+    expect(validateImportPassword('Lms@123', 'Student Password')).toMatch(/shared default/i);
+    expect(validateImportPassword('Unique@2026', 'Student Password')).toBeNull();
+
+    const rows = validateBulkRows({
+      mode: 'register',
+      rawRows: [
+        {
+          rowNumber: 2,
+          cells: {
+            'Student Name': 'Conflict Kid',
+            Class: 'Class 6',
+            Section: 'A',
+            Password: 'KidPass@1',
+            'Existing Parent ID': '50',
+            'Parent Name': 'Rajesh',
+          },
+        },
+        {
+          rowNumber: 3,
+          cells: {
+            'Student Name': 'Unauthorized Parent Kid',
+            Class: 'Class 6',
+            Section: 'A',
+            Password: 'KidPass@2',
+            'Existing Parent ID': '999',
+          },
+        },
+        {
+          rowNumber: 4,
+          cells: {
+            'Student Name': 'Valid Linked Kid',
+            Class: 'Class 6',
+            Section: 'A',
+            Password: 'KidPass@3',
+            'Existing Parent ID': '50',
+          },
+        },
+        {
+          rowNumber: 5,
+          cells: {
+            'Student Name': 'Default Pass Kid',
+            Class: 'Class 6',
+            Section: 'A',
+            Password: 'Lms@123',
+          },
+        },
+      ],
+      existingStudents: sampleStudents,
+      classes: sampleClasses,
+      sections: sampleSections,
+      authorizedParents: [{ id: 50, name: 'Rajesh Sharma', mobile: '9000000001' }],
+    });
+
+    expect(rows[0]?.status).toBe('invalid');
+    expect(rows[0]?.error).toMatch(/conflicting parent/i);
+    expect(rows[1]?.status).toBe('invalid');
+    expect(rows[1]?.error).toMatch(/authorized parent/i);
+    expect(rows[2]?.status).toBe('valid');
+    expect(rows[2]?.existingParentId).toBe(50);
+    expect(rows[3]?.status).toBe('invalid');
+    expect(rows[3]?.error).toMatch(/shared default/i);
+
+    expect(ASSIGN_TEMPLATE_HEADERS).toEqual(['Admission ID', 'Class', 'Section']);
+    expect(REGISTER_TEMPLATE_HEADERS).toContain('Password');
+    expect(REGISTER_TEMPLATE_HEADERS).toContain('Existing Parent ID');
+  });
+
+  it('STUDENT-BULK-002: aggregates paginated class slices and resolves students missing from first page', async () => {
+    const user = userEvent.setup();
+    mockGetStudentManageData.mockImplementation(async (filter: { classId?: number }) => {
+      if (!filter.classId) {
+        return {
+          students: [sampleStudents[0]!],
+          classes: sampleClasses,
+          sections: sampleSections,
+          totalStudents: null,
+        };
+      }
+      if (filter.classId === 1) {
+        return {
+          students: sampleStudents,
+          classes: sampleClasses,
+          sections: sampleSections,
+          totalStudents: 2,
+        };
+      }
+      return {
+        students: [],
+        classes: sampleClasses,
+        sections: sampleSections,
+        totalStudents: 0,
+      };
+    });
+    mockReassignStudent.mockResolvedValue({ success: true });
+
+    renderStudentPage();
+    await screen.findByText('Aarav Sharma');
+
+    await user.click(screen.getByRole('button', { name: /bulk import/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /^continue$/i }));
+
+    const csv = ['Admission ID,Class,Section', '0043,Class 7,A'].join('\n');
+    const fileInput = within(dialog).getByLabelText(/select spreadsheet file/i) as HTMLInputElement;
+    await user.upload(fileInput, new File([csv], 'paginated.csv', { type: 'text/csv' }));
+
+    await user.click(await within(dialog).findByRole('button', { name: /preview records/i }));
+    await within(dialog).findByRole('button', { name: /confirm & start import \(1\)/i });
   });
 });

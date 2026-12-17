@@ -1,4 +1,9 @@
-import type { ClassOption, SectionOption, StudentRecord } from '@/api/contracts/students';
+import type {
+  ClassOption,
+  ParentOption,
+  SectionOption,
+  StudentRecord,
+} from '@/api/contracts/students';
 
 export type BulkImportMode = 'assign' | 'register';
 
@@ -209,20 +214,77 @@ function readCell(cells: Record<string, string>, aliases: readonly string[]): st
   return '';
 }
 
+export function isValidMobileNumber(mobile: string): boolean {
+  const trimmed = mobile.trim();
+  if (!/^\+?[\d\s\-()]{7,20}$/.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
+
+export function validateImportPassword(password: string, label: string): string | null {
+  const trimmed = password.trim();
+  if (!trimmed) {
+    return `${label} is required (shared default passwords are not permitted).`;
+  }
+  if (trimmed.toLowerCase() === 'lms@123') {
+    return `${label} cannot use the shared default password 'Lms@123'.`;
+  }
+  if (trimmed.length < 6) {
+    return `${label} must be at least 6 characters.`;
+  }
+  return null;
+}
+
+export function deriveSampleAdmissionId(params: {
+  mode: BulkImportMode;
+  nextAdmId?: string | null;
+  existingStudents?: readonly StudentRecord[];
+}): string {
+  const { mode, nextAdmId, existingStudents } = params;
+  if (mode === 'assign') {
+    const firstExisting = existingStudents?.find(
+      (s) => s.admId && s.admId.trim().length > 0,
+    )?.admId;
+    if (firstExisting) return firstExisting.trim();
+  }
+  if (nextAdmId && nextAdmId.trim().length > 0) {
+    return nextAdmId.trim();
+  }
+  const existingAdm = existingStudents?.find(
+    (s) => s.admId && /^[A-Za-z]{1,5}\d+$/.test(s.admId.trim()),
+  )?.admId;
+  if (existingAdm) {
+    const prefixMatch = existingAdm.trim().match(/^([A-Za-z]{1,5})\d+$/);
+    if (prefixMatch?.[1]) {
+      return `${prefixMatch[1]}0042`;
+    }
+  }
+  return mode === 'assign' ? '<SHORTCODE>0042' : '';
+}
+
 export function validateBulkRows(params: {
   mode: BulkImportMode;
   rawRows: readonly BulkImportRawRow[];
   existingStudents: readonly StudentRecord[];
   classes: readonly ClassOption[];
   sections: readonly SectionOption[];
+  authorizedParents?: readonly ParentOption[];
 }): BulkImportValidatedRow[] {
-  const { mode, rawRows, existingStudents, classes, sections } = params;
+  const { mode, rawRows, existingStudents, classes, sections, authorizedParents } = params;
 
-  const existingByAdm = new Map<string, StudentRecord>();
+  const existingByAdm = new Map<string, StudentRecord[]>();
   for (const st of existingStudents) {
     const adm = (st.admId ?? st.admNumber ?? '').trim().toLowerCase();
-    if (adm) existingByAdm.set(adm, st);
+    if (adm) {
+      const list = existingByAdm.get(adm);
+      if (list) list.push(st);
+      else existingByAdm.set(adm, [st]);
+    }
   }
+
+  const authorizedParentIds = authorizedParents
+    ? new Set(authorizedParents.map((p) => p.id))
+    : null;
 
   const seenAdmInFile = new Map<string, number>();
 
@@ -300,8 +362,8 @@ export function validateBulkRows(params: {
         };
       }
 
-      const match = existingByAdm.get(admKey);
-      if (!match) {
+      const matches = existingByAdm.get(admKey) ?? [];
+      if (matches.length === 0) {
         return {
           rowNumber: raw.rowNumber,
           mode,
@@ -326,6 +388,32 @@ export function validateBulkRows(params: {
           excluded: false,
         };
       }
+      if (matches.length > 1) {
+        return {
+          rowNumber: raw.rowNumber,
+          mode,
+          admId,
+          admNumber,
+          studentName,
+          currentClassName: null,
+          currentSectionName: null,
+          targetClassName,
+          targetSectionName,
+          resolvedStudentId: null,
+          resolvedClassId: classRes.classId,
+          resolvedSectionId: classRes.sectionId,
+          password: '',
+          existingParentId: null,
+          parentName: '',
+          parentMobile: '',
+          parentAddress: '',
+          parentPassword: '',
+          status: 'invalid',
+          error: `Ambiguous Admission ID "${admId}": multiple students matched.`,
+          excluded: false,
+        };
+      }
+      const match = matches[0]!;
 
       if (classRes.error || classRes.classId === null || classRes.sectionId === null) {
         return {
@@ -382,13 +470,35 @@ export function validateBulkRows(params: {
     // MODE B: Register New Students
     let existingParentId: number | null = null;
     let parentError: string | null = null;
-    if (existingParentIdRaw) {
+    const hasExistingParent = existingParentIdRaw.length > 0;
+    const hasNewParentFields = Boolean(
+      parentName || parentMobile || parentAddress || parentPassword,
+    );
+
+    if (hasExistingParent && hasNewParentFields) {
+      parentError =
+        'Conflicting parent inputs: provide either Existing Parent ID or new parent details, not both.';
+    } else if (hasExistingParent) {
       if (!/^\d+$/.test(existingParentIdRaw) || Number(existingParentIdRaw) <= 0) {
         parentError = 'Existing Parent ID must be a positive integer.';
       } else {
         existingParentId = Number(existingParentIdRaw);
+        if (authorizedParentIds && !authorizedParentIds.has(existingParentId)) {
+          parentError = `Existing Parent ID ${existingParentId} does not belong to an authorized parent in your school.`;
+        }
+      }
+    } else if (hasNewParentFields) {
+      if (!parentName) {
+        parentError = 'Parent Name is required when registering a new parent.';
+      } else if (!parentMobile || !isValidMobileNumber(parentMobile)) {
+        parentError =
+          'Valid Parent Mobile (7–15 digits) is required when registering a new parent.';
+      } else {
+        parentError = validateImportPassword(parentPassword, 'Parent Password');
       }
     }
+
+    const studentPasswordError = validateImportPassword(password, 'Student Password');
 
     let status: BulkImportValidatedRow['status'] = 'valid';
     let error: string | null = null;
@@ -405,6 +515,9 @@ export function validateBulkRows(params: {
     } else if (classRes.error || classRes.classId === null || classRes.sectionId === null) {
       status = 'invalid';
       error = classRes.error ?? 'Invalid class or section.';
+    } else if (studentPasswordError) {
+      status = 'invalid';
+      error = studentPasswordError;
     } else if (parentError) {
       status = 'invalid';
       error = parentError;
