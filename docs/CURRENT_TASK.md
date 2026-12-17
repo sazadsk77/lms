@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-`STUDENT-UI-004` Student Subject List Cleanup is locally `VERIFIED` in `C:\Projects\lms` (`110/110` Vitest, `38/38` Playwright, `0` lint warnings, `0` audit vulns; List View screenshots in `docs/screenshots/ui-theme-003/student-learning-list-{light,dark}.png`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free allocation, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without separate authorization.
+`AUTH-SESSION-001` audit is complete and `BLOCKED` at the backend approval gate (`C:\Projects\lms`). In-memory JWT storage is retained (no `localStorage`/`sessionStorage` secrets); backend requirements are documented in `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` and `docs/AUTH_SESSION_001_REPORT.md`. Baseline verification passes (`110/110` Vitest, `38/38` Playwright, `0` lint warnings, `0` audit vulns). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`, `GAP-010`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.

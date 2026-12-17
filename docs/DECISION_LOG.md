@@ -116,3 +116,8 @@
 - **Date**: `2026-12-17`
 - **Decision**: Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css`, separated `--surface` (`#151E2E`), `--surface-elevated` (`#1A2436`), `--input-bg` (`#0F172A`), `--border` (`#334155`), and `--primary-accent` (`#818CF8`), and unified `academic-pro` Light/Dark banner tokens.
 - **Rationale**: Eliminates OS-vs-toggle theme drift across all portals and ensures >= 4.5:1 text contrast on all semantic surfaces.
+
+## DEC-018: AUTH-SESSION-001 Retain In-Memory JWT & Stop at Backend Approval Gate (`2026-12-17`)
+- **Date**: `2026-12-17`
+- **Decision**: Retain in-memory `tokenRef` storage in `AuthContext.tsx` and mark persistent session restoration `BLOCKED` (`GAP-010`) rather than storing JWTs in `localStorage`/`sessionStorage`/plaintext cookies or inventing undocumented refresh/logout endpoints.
+- **Rationale**: The current PHP backend (`docs/api/openapi.json` v3.0.0) has no `HttpOnly` cookie issuance, refresh token rotation, or server-side logout revocation. Storing JWTs in web storage violates LMS v3 XSS/security guardrails. Backend requirements are specified in `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`.

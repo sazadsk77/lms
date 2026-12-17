@@ -413,3 +413,10 @@
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `110/110` tests), `vite build` (`5.84s`, `2404` modules), `playwright` (`38/38` passed in `44.0s` with `--workers=3`), `npm audit` & `npm audit --omit=dev` (`0`).
 - **Screenshots**: `docs/screenshots/ui-theme-003/student-learning-list-{light,dark}.png`.
 - **Status**: `VERIFIED` locally; not pushed to GitHub. Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`.
+
+---
+
+### `2026-12-17` — `AUTH-SESSION-001` Persistent Authentication Audit (`C:\Projects\lms`)
+- **Action**: Audited `docs/api/openapi.json` (`01-authentication.md`), `AuthContext.tsx`, `tokenProvider.ts`, `authService.ts`, `axiosClient.ts`, and `ProtectedRoute.tsx`. Confirmed the backend only returns a 7-day HS256 JWT in `POST /api/auth/login.php` JSON and does not support `HttpOnly` cookies, refresh tokens, session renewal, or server-side logout/revocation.
+- **Outcome**: **`BLOCKED` at Backend Approval Gate** (`GAP-010`). Retained compliant in-memory JWT storage (`tokenRef`) with zero `localStorage`/`sessionStorage`/plaintext cookie token storage. Created `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` and `docs/AUTH_SESSION_001_REPORT.md`.
+- **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `110/110` tests; `69.66%` stmts / `72.61%` lines), `vite build` (`2404` modules), `playwright` (`38/38` passed in `26.7s`), `npm audit` & `npm audit --omit=dev` (`0`).

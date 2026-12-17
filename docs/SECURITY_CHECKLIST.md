@@ -86,3 +86,9 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **PII Minimization**: `AdminStudentPreview` displays only student name, admission number, class, and section—omitting mobile numbers, parent records, and sensitive personal details.
 - **Role Isolation**: `/admin/dashboard` requires exact role `admin`; verified `Superadmin` and `student` are denied (`/unauthorized`) in both unit and Playwright tests.
 - **Cache Isolation**: All 6 Admin queries key by `{ role: 'admin', userId, schoolId }` and clear on `logout()`.
+
+---
+
+## `AUTH-SESSION-001` Persistent Session Security Review (`2026-12-17`)
+- **No Web-Storage Token Persistence**: Confirmed `AuthContext.tsx` retains in-memory `tokenRef` and never writes JWTs or passwords to `localStorage`, `sessionStorage`, URLs, logs, or plaintext cookies.
+- **Fail-Closed Restoration Gate**: Persistent session restoration is `BLOCKED` (`GAP-010`) until the backend implements `HttpOnly`, `Secure`, `SameSite` cookie sessions, rotating refresh tokens, CSRF checks, credentialed CORS allowlisting, and `/api/auth/logout.php` revocation (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`).

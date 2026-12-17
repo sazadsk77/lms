@@ -103,3 +103,10 @@
 - **Supporting Evidence**: `docs/api/openapi.json` requires `subject_id` in `POST /onboard_teacher.php`, `GET /timetable.php?action=available_teachers`, and `POST /timetable.php`, and enforces teacher-subject specialization.
 - **Severity**: `MEDIUM` (blocks complete `subject_id` removal from onboarding/assignment dialogs; frontend cleanup `/admin/subjects` removal & teacher directory simplification completed).
 - **Proposed Resolution**: See `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` for required optional/nullable `subject_id` backend updates.
+
+### `GAP-010` — Missing `HttpOnly` Cookie Sessions, Refresh Tokens & Server-Side Logout (`AUTH-SESSION-001`)
+- **Affected Feature**: Persistent authentication across page reloads, new tabs, browser restarts, and system reboots; multi-tab server revocation on logout.
+- **Supporting Evidence**: `docs/api/openapi.json` (9 auth operations) returns a 7-day HS256 JWT in `POST /api/auth/login.php` JSON only, with no `Set-Cookie` (`HttpOnly`), no `/api/auth/refresh.php`, and no `/api/auth/logout.php` revocation endpoint.
+- **Severity**: `HIGH` (blocks persistent session restoration under zero-web-storage-secret security policy).
+- **Proposed Resolution**: Implement `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` on the PHP backend (`HttpOnly`/`Secure`/`SameSite` cookies, rotating refresh tokens, credentialed CORS allowlist, CSRF protection, and server-side revocation).
+- **Frontend Can Continue?**: No for persistent sessions (`BLOCKED` at backend approval gate); existing in-memory session portal flows remain operational.

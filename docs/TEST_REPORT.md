@@ -319,3 +319,16 @@
 - `npm run build`: **PASSED** (`5.84s`, `2404` modules, largest JS chunk `316.75 kB` / `100.30 kB` gzip)
 - `npx playwright test --workers=3`: **PASSED** (`38/38` tests in `44.0s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+---
+
+## `2026-12-17` — `AUTH-SESSION-001` Audit Baseline Verification (`C:\Projects\lms`)
+- `git fsck --full --no-progress`: **PASSED** (`0`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`21/21` test files, `110/110` tests in `31.92s`; Statements `69.66%`, Branches `56.58%`, Functions `63.77%`, Lines `72.61%`)
+- `npm run build`: **PASSED** (`2404` modules, largest JS chunk `316.75 kB` / `100.30 kB` gzip)
+- `npx playwright test --workers=3`: **PASSED** (`38/38` tests in `26.7s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+- **Blocked Tests**: Real `HttpOnly` cookie survival across reload/new-tab/browser-restart/OS-reboot, rotating refresh token renewal, and server-side logout revocation remain `BLOCKED` pending backend support (`GAP-010`).
