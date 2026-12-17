@@ -335,4 +335,69 @@ describe('Phase 04 Unified Login, Role Selection, Session & Logout', () => {
       expect(screen.getByRole('heading', { name: /sign in to lms v3/i })).toBeInTheDocument(),
     );
   });
+
+  it('BUG-003: authenticates teacher via registered mobile and sanitizes enumerating 401 messages for Staff ID attempts', async () => {
+    const user = userEvent.setup();
+    const token = createFakeJwt(3600);
+    const service = createMockAuthService({
+      login: vi
+        .fn()
+        .mockRejectedValueOnce(
+          new ApiError(
+            "No account found for 'RCM123'. Please check your Admission ID or Mobile Number.",
+            'UNAUTHORIZED',
+            401,
+          ),
+        )
+        .mockResolvedValueOnce({
+          kind: 'AUTHENTICATED',
+          token,
+          role: 'teacher',
+          user: {
+            id: 42,
+            schoolId: 2,
+            admId: null,
+            name: 'Teacher One',
+            username: '9876543210',
+            role: 'teacher',
+            raw: { user_id: 42, school_id: 2, name: 'Teacher One', staff_code: 'RCM123' },
+          },
+        }),
+      getCurrentUser: vi.fn().mockResolvedValue({
+        id: 42,
+        schoolId: 2,
+        admId: null,
+        name: 'Teacher One',
+        username: '9876543210',
+        role: 'teacher',
+        raw: { user_id: 42, school_id: 2, name: 'Teacher One', staff_code: 'RCM123' },
+      }),
+    });
+
+    render(
+      <AppProviders authServiceOverride={service}>
+        <MemoryRouter initialEntries={['/login']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AppProviders>,
+    );
+
+    await user.type(screen.getByLabelText(/admission id or mobile number/i), 'RCM123');
+    await user.type(screen.getByLabelText(/^password/i), 'Pass123');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/invalid credentials/i);
+    expect(alert).toHaveTextContent(/registered mobile number/i);
+    expect(alert).not.toHaveTextContent(/no account found/i);
+    expect(alert).not.toHaveTextContent(/RCM123/);
+
+    await user.clear(screen.getByLabelText(/admission id or mobile number/i));
+    await user.type(screen.getByLabelText(/admission id or mobile number/i), '9876543210');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /welcome, teacher one/i }),
+    ).toBeInTheDocument();
+  });
 });

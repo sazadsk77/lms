@@ -279,7 +279,16 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
           if (err.code === 'CANCELED') {
             return null;
           }
-          setAuthError(err.message);
+          if (
+            err.status === 401 &&
+            /no account found|account not found|does not exist|user not found/i.test(err.message)
+          ) {
+            setAuthError(
+              'Invalid credentials. Please check your login identifier and password. Teachers and Admins must use their registered Mobile Number.',
+            );
+          } else {
+            setAuthError(err.message);
+          }
         } else {
           setAuthError('Unable to sign in. Please try again.');
         }

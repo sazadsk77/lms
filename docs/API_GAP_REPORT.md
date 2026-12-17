@@ -116,3 +116,9 @@
 - **Supporting Evidence**: `GET /student_manage.php` is explicitly `Admin Only` (`DENIED` for `teacher`), and `GET /index.php?action=list_students` accepts only `school_id` without `class_id`/`section_id` teacher authorization and returns parent contact information.
 - **Severity**: `MEDIUM` (blocks `My Students` directory; Teacher Portal navigation omits `My Students` and `/teacher/students` displays an unavailable notice without calling Admin-only or school-wide student endpoints).
 - **Proposed Resolution**: Add a backend teacher-scoped student endpoint restricted to the teacher's assigned `class_id`/`section_id` pairs, returning only non-sensitive student fields.
+
+### `GAP-012` — Teacher Login by Staff ID (`sct_id`) / Staff Number (`sct_number`) Unsupported (`BUG-003`)
+- **Affected Feature**: Teacher authentication using Staff ID (`sct_id`) or Staff Number (`sct_number`).
+- **Supporting Evidence**: `docs/api/openapi.json` (`LoginRequest.username`) specifies `"Student Admission ID or Mobile Number"` for both `POST /api/auth/login.php` and `POST /api/auth/teacher_login.php`. Attempting `RCM123` returns `401` from the PHP backend.
+- **Severity**: `LOW` (teachers can authenticate using their registered Mobile Number).
+- **Proposed Resolution**: If Staff ID login is desired, update PHP `login.php` and `teacher_login.php` to look up teachers by `sct_id` (and return generic `Invalid credentials.` on `401` to avoid account enumeration).

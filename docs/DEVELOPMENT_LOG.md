@@ -428,3 +428,10 @@
 - **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `113/113` tests; `70.61%` stmts / `73.61%` lines), `vite build` (`5.25s`, `2414` modules), `playwright` (`39/39` passed in `35.6s` with `--workers=2`), `npm audit` & `npm audit --omit=dev` (`0`).
 - **Screenshots**: `docs/screenshots/teacher-portal/{dashboard-light,timetable-light,content-dark,content-mobile-dark}.png`.
 - **Status**: `VERIFIED` locally (mocked APIs); not pushed to GitHub. `GAP-009`, `GAP-010`, `GAP-011`, live backend verification, and permanent deployment remain `BLOCKED`/`PAUSED`.
+
+---
+
+### `2026-12-17` — `BUG-003` Teacher Login Failure Investigation & Fix (`C:\Projects\lms`)
+- **Root Cause**: `POST /api/auth/login.php` and `POST /api/auth/teacher_login.php` (`LoginRequest.username` in `docs/api/openapi.json`) accept only Student Admission ID (`adm_id`) or registered Mobile Number—Staff ID (`sct_id`, e.g. `RCM123`) and Staff Number (`sct_number`) are unsupported by the PHP backend, which returned an account-enumerating `401` (`"No account found for 'RCM123'..."`).
+- **Fix**: Updated `LoginPage.tsx` label/subtitle/helper text to clearly indicate that Teachers, School Admins, and Superadmin sign in with their registered Mobile Number; sanitized enumerating `401` messages in `AuthContext.tsx`; added `BUG-003` regression test in `tests/unit/authPhase04.test.tsx`; documented `GAP-012` in `docs/API_GAP_REPORT.md` and `docs/ERROR_LOG.md`.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `114/114` tests; `71.24%` stmts / `74.21%` lines), `vite build` (`0`), `playwright` (`39/39` passed in `36.5s`), `npm audit` & `npm audit --omit=dev` (`0`).

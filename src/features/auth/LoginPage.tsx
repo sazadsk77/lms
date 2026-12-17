@@ -66,7 +66,7 @@ export function LoginPage() {
       <div className="mb-6">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Sign in to LMS v3</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Enter your Admission ID or registered mobile number to access your portal.
+          Enter your registered Mobile Number or Student Admission ID to access your portal.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <FormField
-          label="Admission ID or Mobile Number"
+          label="Student Admission ID or Mobile Number"
           htmlFor="login-username"
           required
           error={errors.username?.message}
@@ -90,11 +90,14 @@ export function LoginPage() {
           <Input
             id="login-username"
             autoComplete="username"
-            placeholder="e.g. ADM2026001 or 9876543210"
+            placeholder="e.g. 9876543210 or ADM2026001"
             hasError={Boolean(errors.username)}
             disabled={isSubmitting}
             {...register('username')}
           />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Teachers, School Admins, and Superadmin: use your registered Mobile Number.
+          </p>
         </FormField>
 
         <FormField

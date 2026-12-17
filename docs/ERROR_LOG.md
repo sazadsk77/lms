@@ -95,3 +95,10 @@
 - **Date**: `2026-12-17 16:30 +05:30`
 - **Historical Lost Commit Hashes (not present as Git objects)**: `15e81e6`, `ef0e756`, `d778f8d`, `1e011a2`, `2827bc5`.
 - **Actions**: Recreated safe relative-path launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, `scripts/stop-website.ps1`) with `.run/` ignored in `.gitignore`, verified local start/stop & port-conflict safety, and prepared clean Git baseline commit + external Git bundle backup.
+
+---
+
+### `BUG-003` (`2026-12-17`) — Teacher Login Failure with Staff ID (`sct_id`)
+- **Symptom**: Signing in as a teacher with Staff ID `RCM123` displayed `"No account found for 'RCM123'. Please check your Admission ID or Mobile Number."`
+- **Root Cause**: Backend `POST /api/auth/login.php` and `POST /api/auth/teacher_login.php` accept only Student Admission ID (`adm_id`) or registered Mobile Number (`LoginRequest.username`), not Staff ID (`sct_id`) or Staff Number (`sct_number`). The backend also returned an account-enumerating `401` message.
+- **Resolution**: Clarified login identifier instructions in `LoginPage.tsx`, sanitized enumerating `401` messages in `AuthContext.tsx`, added `BUG-003` regression test in `tests/unit/authPhase04.test.tsx`, and logged `GAP-012`.

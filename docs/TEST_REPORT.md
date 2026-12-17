@@ -344,3 +344,14 @@
 - `npm run build`: **PASSED** (`5.25s`, `2414` modules, `TeacherRoutes` chunk `25.34 kB`, largest JS chunk `317.13 kB` / `100.41 kB` gzip)
 - `npx playwright test --workers=2`: **PASSED** (`39/39` tests in `35.6s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+---
+
+## `2026-12-17` — `BUG-003` Teacher Login Fix Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`22/22` test files, `114/114` tests in `28.17s`; Statements `71.24%`, Branches `57.93%`, Functions `64.26%`, Lines `74.21%`)
+- `npm run build`: **PASSED** (`2414` modules)
+- `npx playwright test --workers=2`: **PASSED** (`39/39` tests in `36.5s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

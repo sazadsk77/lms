@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-`TEACHER-PORTAL-001` Dedicated Teacher Portal is locally `VERIFIED` in `C:\Projects\lms` (`113/113` Vitest, `39/39` Playwright, `0` lint warnings, `5.25s` build, `0` audit vulns; screenshots in `docs/screenshots/teacher-portal/`). `My Students` (`GAP-011`), live backend verification (`P04-T16`–`P17-T17`), `GAP-009`, `GAP-010`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.
+`BUG-003` Teacher Login Failure is resolved locally in `C:\Projects\lms` (`114/114` Vitest, `39/39` Playwright, `0` lint warnings, `0` audit vulns). Confirmed `POST /api/auth/login.php` and `teacher_login.php` accept registered Mobile Number only for teachers (`sct_id`/`sct_number` unsupported — `GAP-012`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`–`GAP-012`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.
