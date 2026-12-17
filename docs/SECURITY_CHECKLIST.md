@@ -99,3 +99,10 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 - **Centralized Fail-Closed Capabilities**: `src/features/teacher/capabilities.ts` (`evaluateTeacherCapabilities`) and `src/features/catalog/capabilities.ts` (`role === 'teacher'`) fail closed when `schoolId` or `userId` is missing, block mutations on Shared Superadmin content, and disable direct folder delete, video delete, bulk MCQ delete, timetable edits, and student roster access.
 - **No Admin-Only Endpoints**: Verified Teacher Portal never calls `student_manage.php`, `approve_delete_folder`, `reject_delete_folder`, or bulk `delete_video_mcqs`.
 - **Cache Isolation**: All Teacher queries key by `{ role: 'teacher', userId, schoolId, ... }` via `queryKeys.scoped` and clear on `logout()`.
+
+## 2026-12-17 — STUDENT-BULK-001 Spreadsheet & CSV Security Controls
+- [x] Reject `.xlsm`, `.xlsb`, and executable extensions (`.exe`, `.bat`, `.cmd`, `.ps1`, `.sh`, `.js`, `.vbs`); enforce 2 MB and 500-row limits locally.
+- [x] Parse `.xlsx` locally via `read-excel-file/browser` (`readSheet`) without formula evaluation or macro execution.
+- [x] Neutralize CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) via `sanitizeCsvCell` / `buildSafeCsv` on template and error-report exports.
+- [x] Maintain `0` known dependency vulnerabilities (`npm audit` and `npm audit --omit=dev`).
+- [x] Do not persist imported student PII or passwords in `localStorage`, logs, or Git.

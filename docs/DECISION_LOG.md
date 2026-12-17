@@ -126,3 +126,7 @@
 - **Date**: `2026-12-17`
 - **Decision**: Enabled `teacher` as the 4th supported portal (`SUPPORTED_PORTAL_ROLES = ['Superadmin', 'admin', 'teacher', 'student']`), keeping `parent` at `/unsupported-role`. Disabled `My Students` (`GAP-011`), direct folder deletion (`canDelete: false`, replaced by `request_delete_folder`), video deletion (`canDeleteVideo: false`), and bulk MCQ deletion (`canBulkDeleteMcqs: false`).
 - **Rationale**: Reuses verified `PortalShell`, `FolderExplorer`, `TimetableScheduleViews`, and `VideoMcqManagerDialog` while strictly respecting OpenAPI teacher permissions and school isolation.
+
+## DEC-024 — 2026-12-17 — Spreadsheet Library Selection for STUDENT-BULK-001
+- **Decision**: Use `read-excel-file/browser` (`readSheet`) + `fflate` (`zipSync`) instead of `write-excel-file` or `xlsx`.
+- **Rationale**: `write-excel-file` introduced 4 moderate `minimatch` dependency advisories; `read-excel-file` + `fflate` provides safe local `.xlsx` parsing and multi-sheet `.xlsx` generation (`inlineStr` preserving leading zeros) with `0` reported vulnerabilities.

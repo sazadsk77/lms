@@ -1,13 +1,13 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `P17-T01`–`P17-T16`, `P17-T18`–`P17-T24` (`VERIFIED`), `P04-T16`–`P17-T17` & `P17-T25` (`BLOCKED`)
-- **Phase**: Phase 17 — Final Release Preparation, Production Build, Deployment & Handover
-- **Status**: `BLOCKED` (Release candidate `1.0.0-rc.1` verified locally; stopped at Deployment Authorization Gate pending staging test accounts & explicit deployment approval)
+- **Task Identifier**: `STUDENT-BULK-001` (`VERIFIED` locally); `P04-T16`–`P17-T17` & `P17-T25` (`BLOCKED`)
+- **Phase**: Post-RC1 Enhancement — School Admin Bulk Student Import & Class Assignment
+- **Status**: `VERIFIED` locally (`BLOCKED` on live backend verification and public deployment)
 
 ## Summary
-- Created `docs/DEPLOYMENT_GUIDE.md`, `docs/ROLLBACK_GUIDE.md`, `docs/user-guides/{SUPERADMIN,ADMIN,STUDENT}_GUIDE.md`, `docs/API_INTEGRATION_HANDOVER.md`, `docs/FINAL_HANDOVER.md`, `docs/phases/PHASE_17.md`, and local release candidate `release/lms-v3-1.0.0-rc.1/` (`SHA256SUMS.txt`: `b729b7b480ecc4dd829c7c206dffec1029bc38e7056191c6181adc65e94caa92`).
-- Automated verification passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`18/18` files, `96/96`, `68.68%` stmts / `71.72%` lines), `build` (`6.24s`, `1,031,269` bytes, largest chunk `316.81 kB`), `test:e2e` (`26/26` on `vite preview`, `41.6s`), `npm audit` (`0`).
-- Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
+- Implemented `BulkStudentImportDialog` (`src/features/admin/students/BulkStudentImportDialog.tsx`), local CSV/XLSX validation (`bulkImportUtils.ts`), and local `.xlsx`/`.csv` template generation & parsing (`bulkSpreadsheet.ts`) using `read-excel-file/browser` + `fflate`.
+- Added **Bulk Import** button beside **Add Student** in `StudentManagementPage.tsx` supporting Mode A (`PUT /student_manage.php`) and Mode B (`POST /onboard_student.php`).
+- Automated verification passed: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` (`23/23` files, `125/125`, `71.99%` stmts / `74.85%` lines), `build` (`5.10s`), `npx playwright test --workers=2` (`42/42`, `33.1s`), `npm audit` & `npm audit --omit=dev` (`0`).
 
 ## Recovery Instructions
-`TEACHER-UI-003` Redundant Folder Identifiers cleanup is locally `VERIFIED` in `C:\Projects\lms` (`117/117` Vitest, `41/41` Playwright, `0` lint warnings, `dist/` rebuilt; screenshot `docs/screenshots/teacher-ui-001/after-shared-library-light.png`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`–`GAP-013`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without authorization.
+`STUDENT-BULK-001` is locally `VERIFIED` in `C:\Projects\lms` (see `docs/STUDENT_BULK_001_REPORT.md`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`–`GAP-013`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push to GitHub without explicit authorization.

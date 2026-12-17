@@ -470,6 +470,27 @@ test.describe('LMS v3 Phase 07 School Admin Portal Verification', () => {
       });
     });
 
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -615,6 +636,27 @@ test.describe('Phase 08 Student and Teacher Management', () => {
       await route.abort('failed');
     });
 
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [], classes: [], sections: [], subjects: [] }),
+      });
+    });
+    await page.route('**/lms_v3/academic_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: [], videos: [], requests: [] }),
+      });
+    });
     await page.route('**/lms_v3/onboard_student.php*', async (route) => {
       const method = route.request().method();
       if (method === 'OPTIONS') {
@@ -663,6 +705,27 @@ test.describe('Phase 08 Student and Teacher Management', () => {
         body: JSON.stringify({
           teachers: [],
           subjects: [{ subject_id: 3, subject_name: 'Physics' }],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
         }),
       });
     });
@@ -791,6 +854,27 @@ test.describe('Phase 08 Student and Teacher Management', () => {
         body: JSON.stringify({ students: [] }),
       });
     });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -876,6 +960,27 @@ test.describe('Phase 09 Classes and Sections Management', () => {
       },
     ];
 
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
       const method = route.request().method();
       if (method === 'OPTIONS') {
@@ -1220,6 +1325,27 @@ test.describe('Phase 10 Catalog and Folder Management', () => {
         body: JSON.stringify({ teachers: [] }),
       });
     });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -1541,6 +1667,27 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
         body: JSON.stringify({ teachers: [] }),
       });
     });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -1774,6 +1921,27 @@ test.describe('Phase 14 Timetable Management', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ groups: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
       });
     });
     await page.route('**/lms_v3/onboard_class.php*', async (route) => {
@@ -2382,6 +2550,27 @@ test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
     await page.getByRole('menuitem', { name: /light/i }).click();
     await mockAuthEndpoints(page, 'admin');
 
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [], classes: [], sections: [], subjects: [] }),
+      });
+    });
+    await page.route('**/lms_v3/academic_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: [], videos: [], requests: [] }),
+      });
+    });
     await page.route('**/lms_v3/onboard_student.php*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -2399,6 +2588,27 @@ test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
             { teacher_id: 1, name: 'Prof. Iyer', sct_id: 'SCT01', qualification: 'M.Sc.' },
           ],
           next_sct_id: 'SCT02',
+        }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
         }),
       });
     });
@@ -3038,5 +3248,206 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
     await page.screenshot({
       path: 'docs/screenshots/teacher-ui-001/after-unassigned-dashboard-light.png',
     });
+  });
+
+  test('STUDENT-BULK-001: school admin bulk student import and class assignment workflow (Light & Dark)', async ({
+    page,
+  }) => {
+    const adminUser = {
+      id: 10,
+      user_id: 10,
+      school_id: 2,
+      school_name: 'Sunrise Academy',
+      name: 'Principal Meera Nair',
+      role: 'admin',
+    };
+    const jwt = makeMockJwt(3600);
+
+    await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, token: jwt, role: 'admin', user: adminUser }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/verify_token.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, valid: true }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, user: adminUser }),
+      });
+    });
+    await page.route('**/lms_v3/student_manage.php*', async (route) => {
+      const method = route.request().method();
+      if (method === 'PUT') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, message: 'Student reassigned successfully' }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          school_name: 'Sunrise Academy',
+          classes: [
+            { class_id: 1, class_name: 'Class 6' },
+            { class_id: 2, class_name: 'Class 7' },
+          ],
+          sections: [
+            { section_id: 11, name: 'A', class_id: 1 },
+            { section_id: 21, name: 'A', class_id: 2 },
+          ],
+          students: [
+            {
+              student_id: 101,
+              name: 'Aarav Sharma',
+              adm_id: '0042',
+              adm_number: 'ADM-0042',
+              class_id: 1,
+              class_name: 'Class 6',
+              section_id: 11,
+              section_name: 'A',
+              parent_id: 50,
+              parent_name: 'Rajesh Sharma',
+            },
+          ],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ teachers: [], classes: [], sections: [], subjects: [] }),
+      });
+    });
+    await page.route('**/lms_v3/academic_manage.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: null,
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [], sections: [] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: [], videos: [], requests: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_student.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          classes: [
+            { class_id: 1, class_name: 'Class 6' },
+            { class_id: 2, class_name: 'Class 7' },
+          ],
+          sections: [
+            { section_id: 11, name: 'A', class_id: 1 },
+            { section_id: 21, name: 'A', class_id: 2 },
+          ],
+          parents: [],
+          next_adm_id: '0043',
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile/i).fill('9876543200');
+    await page.getByLabel(/^password/i).fill('Admin@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await page.getByRole('link', { name: /^students$/i }).click();
+    await expect(page).toHaveURL(/\/admin\/students$/);
+    await expect(page.getByText('Aarav Sharma')).toBeVisible();
+
+    const bulkBtn = page.getByRole('button', { name: /bulk import/i });
+    await expect(bulkBtn).toBeVisible();
+    await page.screenshot({
+      path: 'docs/screenshots/student-bulk-001/student-management-bulk-btn-light.png',
+    });
+
+    await bulkBtn.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/assign existing students/i)).toBeVisible();
+    await dialog.getByRole('button', { name: /^continue$/i }).click();
+    await expect(dialog.getByRole('button', { name: /browse file/i })).toBeVisible();
+    await page.screenshot({
+      path: 'docs/screenshots/student-bulk-001/bulk-dialog-upload-light.png',
+    });
+
+    const csvPayload = 'Admission ID,Class,Section\n0042,Class 7,A\n';
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: 'assign-students.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(csvPayload, 'utf-8'),
+    });
+
+    await dialog.getByRole('button', { name: /preview records/i }).click();
+    await expect(
+      dialog.getByRole('button', { name: /confirm & start import \(1\)/i }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: 'docs/screenshots/student-bulk-001/bulk-preview-light.png',
+    });
+
+    await dialog.getByRole('checkbox').check();
+    await dialog.getByRole('button', { name: /start import/i }).click();
+    await expect(dialog.getByText(/import summary/i)).toBeVisible();
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+    });
+    await page.screenshot({
+      path: 'docs/screenshots/student-bulk-001/bulk-report-dark.png',
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobileOverflow).toBe(false);
   });
 });

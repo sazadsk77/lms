@@ -1,4 +1,13 @@
-import { ArrowUpRight, Eye, GraduationCap, Plus, RefreshCw, Repeat, UserCheck } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Eye,
+  FileSpreadsheet,
+  GraduationCap,
+  Plus,
+  RefreshCw,
+  Repeat,
+  UserCheck,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
@@ -9,6 +18,7 @@ import { Card, CardContent } from '@/components/ui/DataDisplay';
 import { Alert } from '@/components/ui/Feedback';
 import { Select } from '@/components/ui/SelectionControls';
 import { PageTitle } from '@/components/ui/Typography';
+import { BulkStudentImportDialog } from '@/features/admin/students/BulkStudentImportDialog';
 import { StudentDetailsDialog } from '@/features/admin/students/StudentDetailsDialog';
 import { StudentOnboardingDialog } from '@/features/admin/students/StudentOnboardingDialog';
 import {
@@ -24,6 +34,7 @@ export function StudentManagementPage() {
   const [sectionFilter, setSectionFilter] = useState<string>('');
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [onboardOpen, setOnboardOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [detailsStudent, setDetailsStudent] = useState<StudentRecord | null>(null);
   const [reassignStudent, setReassignStudent] = useState<StudentRecord | null>(null);
   const [promoteMode, setPromoteMode] = useState<PromoteMode | null>(null);
@@ -142,6 +153,15 @@ export function StudentManagementPage() {
             leftIcon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
           >
             Promote Class
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setBulkImportOpen(true)}
+            leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+          >
+            Bulk Import
           </Button>
           <Button
             type="button"
@@ -301,6 +321,12 @@ export function StudentManagementPage() {
         open={onboardOpen}
         schoolId={schoolId}
         onClose={() => setOnboardOpen(false)}
+      />
+
+      <BulkStudentImportDialog
+        open={bulkImportOpen}
+        schoolId={schoolId}
+        onClose={() => setBulkImportOpen(false)}
       />
 
       <StudentDetailsDialog student={detailsStudent} onClose={() => setDetailsStudent(null)} />

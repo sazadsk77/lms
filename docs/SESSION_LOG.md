@@ -189,3 +189,8 @@
 - **2026-12-17 (`TEACHER-ASSIGNMENT-001`)**: Audited teacher assignment APIs (`GAP-013` documented in `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md`), hardened section-level `isTeacherWritableFolder` + `sectionId` parsing, enabled dynamic focus/reconnect/mount revalidation in `useTeacherQueries.ts`, updated `TeacherClassesPage` (`No classes assigned`), verified `116/116` Vitest & `41/41` Playwright, rebuilt `dist/`, and created local commit + external bundle without pushing.
 
 - **2026-12-17 (`TEACHER-UI-003` Folder Subtitle Cleanup)**: Added `hideFolderSubtitle` to `FolderExplorer.tsx` and enabled it in `TeacherContentPage.tsx`, captured `after-shared-library-light.png`, verified `117/117` Vitest & `41/41` Playwright, rebuilt `dist/`, and created local commit + external bundle without pushing.
+
+## 2026-12-17 — Session: STUDENT-BULK-001 Completion & Verification
+- Completed wiring `BulkStudentImportDialog` into `StudentManagementPage.tsx`, resolved `read-excel-file/browser` (`readSheet`) + `FileReader` fallback for jsdom, replaced missing `ProgressBar` with an accessible Tailwind progress bar, and fixed `ClassOption`/`SectionOption` type imports.
+- Executed full verification suite (`format:check`, `typecheck`, `lint`, `vitest` 125/125, `build` 5.10s, `playwright` 42/42, `npm audit` 0) and visually inspected Light/Dark screenshots under `docs/screenshots/student-bulk-001/`.
+- Local commit & external Git bundle verification completed; no GitHub push performed.

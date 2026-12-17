@@ -187,3 +187,8 @@ All notable project milestones and changes will be documented in this file.
 
 ### `2026-12-17` — `TEACHER-UI-003` Teacher Content Folder Subtitle Cleanup
 - **Fixed**: Added `hideFolderSubtitle` to `FolderExplorer.tsx` and enabled it in `TeacherContentPage.tsx` to remove redundant numeric `className` subtitles (`1`, `2`, `3`, `4`) in Teacher Content & Shared Library Grid/List views while preserving internal IDs and Admin/Superadmin behavior.
+
+## [Unreleased] — STUDENT-BULK-001 (2026-12-17)
+### Added
+- School Admin **Bulk Import** workflow (`BulkStudentImportDialog`) on `/admin/students` supporting `.csv` and `.xlsx` bulk student registration (`POST /onboard_student.php`) and bulk class/section reassignment (`PUT /student_manage.php`), downloadable `.xlsx` (with Instructions sheet) & `.csv` templates, validation preview, sequential execution with `Cancel Remaining`, `uncertain` row reconciliation, and formula-safe CSV error export.
+- Unit tests (`tests/unit/studentBulkImport.test.tsx`) and Playwright E2E regression test (`STUDENT-BULK-001`).

@@ -464,3 +464,9 @@
 - **Fix**: Added `hideFolderSubtitle?: boolean` (default `false`) to `FolderExplorer.tsx` and enabled it in `TeacherContentPage.tsx` (hiding redundant numeric subtitles in both School Content and Shared Library, Grid and List views, including nested folders, without affecting Admin or Superadmin portals).
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `117/117` tests), `vite build` (`dist/` rebuilt), `playwright` (`41/41` passed in `33.1s`).
 - **Screenshot**: `docs/screenshots/teacher-ui-001/after-shared-library-light.png`.
+
+## 2026-12-17 — STUDENT-BULK-001: Bulk Student Import & Class Assignment
+- Added **Bulk Import** button beside **Add Student** in `src/features/admin/students/StudentManagementPage.tsx`.
+- Implemented 5-step `BulkStudentImportDialog` supporting Mode A (`Assign Existing Students` via `PUT /student_manage.php`) and Mode B (`Register New Students` via `POST /onboard_student.php`), local `.csv` & `.xlsx` template generation/parsing (`read-excel-file/browser` + `fflate`), strict school-scoped class/section resolution, duplicate/no-change detection, sequential execution with `Cancel Remaining`, `401` pause, `uncertain` row reconciliation, and formula-injection-safe CSV error export.
+- Added 8 unit tests in `tests/unit/studentBulkImport.test.tsx` and 1 E2E workflow test (`STUDENT-BULK-001`) in `tests/e2e/smoke.spec.ts` with Light/Dark and mobile (`390x844`) verification.
+- Verified: `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (23/23 files, 125/125 tests, 71.99% stmts / 74.85% lines), `build` (5.10s), `playwright` (42/42, 33.1s), `npm audit` & `npm audit --omit=dev` (0 vulnerabilities).
