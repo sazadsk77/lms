@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-`UI-THEME-003` Light & Dark mode correction + Student interface cleanup is locally `VERIFIED` in `C:\Projects\lms` (`109/109` Vitest, `38/38` Playwright, `0` lint warnings, `0` audit vulns; refreshed screenshots in `docs/screenshots/ui-theme-003/`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free allocation, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without separate authorization.
+`STUDENT-UI-004` Student Subject List Cleanup is locally `VERIFIED` in `C:\Projects\lms` (`110/110` Vitest, `38/38` Playwright, `0` lint warnings, `0` audit vulns; List View screenshots in `docs/screenshots/ui-theme-003/student-learning-list-{light,dark}.png`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free allocation, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without separate authorization.

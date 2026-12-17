@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthenticatedUserProfile } from '@/api/contracts/auth';
 import * as AuthModule from '@/app/providers/AuthContext';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import * as StudentLearningQueries from '@/features/student/hooks/useStudentLearningQueries';
 import { StudentDashboardPage } from '@/features/student/pages/StudentDashboardPage';
+import { StudentLearningPage } from '@/features/student/pages/StudentLearningPage';
 import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
 import { StudentThemeProvider } from '@/features/student/themes/StudentThemeProvider';
 import {
@@ -157,5 +159,53 @@ describe('STUDENT-UI-001: Adaptive Class-Based Student Theme System', () => {
     expect(screen.queryByText('Discovery Hub')).not.toBeInTheDocument();
     expect(screen.getAllByText('Class 6 — A').length).toBeGreaterThan(0);
     expect(screen.getByText('Welcome, Aarav')).toBeInTheDocument();
+  });
+
+  it('STUDENT-UI-004: omits redundant Assigned Class labels in Grid and List views and navigates on row click', () => {
+    mockAuthUser(makeStudentUser({ class_name: 'Class 6' }));
+    vi.spyOn(StudentLearningQueries, 'useStudentLearningHomeQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: {
+        assignedClassFolders: [
+          { id: 101, name: 'Mathematics', isShared: false, sources: ['assigned_class'] },
+          { id: 102, name: 'General Science', isShared: false, sources: ['assigned_class'] },
+        ],
+        enrolledFolders: [{ id: 202, name: 'Coding Club', isShared: true, sources: ['enrolled'] }],
+        topLevelVideos: [],
+      },
+    } as unknown as ReturnType<typeof StudentLearningQueries.useStudentLearningHomeQuery>);
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/student/learning']}>
+            <StudentThemeProvider>
+              <Routes>
+                <Route path="/student/learning" element={<StudentLearningPage />} />
+                <Route
+                  path="/student/learning/folders/:folderId"
+                  element={<div>Opened Mathematics Folder</div>}
+                />
+              </Routes>
+            </StudentThemeProvider>
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText('Mathematics')).toBeInTheDocument();
+    expect(screen.getByText('General Science')).toBeInTheDocument();
+    expect(screen.queryByText('Assigned Class')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'List view' }));
+    expect(screen.getByText('Mathematics')).toBeInTheDocument();
+    expect(screen.getByText('General Science')).toBeInTheDocument();
+    expect(screen.getByText('Coding Club')).toBeInTheDocument();
+    expect(screen.queryByText('Assigned Class')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mathematics' }));
+    expect(screen.getByText('Opened Mathematics Folder')).toBeInTheDocument();
   });
 });

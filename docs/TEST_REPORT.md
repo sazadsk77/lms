@@ -308,3 +308,14 @@
 - `npm run build`: **PASSED** (`5.08s`, `2404` modules, largest JS chunk `316.75 kB` / `100.30 kB` gzip)
 - `npx playwright test --workers=3`: **PASSED** (`38/38` tests in `39.5s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+---
+
+## `2026-12-17` — `STUDENT-UI-004` Student Subject List Cleanup Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`21/21` test files, `110/110` tests in `25.44s`)
+- `npm run build`: **PASSED** (`5.84s`, `2404` modules, largest JS chunk `316.75 kB` / `100.30 kB` gzip)
+- `npx playwright test --workers=3`: **PASSED** (`38/38` tests in `44.0s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

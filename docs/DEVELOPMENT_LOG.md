@@ -405,3 +405,11 @@
 - **Files**: `StudentDashboardLayout.tsx`, `StudentWelcomeBanner.tsx`, `StudentProfilePage.tsx`, `StudentFolderPage.tsx`, `StudentVideoLearningPage.tsx`, `tests/unit/studentThemes.test.tsx`, `tests/unit/studentPhase15.test.tsx`, `tests/e2e/smoke.spec.ts`, `docs/UI_THEME_003_REPORT.md`, `docs/STUDENT_THEME_SYSTEM.md`.
 - **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `109/109` tests; `68.73%` stmts / `71.67%` lines), `vite build` (`5.08s`, `2404` modules, largest chunk `316.75 kB`), `playwright` (`38/38` passed in `39.5s`), `npm audit` & `npm audit --omit=dev` (`0`).
 - **Status**: `VERIFIED` locally; live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free API, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Not pushed to GitHub.
+
+---
+
+### `2026-12-17` — `STUDENT-UI-004` Student Subject List Cleanup (`C:\Projects\lms`)
+- **Action**: Removed repetitive `"Assigned Class"` subtitles from Student Portal > My Learning List View (`StudentLearningPage.tsx`), refined `FolderListItem` (`CatalogComponents.tsx`) for full-row click/hover/focus-visible states and right-facing navigation chevron (`showChevron`), and enabled `showChevron` on `StudentFolderPage.tsx`.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `110/110` tests), `vite build` (`5.84s`, `2404` modules), `playwright` (`38/38` passed in `44.0s` with `--workers=3`), `npm audit` & `npm audit --omit=dev` (`0`).
+- **Screenshots**: `docs/screenshots/ui-theme-003/student-learning-list-{light,dark}.png`.
+- **Status**: `VERIFIED` locally; not pushed to GitHub. Live backend verification (`P04-T16`–`P17-T17`), `GAP-009`, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`.

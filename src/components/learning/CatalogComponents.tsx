@@ -21,6 +21,7 @@ export interface FolderCardProps {
   itemCount?: number;
   onOpen?: () => void;
   actions?: ReactNode;
+  showChevron?: boolean;
 }
 
 export function FolderCard({ name, subtitle, itemCount, onOpen, actions }: FolderCardProps) {
@@ -51,7 +52,45 @@ export function FolderCard({ name, subtitle, itemCount, onOpen, actions }: Folde
   );
 }
 
-export function FolderListItem({ name, subtitle, itemCount, onOpen, actions }: FolderCardProps) {
+export function FolderListItem({
+  name,
+  subtitle,
+  itemCount,
+  onOpen,
+  actions,
+  showChevron = false,
+}: FolderCardProps) {
+  if (!actions && onOpen) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-border-interactive hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-3">
+          <Folder className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="truncate text-sm font-medium text-foreground">{name}</span>
+          {subtitle ? (
+            <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+              {subtitle}
+            </span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          {typeof itemCount === 'number' ? (
+            <span className="text-xs text-muted-foreground">{itemCount} items</span>
+          ) : null}
+          {showChevron ? (
+            <ChevronRight
+              className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+              aria-hidden="true"
+            />
+          ) : null}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3">
       <button

@@ -157,3 +157,7 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-17` — `UI-THEME-003` Additional Student Interface Cleanup
 - **Changed**: Replaced Student Portal sidebar theme names and class-range subtitles with `Student Portal`, removed visible theme name badges from `StudentWelcomeBanner` and `StudentProfilePage`, replaced `Folder #<id>` fallbacks in `StudentFolderPage` with `Lesson Folder`, and replaced video back-link folder IDs in `StudentVideoLearningPage` with `Back to Lessons`.
 - **Preserved**: All 5 adaptive class-based palettes, illustrations, Light/Dark modes, neutral fallback, actual student class/section badges, and fail-closed API/security guards.
+
+### `2026-12-17` — `STUDENT-UI-004` Student Subject List Cleanup
+- **Changed**: Removed redundant `"Assigned Class"` subtitle from Student Learning List View (`StudentLearningPage.tsx`), added `showChevron` and full-row interactive hover/focus-visible styling to `FolderListItem` (`CatalogComponents.tsx`), and enabled `showChevron` in `StudentFolderPage.tsx`.
+- **Preserved**: Backend-provided subject/folder names, Grid/List view switching, search filtering, access validation (`ac.php`), all 5 adaptive student themes, and Light/Dark/System mode compatibility.

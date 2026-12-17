@@ -2,7 +2,6 @@ import { BookOpen, LayoutGrid, List, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
-import type { StudentLearningFolder } from '@/api/contracts/studentLearning';
 import { FolderListItem, VideoCard, VideoListItem } from '@/components/learning/CatalogComponents';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
@@ -16,13 +15,6 @@ import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
 import { cn } from '@/utils/cn';
 
 type ViewMode = 'grid' | 'list';
-
-function formatSourceSubtitle(folder: StudentLearningFolder): string {
-  const labels = folder.sources.map((s) =>
-    s === 'assigned_class' ? 'Assigned Class' : s === 'enrolled' ? 'Enrolled' : 'Shared',
-  );
-  return labels.join(' • ');
-}
 
 export function StudentLearningPage() {
   const navigate = useNavigate();
@@ -161,7 +153,7 @@ export function StudentLearningPage() {
                     <FolderListItem
                       key={`assigned-${folder.id}`}
                       name={folder.name}
-                      subtitle={formatSourceSubtitle(folder)}
+                      showChevron
                       onOpen={() =>
                         navigate(`/student/learning/folders/${folder.id}`, {
                           state: { folderName: folder.name },
@@ -195,7 +187,7 @@ export function StudentLearningPage() {
                     <FolderListItem
                       key={`enrolled-${folder.id}`}
                       name={folder.name}
-                      subtitle={formatSourceSubtitle(folder)}
+                      showChevron
                       onOpen={() =>
                         navigate(`/student/learning/folders/${folder.id}`, {
                           state: { folderName: folder.name },

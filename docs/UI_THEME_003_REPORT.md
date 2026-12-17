@@ -63,3 +63,11 @@
 - **Removed Internal Folder Identifiers**:
   - Replaced `Folder #<id>` fallback headings in `StudentFolderPage.tsx` with `'Lesson Folder'` (preserving verified folder/chapter names whenever returned by the API).
   - Replaced the folder ID back-link in `StudentVideoLearningPage.tsx` with `Back to Lessons` (`ArrowLeft` icon) while preserving navigation to the parent learning folder.
+
+---
+
+## 6. `STUDENT-UI-004` — Student Subject List Cleanup (`2026-12-17`)
+- Removed the redundant `"Assigned Class"` subtitle from Student Portal > My Learning List View (`StudentLearningPage.tsx`) while preserving actual subject/folder names, search, Grid/List switching, and all 5 adaptive student themes.
+- Refined `FolderListItem` (`CatalogComponents.tsx`) when rendered without action buttons so the entire row is clickable with theme-aware hover/keyboard `focus-visible` states and an optional right-facing `ChevronRight` (`showChevron`).
+- Captured Light & Dark List View screenshots: `docs/screenshots/ui-theme-003/student-learning-list-light.png` and `docs/screenshots/ui-theme-003/student-learning-list-dark.png`.
+- Verification: `110/110` Vitest (`21/21` files), `38/38` Playwright (`--workers=3`), `0` ESLint errors/warnings, `5.84s` production build, `0` audit vulnerabilities.

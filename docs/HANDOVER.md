@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `UI-THEME-003` (including Student interface cleanup) is committed locally in `C:\Projects\lms` (`109/109` Vitest, `38/38` Playwright). Review `docs/UI_THEME_003_REPORT.md` and `docs/screenshots/ui-theme-003/` before authorizing GitHub push.
+- **Exact Next Action**: `STUDENT-UI-004` is committed locally in `C:\Projects\lms` (`110/110` Vitest, `38/38` Playwright). Review `docs/UI_THEME_003_REPORT.md` and `docs/screenshots/ui-theme-003/` before authorizing GitHub push.

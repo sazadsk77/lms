@@ -204,6 +204,7 @@ export function StudentFolderPage() {
                     <FolderListItem
                       key={sub.id}
                       name={sub.name}
+                      showChevron
                       onOpen={() =>
                         navigate(`/student/learning/folders/${sub.id}`, {
                           state: { folderName: sub.name },

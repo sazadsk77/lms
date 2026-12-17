@@ -2444,6 +2444,26 @@ test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
           body: JSON.stringify({ config: { num_periods: 4, same_for_all_days: 1 }, entries: [] }),
         });
       });
+      await page.route('**/lms_v3/ac.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ Success: true, message: 'Permission granted' }),
+        });
+      });
+      await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            folder_id: 101,
+            folder_name: 'Mathematics',
+            path: [{ folder_id: 101, name: 'Mathematics' }],
+            folders: [],
+            videos: [],
+          }),
+        });
+      });
 
       await page.goto('/login');
       await page.getByRole('button', { name: /switch theme/i }).click();
@@ -2469,14 +2489,40 @@ test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
       if (sc.themeId === 'discovery-hub') {
         await page.getByRole('link', { name: 'My Learning', exact: true }).click();
         await expect(page).toHaveURL(/\/student\/learning$/);
+        await expect(page.getByText('Assigned Class')).toHaveCount(0);
         await page.screenshot({
           path: 'docs/screenshots/ui-theme-003/student-learning-dark.png',
         });
+
+        await page.getByRole('button', { name: 'List view' }).click();
+        await expect(page.getByRole('button', { name: 'Mathematics' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Science' })).toBeVisible();
+        await expect(page.getByText('Assigned Class')).toHaveCount(0);
+        await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-learning-list-dark.png',
+        });
+
         await page.getByRole('button', { name: /switch theme/i }).click();
         await page.getByRole('menuitem', { name: /light/i }).click();
         await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-learning-list-light.png',
+        });
+
+        await page.setViewportSize({ width: 360, height: 800 });
+        const listOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(listOverflow).toBe(false);
+        await page.setViewportSize({ width: 1440, height: 900 });
+
+        await page.getByRole('button', { name: 'Grid view' }).click();
+        await page.screenshot({
           path: 'docs/screenshots/ui-theme-003/student-learning-light.png',
         });
+
+        await page.getByRole('button', { name: 'List view' }).click();
+        await page.getByRole('button', { name: 'Mathematics' }).click();
+        await expect(page).toHaveURL(/\/student\/learning\/folders\/101$/);
 
         await page.getByRole('link', { name: 'Profile', exact: true }).click();
         await expect(page).toHaveURL(/\/student\/profile$/);

@@ -173,3 +173,5 @@
 - Verified `21/21` Vitest (`109/109` tests), `38/38` Playwright (`27.3s`), `0` lint warnings, `0` vulnerabilities, and created `docs/UI_THEME_003_REPORT.md` + `docs/screenshots/ui-theme-003/`.
 
 - **2026-12-17 (`UI-THEME-003` Student Interface Cleanup)**: Removed visible theme branding, class-range subtitles, and `Folder #<id>` fallbacks across Student Portal views (`StudentDashboardLayout.tsx`, `StudentWelcomeBanner.tsx`, `StudentProfilePage.tsx`, `StudentFolderPage.tsx`, `StudentVideoLearningPage.tsx`). Verified `109/109` Vitest, `38/38` Playwright, `0` ESLint warnings, `5.08s` build, and `0` audit vulnerabilities; created local commit and external Git bundle without pushing.
+
+- **2026-12-17 (`STUDENT-UI-004` Student Subject List Cleanup)**: Removed `"Assigned Class"` labels from Student Portal > My Learning List View, refined `FolderListItem` with full-row click/hover/focus-visible states and `ChevronRight`, captured Light/Dark List View screenshots, and verified `110/110` Vitest, `38/38` Playwright, `0` ESLint warnings, `5.84s` build, and `0` audit vulnerabilities. Created local commit and external Git bundle without pushing.
