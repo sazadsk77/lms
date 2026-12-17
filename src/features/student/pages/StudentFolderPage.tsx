@@ -1,11 +1,10 @@
 import { ArrowLeft, FolderOpen, LayoutGrid, List, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import { extractPublishedChildFoldersAndVideos } from '@/api/contracts/studentLearning';
 import {
   FolderBreadcrumb,
-  FolderCard,
   FolderListItem,
   VideoCard,
   VideoListItem,
@@ -16,14 +15,20 @@ import {
   useStudentFolderAccessQuery,
   useStudentFolderTreeQuery,
   useStudentIdentity,
+  useStudentLearningHomeQuery,
 } from '@/features/student/hooks/useStudentLearningQueries';
+import { StudentChapterCard } from '@/features/student/themes/StudentChapterCard';
+import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
+import { cn } from '@/utils/cn';
 
 type ViewMode = 'grid' | 'list';
 
 export function StudentFolderPage() {
   const { folderId: rawFolderId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const identity = useStudentIdentity();
+  const { theme } = useStudentTheme();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const parsedId = Number(rawFolderId);
@@ -31,6 +36,7 @@ export function StudentFolderPage() {
 
   const accessQuery = useStudentFolderAccessQuery(folderId, Boolean(identity && folderId));
   const accessAllowed = accessQuery.data?.allowed === true;
+  const homeQuery = useStudentLearningHomeQuery(Boolean(identity));
 
   const treeQuery = useStudentFolderTreeQuery(
     folderId,
@@ -58,6 +64,15 @@ export function StudentFolderPage() {
   }
 
   if (!accessAllowed) {
+    if (accessQuery.data?.isError) {
+      return (
+        <ErrorState
+          title="Unable to Verify Folder Access"
+          message={accessQuery.data.reason ?? 'A network or server error prevented verification.'}
+          onRetry={() => void accessQuery.refetch()}
+        />
+      );
+    }
     return (
       <div className="space-y-4">
         <EmptyState
@@ -83,10 +98,17 @@ export function StudentFolderPage() {
   const tree = treeQuery.data;
   const filtered = tree ? extractPublishedChildFoldersAndVideos(tree) : { folders: [], videos: [] };
 
+  const routeFolderName =
+    typeof (location.state as { folderName?: unknown } | null)?.folderName === 'string'
+      ? ((location.state as { folderName?: string }).folderName ?? '').trim()
+      : '';
+  const homeCachedFolderName =
+    homeQuery.data?.allFolders.find((f) => f.id === folderId)?.name ?? '';
+
   const currentFolderName =
     tree?.breadcrumbs && tree.breadcrumbs.length > 0
       ? tree.breadcrumbs[tree.breadcrumbs.length - 1]!.name
-      : `Folder #${folderId}`;
+      : homeCachedFolderName || routeFolderName || `Folder #${folderId}`;
 
   const breadcrumbSegments = [
     { id: 0, name: 'My Learning' },
@@ -118,7 +140,9 @@ export function StudentFolderPage() {
               }
             }}
           />
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentFolderName}</h1>
+          <h1 className={cn('tracking-tight text-foreground', theme.headingScaleClass)}>
+            {currentFolderName}
+          </h1>
         </div>
 
         <div className="inline-flex rounded-md border border-border bg-surface-muted p-0.5 self-start">
@@ -166,16 +190,12 @@ export function StudentFolderPage() {
           {filtered.folders.length > 0 ? (
             <section className="space-y-3" aria-labelledby="subfolders-heading">
               <h2 id="subfolders-heading" className="text-base font-semibold text-foreground">
-                Subfolders
+                Chapters &amp; Folders
               </h2>
               {viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filtered.folders.map((sub) => (
-                    <FolderCard
-                      key={sub.id}
-                      name={sub.name}
-                      onOpen={() => navigate(`/student/learning/folders/${sub.id}`)}
-                    />
+                  {filtered.folders.map((sub, index) => (
+                    <StudentChapterCard key={sub.id} folder={sub} index={index} />
                   ))}
                 </div>
               ) : (
@@ -184,7 +204,11 @@ export function StudentFolderPage() {
                     <FolderListItem
                       key={sub.id}
                       name={sub.name}
-                      onOpen={() => navigate(`/student/learning/folders/${sub.id}`)}
+                      onOpen={() =>
+                        navigate(`/student/learning/folders/${sub.id}`, {
+                          state: { folderName: sub.name },
+                        })
+                      }
                     />
                   ))}
                 </div>
@@ -195,7 +219,7 @@ export function StudentFolderPage() {
           {filtered.videos.length > 0 ? (
             <section className="space-y-3" aria-labelledby="lessons-heading">
               <h2 id="lessons-heading" className="text-base font-semibold text-foreground">
-                Published Video Lessons
+                Video Lessons
               </h2>
               {viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -204,6 +228,7 @@ export function StudentFolderPage() {
                       key={video.id}
                       title={video.title}
                       status="published"
+                      hideStatusBadge
                       {...(video.thumbnailUrl ? { thumbnailUrl: video.thumbnailUrl } : {})}
                       onPlay={() =>
                         navigate(`/student/learning/videos/${video.id}?folder_id=${folderId}`)
@@ -218,6 +243,7 @@ export function StudentFolderPage() {
                       key={video.id}
                       title={video.title}
                       status="published"
+                      hideStatusBadge
                       onPlay={() =>
                         navigate(`/student/learning/videos/${video.id}?folder_id=${folderId}`)
                       }

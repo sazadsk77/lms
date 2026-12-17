@@ -20,8 +20,8 @@
     "P17-T25: Public production deployment (blocked pending live backend verification & explicit user deployment authorization)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "Started temporary Cloudflare Quick Tunnel (https://cove-distance-friendship-men.trycloudflare.com -> http://127.0.0.1:4173/) with scoped PREVIEW_ALLOWED_HOST and verified HTTPS, assets, SPA routing, and API CORS",
-  "next_action": "Share temporary preview URL for visual demonstration, stop preview/tunnel when done, and obtain staging credentials for P17-T17 before any permanent deployment",
+  "last_completed_action": "RECOVERY-002: Secured recovered LMS baseline in C:\\Projects\\lms, recreated safe launcher scripts, added .run/ to .gitignore, and created docs/RECOVERY_REPORT.md",
+  "next_action": "Provision non-production staging test accounts for P17-T17 live verification, then obtain explicit deployment authorization for P17-T25",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -40,8 +40,8 @@
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "Phase 17 Release Preparation — 1.0.0-rc.1 (live backend verification & public deployment BLOCKED)",
-  "last_test_status": "PASSED automated (96/96 vitest, 26/26 fail-closed playwright preview, build 6.24s, audit 0); live backend BLOCKED",
-  "git_commit": "chore: prepare LMS production release candidate and final handover",
-  "updated_at": "2026-12-14T15:23:00+05:30"
+  "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (106/106 vitest, 31/31 fail-closed playwright, lint 0 warnings, build 6.79s, audit 0); live backend BLOCKED",
+  "git_commit": "chore: establish verified LMS recovery baseline outside OneDrive",
+  "updated_at": "2026-12-17T16:30:00+05:30"
 }

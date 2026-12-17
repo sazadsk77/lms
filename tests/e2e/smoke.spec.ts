@@ -1946,7 +1946,7 @@ test.describe('Phase 15 Student Learning Portal', () => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ allowed: true }),
+          body: JSON.stringify({ Success: true, message: 'Permission granted' }),
         });
         return;
       }
@@ -2039,7 +2039,10 @@ test.describe('Phase 15 Student Learning Portal', () => {
     await expect(page.getByText('Coding Club')).toBeVisible();
 
     // Open authorized folder -> published video visible, draft excluded
-    await page.getByRole('button', { name: /grade 6 science/i }).click();
+    await page
+      .locator('article', { hasText: 'Grade 6 Science' })
+      .getByRole('link', { name: /open folder/i })
+      .click();
     await expect(page).toHaveURL(/\/student\/learning\/folders\/101$/);
     await expect(page.getByText('Solar System Intro')).toBeVisible();
     await expect(page.getByText('Hidden Draft Lesson')).toHaveCount(0);
@@ -2075,4 +2078,134 @@ test.describe('Phase 15 Student Learning Portal', () => {
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
+});
+
+test.describe('STUDENT-UI-001 Adaptive Class-Based Student Themes', () => {
+  const THEME_CASES = [
+    { className: 'Class 1', themeId: 'little-explorers', themeName: 'Little Explorers' },
+    { className: 'Class 3', themeId: 'curiosity-club', themeName: 'Curiosity Club' },
+    { className: 'Class 6', themeId: 'discovery-hub', themeName: 'Discovery Hub' },
+    { className: 'Class 8', themeId: 'knowledge-studio', themeName: 'Knowledge Studio' },
+    { className: 'Class 10', themeId: 'academic-pro', themeName: 'Academic Pro' },
+  ] as const;
+
+  for (const tc of THEME_CASES) {
+    test(`renders ${tc.themeName} (${tc.className}) on desktop and mobile without horizontal overflow`, async ({
+      page,
+    }) => {
+      await mockAuthEndpoints(page, 'student');
+
+      const jwt = makeMockJwt(3600);
+      const studentUser = {
+        id: 41,
+        stu_id: 501,
+        adm_id: 'ADM041',
+        student_name: 'Riya Sharma',
+        name: 'Riya Sharma',
+        role: 'student',
+        school_id: 2,
+        school_name: 'Sunrise Academy',
+        class_id: 99,
+        class_name: tc.className,
+        section_name: 'A',
+      };
+
+      await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: true,
+            token: jwt,
+            role: 'student',
+            user: studentUser,
+          }),
+        });
+      });
+
+      await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, user: studentUser }),
+        });
+      });
+
+      await page.route('**/lms_v3/index.php?action=student_login*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            expanded_single_class: true,
+            class_folders: [
+              { folder_id: 101, name: 'Mathematics', school_id: 2 },
+              { folder_id: 102, name: 'Science Lab', school_id: 2 },
+            ],
+            enrolled_folders: [{ folder_id: 202, name: 'Coding Club', owner: 'Superadmin' }],
+            videos: [],
+          }),
+        });
+      });
+
+      await page.route('**/lms_v3/timetable.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            config: { num_periods: 4, same_for_all_days: 1 },
+            entries: [],
+          }),
+        });
+      });
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/login');
+      await page.getByLabel(/admission id or mobile/i).fill('ADM041');
+      await page.getByLabel(/^password/i).fill('Student@123');
+      await page.getByRole('button', { name: /^sign in$/i }).click();
+
+      await expect(page).toHaveURL(/\/student\/dashboard$/);
+      await expect(page.locator(`[data-student-theme="${tc.themeId}"]`)).toBeVisible();
+      await expect(page.getByText(tc.themeName).first()).toBeVisible();
+      await expect(page.getByText(/role:\s*student/i)).toHaveCount(0);
+
+      const desktopOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(desktopOverflow).toBe(false);
+      await page.screenshot({
+        path: `docs/screenshots/student-themes/${tc.themeId}-desktop.png`,
+        fullPage: false,
+      });
+
+      await page.getByRole('link', { name: 'My Learning', exact: true }).click();
+      await expect(page).toHaveURL(/\/student\/learning$/);
+      await expect(page.getByRole('heading', { name: 'My Subjects' })).toBeVisible();
+      await page.screenshot({
+        path: `docs/screenshots/student-themes/${tc.themeId}-learning-desktop.png`,
+        fullPage: false,
+      });
+
+      await page.getByRole('link', { name: 'Profile', exact: true }).click();
+      await expect(page).toHaveURL(/\/student\/profile$/);
+      await expect(page.getByRole('heading', { name: 'My Profile' })).toBeVisible();
+      await expect(page.getByText(/role:\s*student/i)).toHaveCount(0);
+      await page.screenshot({
+        path: `docs/screenshots/student-themes/${tc.themeId}-profile-desktop.png`,
+        fullPage: false,
+      });
+
+      await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+      await expect(page).toHaveURL(/\/student\/dashboard$/);
+      await page.setViewportSize({ width: 360, height: 800 });
+      const mobileOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(mobileOverflow).toBe(false);
+      await page.screenshot({
+        path: `docs/screenshots/student-themes/${tc.themeId}-mobile.png`,
+        fullPage: false,
+      });
+    });
+  }
 });

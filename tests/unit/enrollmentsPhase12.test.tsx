@@ -127,6 +127,48 @@ describe('Phase 12 Enrollment & Access contracts + fail-closed validation', () =
     expect((await svc.validateAccessGet({ student_id: 1, folder_id: 10 })).allowed).toBe(true);
     expect((await svc.validateAccessPost({ student_id: 1, folder_id: 10 })).allowed).toBe(false);
   });
+
+  it('handles BUG-002 structured permission formats, contradictory flags, and error distinction', async () => {
+    expect(parseAccessValidationResponse({ success: true, message: 'Permission granted' })).toEqual(
+      {
+        allowed: true,
+        reason: 'Permission granted',
+      },
+    );
+    expect(parseAccessValidationResponse({ Success: true, message: 'Permission granted' })).toEqual(
+      {
+        allowed: true,
+        reason: 'Permission granted',
+      },
+    );
+    expect(parseAccessValidationResponse({ allowed: 1 }).allowed).toBe(true);
+    expect(parseAccessValidationResponse({ data: { has_access: 1 } }).allowed).toBe(true);
+
+    // Contradictory flags and message-only responses must fail closed
+    expect(parseAccessValidationResponse({ allowed: false, success: true }).allowed).toBe(false);
+    expect(parseAccessValidationResponse({ message: 'Permission granted' }).allowed).toBe(false);
+
+    const fakeClient = {
+      get: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Network down'))
+        .mockRejectedValueOnce({
+          isAxiosError: true,
+          message: 'Request failed with status code 403',
+          response: { status: 403, data: { message: 'Forbidden' } },
+        }),
+      post: vi.fn(),
+    } as unknown as Parameters<typeof createAccessService>[0];
+
+    const svc = createAccessService(fakeClient);
+    const networkErr = await svc.validateAccessGet({ student_id: 1, folder_id: 10 });
+    expect(networkErr.allowed).toBe(false);
+    expect(networkErr.isError).toBe(true);
+
+    const forbiddenErr = await svc.validateAccessGet({ student_id: 1, folder_id: 10 });
+    expect(forbiddenErr.allowed).toBe(false);
+    expect(forbiddenErr.isError).toBe(false);
+  });
 });
 
 describe('Phase 12 AdminEnrollmentsPage UI', () => {

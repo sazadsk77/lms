@@ -124,3 +124,33 @@
 - **Phase 17 Completion (`2026-12-14 15:23 +05:30`)**: Release candidate `1.0.0-rc.1` prepared and verified locally (`96/96` Vitest, `26/26` Playwright preview, `6.24s` build, `0` audit vulns). Stopped at Deployment Authorization Gate (`P17-T17` & `P17-T25` `BLOCKED`).
 - **Team Preview Prep (`2026-12-14 15:31 +05:30`)**: Stopped dev server, started local production preview at `http://127.0.0.1:4173/`. `cloudflared` not installed; created `docs/TEAM_PREVIEW_GUIDE.md` and paused for user approval before installing `cloudflared` or opening a tunnel.
 - **Quick Tunnel Active (`2026-12-14 15:35 +05:30`)**: Installed `cloudflared 2026.12.0`, added narrowly scoped `PREVIEW_ALLOWED_HOST` in `vite.config.ts`, started `vite preview` on `127.0.0.1:4173` and Quick Tunnel at `https://cove-distance-friendship-men.trycloudflare.com` (verified `/`, `/login`, `/student/dashboard`, JS/CSS assets, and API CORS `OPTIONS` all `HTTP 200`).
+
+## Session — 2026-12-16 19:21 +05:30 (BUG-001 Timetable Fix)
+- Resolved **BUG-001** in `timetable.ts`, `useTimetableQueries.ts`, and `AdminTimetablePage.tsx`; added regression tests in `timetablePhase14.test.tsx`. Verified `98/98` Vitest, `build` (`6.54s`), `npm audit` (`0`).
+
+## Session — 2026-12-16 19:31 +05:30 (Subject Management API Audit)
+- Documented `GAP-008` in `docs/API_GAP_REPORT.md` & `docs/DEFERRED_FEATURES.md`.
+- Implemented read-only `/admin/subjects` (`SubjectsPage.tsx`) and `AdminTimetablePage.tsx` real-API `subjects` fallback. Verified `100/100` Vitest tests, `build` (`9.43s`), `npm audit` (`0`).
+
+## Session — 2026-12-16 22:18 +05:30 (BUG-002 Student Folder Access Validation Fix)
+- Resolved **BUG-002** in `src/api/contracts/access.ts`, `src/api/services/accessService.ts`, `StudentFolderPage.tsx`, and `StudentVideoLearningPage.tsx`.
+- Added unit tests (`enrollmentsPhase12.test.tsx`) and Playwright regression check (`smoke.spec.ts` `{ Success: true, message: 'Permission granted' }`).
+- Verified `19/19` Vitest (`101/101` tests), `26/26` Playwright (`21.9s`), `build` (`10.00s`), `npm audit` (`0`). Preserved BUG-001 (`ef0e756`), Subject Audit (`15e81e6`), and live verification blockers.
+
+## Session — 2026-12-16 22:47 +05:30 (STUDENT-UI-001 Adaptive Student Portal Redesign)
+- Implemented `STUDENT-UI-001` across all 5 class-band themes (`Little Explorers`, `Curiosity Club`, `Discovery Hub`, `Knowledge Studio`, `Academic Pro`) + `neutral` fallback, scoped to `StudentRoutes` via `StudentThemeProvider`.
+- Preserved BUG-001 (`ef0e756`), Subject Audit (`15e81e6`), BUG-002 (`d778f8d`), Admin/Superadmin portals, and live-backend blockers.
+- Verified `20/20` Vitest (`106/106` tests), `31/31` Playwright (`22.1s` with 10 desktop/mobile screenshots in `docs/screenshots/student-themes/`), `build` (`9.19s`), `npm audit` (`0`).
+
+## Session — 2026-12-16 23:08 +05:30 (STUDENT-UI-002 Visual Refinement & Cleanup)
+- Completed `STUDENT-UI-002`: refined all 5 Student theme color palettes, fixed Fast Refresh warning via `studentThemeContext.ts`, removed technical clutter across all Student pages & Profile, added friendly unassigned-timetable empty state, and captured 20 updated screenshots in `docs/screenshots/student-themes/`.
+- Verified `20/20` Vitest (`106/106` tests), `31/31` Playwright (`19.2s`), `eslint` (`0` errors, `0` warnings), `build` (`6.32s`), `npm audit` (`0`).
+
+## Session — 2026-12-17 16:15 +05:30 (RECOVERY-001 Emergency Workspace Recovery)
+- Investigated OneDrive file deletion in `C:\Users\roush\OneDrive\Desktop\lms` (`git fsck --full` confirmed missing `.git/objects` for post-`9fc1652` local commits).
+- Preserved timestamped backup at `C:\Projects\lms-recovery-20261217-1608` and restored healthy workspace at `C:\Projects\lms` from GitHub (`https://github.com/sazadsk77/lms.git`) + recovered files + `BUG-001`/`BUG-002`/`Subject Audit`/`STUDENT-UI-001`/`STUDENT-UI-002` source parity.
+- Verified `31/31` Playwright, `6.79s` build, `0` lint warnings, `0` audit vulnerabilities. `ACADEMIC-UI-001` remains paused pending approval.
+
+## Session — 2026-12-17 16:30 +05:30 (RECOVERY-002 Secure Recovered Baseline)
+- Recreated and locally tested safe launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/`) in `C:\Projects\lms`.
+- Added `.run/` to `.gitignore`, created `docs/RECOVERY_REPORT.md`, and prepared verified Git baseline commit + external Git bundle backup.

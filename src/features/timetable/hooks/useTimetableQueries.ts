@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { normalizeStudentIdentity } from '@/api/contracts/studentLearning';
 import { queryKeys, type QueryScope } from '@/app/config/queryKeys';
 import { useAuth } from '@/app/providers/AuthContext';
 import type {
@@ -57,19 +58,32 @@ export function useTimetableQuery(options: {
 }
 
 export function useStudentTimetableQuery(options: { enabled?: boolean } = {}) {
-  const { role, userId, schoolId } = useAuth();
+  const { role, userId, schoolId, user } = useAuth();
+  const studentIdentity = normalizeStudentIdentity(user);
+  const classId = studentIdentity?.classId ?? null;
+  const sectionId = studentIdentity?.sectionId ?? null;
+  const effectiveSchoolId = studentIdentity?.schoolId ?? schoolId ?? null;
+
   const scope: QueryScope = {
     role: role ?? 'anonymous',
     userId: userId ?? null,
-    schoolId: schoolId ?? null,
+    schoolId: effectiveSchoolId,
   };
 
   return useQuery({
-    queryKey: queryKeys.scoped(scope, 'student-timetable'),
+    queryKey: queryKeys.scoped(scope, 'student-timetable', { classId, sectionId }),
     queryFn: ({ signal }) =>
       timetableService.getTimetable(
-        schoolId ? { school_id: schoolId } : {},
-        { expectedSchoolId: schoolId ?? null },
+        {
+          ...(effectiveSchoolId ? { school_id: effectiveSchoolId } : {}),
+          ...(classId ? { class_id: classId } : {}),
+          ...(sectionId ? { section_id: sectionId } : {}),
+        },
+        {
+          expectedSchoolId: effectiveSchoolId,
+          expectedClassId: classId,
+          expectedSectionId: sectionId,
+        },
         signal,
       ),
     enabled: role === 'student' && Boolean(userId) && (options.enabled ?? true),

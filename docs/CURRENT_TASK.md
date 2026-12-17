@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-Temporary Quick Tunnel is active (`https://cove-distance-friendship-men.trycloudflare.com` -> `http://127.0.0.1:4173/`). See `docs/TEAM_PREVIEW_GUIDE.md` for shutdown instructions. Do not deploy permanently without live backend verification (`P17-T17`) and explicit authorization (`P17-T25`).
+RECOVERY-002 complete in `C:\Projects\lms` (outside OneDrive). Emergency backup preserved at `C:\Projects\lms-recovery-20261217-1608`; original `C:\Users\roush\OneDrive\Desktop\lms` untouched. `ACADEMIC-UI-001` remains paused until explicitly approved to resume.

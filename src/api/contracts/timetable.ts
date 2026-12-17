@@ -338,7 +338,14 @@ export function parseTimetableResponse(
   if (!rootParsed.success) {
     throw new Error('Malformed timetable response: expected a JSON object.');
   }
-  const root = rootParsed.data;
+  const outerRoot = rootParsed.data;
+  assertBusinessSuccess(outerRoot, 'Failed to load timetable data.');
+
+  const dataEnvelope = RecordSchema.safeParse(outerRoot.data);
+  const root =
+    dataEnvelope.success && !Array.isArray(outerRoot.data)
+      ? { ...outerRoot, ...dataEnvelope.data }
+      : outerRoot;
   assertBusinessSuccess(root, 'Failed to load timetable data.');
 
   const issues: string[] = [];
@@ -353,10 +360,18 @@ export function parseTimetableResponse(
     );
   }
 
-  const rawConfig = RecordSchema.safeParse(root.config ?? root.settings ?? {});
+  const rawConfig = RecordSchema.safeParse(
+    root.config ?? root.timetable_config ?? root.school_config ?? root.settings ?? {},
+  );
   const configObj = rawConfig.success ? rawConfig.data : {};
 
-  const rawNumPeriods = configObj.num_periods ?? root.num_periods;
+  const rawNumPeriods =
+    configObj.num_periods ??
+    configObj.periods_per_day ??
+    configObj.total_periods ??
+    configObj.period_count ??
+    root.num_periods ??
+    root.periods_per_day;
   let numPeriods = toPositiveIntOrNull(rawNumPeriods);
   if (rawNumPeriods !== undefined && rawNumPeriods !== null) {
     if (numPeriods === null || numPeriods < 1 || numPeriods > 12) {
@@ -367,7 +382,13 @@ export function parseTimetableResponse(
     }
   }
 
-  const sameForAllDays = toBooleanOrNull(configObj.same_for_all_days ?? root.same_for_all_days);
+  const sameForAllDays = toBooleanOrNull(
+    configObj.same_for_all_days ??
+      configObj.same_for_all ??
+      configObj.all_days ??
+      root.same_for_all_days ??
+      root.same_for_all,
+  );
   const configuredDays = parseDaysList(
     configObj.days ?? configObj.working_days ?? root.days,
     issues,
@@ -391,7 +412,19 @@ export function parseTimetableResponse(
     }
   }
 
-  const resolvedNumPeriods = numPeriods ?? (periodMetaByNo.size > 0 ? periodMetaByNo.size : null);
+  const rawEntries = collectRawEntries(root);
+  let maxEntryPeriod: number | null = null;
+  for (const item of rawEntries) {
+    const p = RecordSchema.safeParse(item);
+    if (!p.success) continue;
+    const pNo = toPositiveIntOrNull(p.data.period_no ?? p.data.period);
+    if (pNo && pNo <= 12 && (maxEntryPeriod === null || pNo > maxEntryPeriod)) {
+      maxEntryPeriod = pNo;
+    }
+  }
+
+  const resolvedNumPeriods =
+    numPeriods ?? (periodMetaByNo.size > 0 ? periodMetaByNo.size : maxEntryPeriod);
   const periods: TimetablePeriodMeta[] = [];
   if (resolvedNumPeriods !== null) {
     for (let p = 1; p <= resolvedNumPeriods; p += 1) {
@@ -415,7 +448,6 @@ export function parseTimetableResponse(
   const subjectNameById = new Map(subjects.map((s) => [s.id, s.name]));
   const teacherNameById = new Map(teachers.map((t) => [t.id, t.name]));
 
-  const rawEntries = collectRawEntries(root);
   const entries: TimetableSlotEntry[] = [];
   const seenEntryIds = new Set<number>();
   const cellsByKey: Record<string, TimetableCellState> = {};

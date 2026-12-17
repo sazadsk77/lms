@@ -45,3 +45,15 @@
   - `CatalogComponents.tsx`: `FolderCard`, `FolderListItem`, `FolderBreadcrumb`, `VideoCard`, `VideoListItem`, `DraftStatusBadge`, `PublishedStatusBadge` (URL-based video only)
   - `AssessmentAndTimetable.tsx`: `MCQCard`, `QuizOption`, `TimetableCell`, `TimetableGrid`
 - **Dev-Only Showcase**: `src/features/dev/DesignSystemShowcase.tsx` (`/dev/design-system`, gated by `import.meta.env.DEV` and excluded from production builds).
+
+---
+
+## 4. Adaptive Student Portal Theme System (`STUDENT-UI-001`, `2026-12-16`)
+- Added scoped class-based Student Portal theming in `src/features/student/themes/` (`StudentThemeProvider`, `studentThemeResolver`, `studentThemeTokens`, `StudentIllustrations`, `StudentDashboardLayout`, `StudentWelcomeBanner`, `StudentSubjectCard`, `StudentChapterCard`).
+- Five class bands (`Little Explorers` 1–2, `Curiosity Club` 3–4, `Discovery Hub` 5–6, `Knowledge Studio` 7–8, `Academic Pro` 9–10) plus fail-safe `neutral` (`Student Workspace`) fallback; Superadmin and School Admin portals remain unchanged.
+- Full specification: `docs/STUDENT_THEME_SYSTEM.md`.
+
+## 5. Student Portal Visual Refinement (`STUDENT-UI-002`, `2026-12-16`)
+- Refined all 5 class palettes (`Little Explorers` `#E85D75`/`#FF9F43`/`#FFD66B`/`#9B7EDE`/`#FFF8F0`, `Curiosity Club` `#087F8C`/`#FF7867`/`#FFB86B`/`#80CBC4`/`#F0FAFA`, `Discovery Hub` `#146C43`/`#36B37E`/`#F5C451`/`#5B9FE8`/`#F4FAF6`, `Knowledge Studio` `#243B80`/`#535ACF`/`#729CF5`/`#FFAB70`/`#F3F6FF`, `Academic Pro` `#101828`/`#1E293B`/`#8B7CF6`/`#60A5FA`/`#E2E8F0`).
+- Extracted `studentThemeContext.ts` to eliminate the React Fast Refresh warning in `StudentThemeProvider.tsx`.
+- Simplified Student UI copy (removed internal role/ID/status/URL clutter), refined Bento cards, redesigned `StudentProfilePage`, and added a single friendly empty state for unassigned timetables.

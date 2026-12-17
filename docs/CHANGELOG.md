@@ -102,3 +102,34 @@ All notable project milestones and changes will be documented in this file.
 ## [1.0.0-rc.1 — Phase 17] — 2026-12-14
 ### Added
 - Release preparation & handover suite: `docs/DEPLOYMENT_GUIDE.md`, `docs/ROLLBACK_GUIDE.md`, `docs/user-guides/{SUPERADMIN,ADMIN,STUDENT}_GUIDE.md`, `docs/API_INTEGRATION_HANDOVER.md`, `docs/FINAL_HANDOVER.md`, and local release candidate `release/lms-v3-1.0.0-rc.1/`.
+
+## [BUG-001] — 2026-12-16
+### Fixed
+- Unwrapped nested `data` envelopes and config aliases (`periods_per_day`, `timetable_config`, entry-derived periods) in `parseTimetableResponse` (`src/api/contracts/timetable.ts`), unlocked `Configure Timetable` in `AdminTimetablePage.tsx` when `!timetableQuery.isError`, and forwarded `class_id`/`section_id` in `useStudentTimetableQuery`.
+
+## [Subject Audit] — 2026-12-16
+### Added
+- Read-only School Admin `/admin/subjects` (`SubjectsPage.tsx`) with search, associated teachers, and `SubjectDetailsDialog`, plus `GAP-008` in `docs/API_GAP_REPORT.md` and `docs/DEFERRED_FEATURES.md`.
+- Real-API `subjects` fallback from `GET /onboard_teacher.php` in `AdminTimetablePage.tsx` when `GET /timetable.php` omits subjects.
+
+## [BUG-002] — 2026-12-16
+### Fixed
+- Extended `parseAccessValidationResponse` (`src/api/contracts/access.ts`) to unwrap `data` envelopes and recognize structured permission indicators (`1`, `'1'`, `'true'`, `'granted'`, `permission`, `granted`, `status: 'ok'`, `success`/`Success: true` without denial fields) while keeping contradictory and message-only responses fail-closed.
+- Separated `403`/`BUSINESS_ERROR` access denial from network/5xx verification failures (`isError: true` -> retryable `ErrorState`) in `accessService.ts`, `StudentFolderPage.tsx`, and `StudentVideoLearningPage.tsx`.
+
+## [STUDENT-UI-001] — 2026-12-16
+### Added
+- Adaptive class-based Student Portal theme system (`src/features/student/themes/`) supporting Classes 1–2 (`Little Explorers`), 3–4 (`Curiosity Club`), 5–6 (`Discovery Hub`), 7–8 (`Knowledge Studio`), 9–10 (`Academic Pro`), and `neutral` fallback, with original inline SVG illustrations and `StudentDashboardLayout`.
+- Dedicated unit tests (`tests/unit/studentThemes.test.tsx`), Playwright theme/viewport tests (`tests/e2e/smoke.spec.ts`), `docs/screenshots/student-themes/`, and `docs/STUDENT_THEME_SYSTEM.md`.
+
+### Changed
+- Updated all Student Portal pages (`StudentDashboardPage`, `StudentLearningPage`, `StudentFolderPage`, `StudentVideoLearningPage`, `StudentTimetablePage`, `StudentProfilePage`) and `StudentRoutes.tsx` to use adaptive theme tokens and verified folder-name resolution without altering Admin/Superadmin portals or adding unsupported API features.
+
+## [STUDENT-UI-002] — 2026-12-16
+### Changed
+- Refined all five Student Portal color palettes (`studentThemeTokens.ts`, `StudentIllustrations.tsx`), extracted `studentThemeContext.ts` to resolve the Fast Refresh warning, simplified Student UI headings/cards/profile (`My Subjects`, `Video Lessons`, `My Profile`), added `hideStatusBadge` for student video cards in `CatalogComponents.tsx`, and added a single friendly empty state for unassigned timetables in `StudentTimetablePage.tsx`.
+
+## [RECOVERY-002] — 2026-12-17
+### Added
+- `docs/RECOVERY_REPORT.md` documenting `RECOVERY-001` / `RECOVERY-002`, historical lost commit references (`15e81e6`, `ef0e756`, `d778f8d`, `1e011a2`, `2827bc5`), and workspace migration to `C:\Projects\lms`.
+- Recreated safe local launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, `scripts/stop-website.ps1`) with `.run/` excluded in `.gitignore`.

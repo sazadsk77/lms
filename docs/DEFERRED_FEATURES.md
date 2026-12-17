@@ -26,3 +26,4 @@
 | **Additional analytics endpoints** | No `/analytics` or `/dashboard` aggregation endpoints (`GAP-004`) | `MISSING` | Dashboards derive KPIs strictly from existing list endpoints |
 | **Unsupported deletion & revocation** | No `DELETE` for schools, classes, teachers, students, or folder access revocation (`GAP-007`) | `MISSING` | UI exposes only documented create/read/update/promote/reassign actions |
 | **Any additional backend endpoints** | Production PHP backend must not be modified in this cycle | `OUT_OF_SCOPE` | Re-evaluate only when explicitly authorized in a future cycle |
+| **Subject CRUD & class-subject mapping** | No endpoints to create, update, or delete subjects or modify existing teacher-subject associations (`GAP-008`) | `MISSING` (`onboard_teacher.php` & `timetable.php` return read-only `subjects`) | Admin `/admin/subjects` is read-only; teacher-subject is set at onboarding only |

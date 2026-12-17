@@ -46,3 +46,11 @@
 - `P14-T20`–`P14-T23`: Student read-only timetable foundation, navigation & academic integration, mutation safety, and responsive/accessible UI (`VERIFIED`)
 - `P14-T24`–`P14-T25`: Unit/integration tests (`81/81`) & fail-closed Playwright browser tests (`25/25`) (`VERIFIED`)
 - `P14-T26`: Live backend verification (`BLOCKED` awaiting non-production test accounts / staging environment)
+
+---
+
+## 4. BUG-001 Regression Update (`2026-12-16`)
+- Unwrapped `root.data` envelopes and config aliases (`periods_per_day`, `timetable_config`, entry-derived periods) in `src/api/contracts/timetable.ts`.
+- Allowed `Configure Timetable` in `AdminTimetablePage.tsx` whenever `capabilities.canSaveConfig && !timetableQuery.isError`.
+- Forwarded `school_id`, `class_id`, and `section_id` in `useStudentTimetableQuery`.
+- Verified `98/98` Vitest unit tests and `26/26` Playwright browser tests; live backend verification (`P14-T26`) remains `BLOCKED` pending non-production credentials.

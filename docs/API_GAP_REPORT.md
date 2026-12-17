@@ -86,3 +86,14 @@
 - **Proposed Resolution**: Build UI strictly for supported operations; do not expose fake delete/revoke buttons.
 - **Affected Phases**: Phase 06, Phase 08, Phase 12.
 - **Frontend Can Continue?**: Yes.
+
+
+### `GAP-008` — Missing Subject CRUD, Teacher-Subject Modification & Class-Subject Mapping
+- **Affected Feature**: Creating, editing, or deleting academic subjects; modifying an existing teacher's assigned subject; independent class-subject mapping.
+- **Supporting Evidence**: `docs/api/openapi.json` (63 operations across 46 paths) contains **0** subject CRUD endpoints (`POST`/`PUT`/`DELETE`). Subjects are returned read-only via `GET /onboard_teacher.php` (`subjects`) and `GET /timetable.php` (`subjects`). Teacher-subject association is set only at onboarding (`POST /onboard_teacher.php` requires `subject_id`), with no `PUT /onboard_teacher.php` endpoint.
+- **Severity**: `MEDIUM`
+- **Current Backend Capability**: Read-only `subjects` catalog in `GET /onboard_teacher.php` and `GET /timetable.php`; initial `subject_id` assignment during `POST /onboard_teacher.php`; subject-specialized filtering in `GET /timetable.php?action=available_teachers`.
+- **Missing Functionality**: Subject creation, renaming, deletion, teacher-subject reassignment, and standalone class-subject assignment endpoints.
+- **Proposed Resolution**: Expose a read-only `/admin/subjects` directory showing real API subjects and associated teachers with navigation to `/admin/teachers` and `/admin/timetable`; document CRUD/reassignment as `DEFERRED`.
+- **Affected Phases**: Phase 08, Phase 09, Phase 14.
+- **Frontend Can Continue?**: Yes (read-only subject directory + existing teacher onboarding and timetable integration).

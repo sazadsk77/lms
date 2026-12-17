@@ -3,20 +3,17 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import type { StudentLearningFolder } from '@/api/contracts/studentLearning';
-import {
-  FolderCard,
-  FolderListItem,
-  VideoCard,
-  VideoListItem,
-} from '@/components/learning/CatalogComponents';
+import { FolderListItem, VideoCard, VideoListItem } from '@/components/learning/CatalogComponents';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/DataDisplay';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Input } from '@/components/ui/Input';
 import {
   useStudentIdentity,
   useStudentLearningHomeQuery,
 } from '@/features/student/hooks/useStudentLearningQueries';
+import { StudentSubjectCard } from '@/features/student/themes/StudentSubjectCard';
+import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
+import { cn } from '@/utils/cn';
 
 type ViewMode = 'grid' | 'list';
 
@@ -30,6 +27,7 @@ function formatSourceSubtitle(folder: StudentLearningFolder): string {
 export function StudentLearningPage() {
   const navigate = useNavigate();
   const identity = useStudentIdentity();
+  const { theme } = useStudentTheme();
   const learningQuery = useStudentLearningHomeQuery(Boolean(identity));
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -67,9 +65,11 @@ export function StudentLearningPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">My Learning</h1>
+          <h1 className={cn('tracking-tight text-foreground', theme.headingScaleClass)}>
+            My Learning
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Browse your assigned class subjects and explicitly enrolled learning folders.
+            Explore your subjects, enrolled courses, and video lessons.
           </p>
         </div>
 
@@ -105,8 +105,8 @@ export function StudentLearningPage() {
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter authorized folders or videos…"
-          aria-label="Filter authorized learning content"
+          placeholder="Search subjects, folders, or videos…"
+          aria-label="Filter learning content"
           className="pl-9"
         />
       </div>
@@ -141,21 +141,17 @@ export function StudentLearningPage() {
             <section className="space-y-3" aria-labelledby="assigned-class-heading">
               <div className="flex items-center gap-2">
                 <h2 id="assigned-class-heading" className="text-lg font-semibold text-foreground">
-                  Assigned Class Content
+                  My Subjects
                 </h2>
-                {learningQuery.data?.expandedSingleClass ? (
-                  <Badge variant="secondary">Subject View</Badge>
-                ) : null}
               </div>
 
               {viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {assignedFolders.map((folder) => (
-                    <FolderCard
+                  {assignedFolders.map((folder, index) => (
+                    <StudentSubjectCard
                       key={`assigned-${folder.id}`}
-                      name={folder.name}
-                      subtitle={formatSourceSubtitle(folder)}
-                      onOpen={() => navigate(`/student/learning/folders/${folder.id}`)}
+                      folder={folder}
+                      index={index}
                     />
                   ))}
                 </div>
@@ -166,7 +162,11 @@ export function StudentLearningPage() {
                       key={`assigned-${folder.id}`}
                       name={folder.name}
                       subtitle={formatSourceSubtitle(folder)}
-                      onOpen={() => navigate(`/student/learning/folders/${folder.id}`)}
+                      onOpen={() =>
+                        navigate(`/student/learning/folders/${folder.id}`, {
+                          state: { folderName: folder.name },
+                        })
+                      }
                     />
                   ))}
                 </div>
@@ -181,12 +181,11 @@ export function StudentLearningPage() {
               </h2>
               {viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {enrolledFolders.map((folder) => (
-                    <FolderCard
+                  {enrolledFolders.map((folder, index) => (
+                    <StudentSubjectCard
                       key={`enrolled-${folder.id}`}
-                      name={folder.name}
-                      subtitle={formatSourceSubtitle(folder)}
-                      onOpen={() => navigate(`/student/learning/folders/${folder.id}`)}
+                      folder={folder}
+                      index={index}
                     />
                   ))}
                 </div>
@@ -197,7 +196,11 @@ export function StudentLearningPage() {
                       key={`enrolled-${folder.id}`}
                       name={folder.name}
                       subtitle={formatSourceSubtitle(folder)}
-                      onOpen={() => navigate(`/student/learning/folders/${folder.id}`)}
+                      onOpen={() =>
+                        navigate(`/student/learning/folders/${folder.id}`, {
+                          state: { folderName: folder.name },
+                        })
+                      }
                     />
                   ))}
                 </div>
@@ -208,7 +211,7 @@ export function StudentLearningPage() {
           {topLevelVideos.length > 0 ? (
             <section className="space-y-3" aria-labelledby="top-videos-heading">
               <h2 id="top-videos-heading" className="text-lg font-semibold text-foreground">
-                Published Lessons
+                Video Lessons
               </h2>
               {viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,6 +220,7 @@ export function StudentLearningPage() {
                       key={video.id}
                       title={video.title}
                       status="published"
+                      hideStatusBadge
                       {...(video.thumbnailUrl ? { thumbnailUrl: video.thumbnailUrl } : {})}
                       onPlay={() =>
                         navigate(
@@ -233,6 +237,7 @@ export function StudentLearningPage() {
                       key={video.id}
                       title={video.title}
                       status="published"
+                      hideStatusBadge
                       onPlay={() =>
                         navigate(
                           `/student/learning/videos/${video.id}?folder_id=${video.folderId ?? 0}`,

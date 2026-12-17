@@ -335,3 +335,44 @@
 - Installed `cloudflared version 2026.12.0` via `winget install --id Cloudflare.cloudflared --exact`.
 - Added narrowly scoped `preview.allowedHosts` (`PREVIEW_ALLOWED_HOST` env var) in `vite.config.ts` without disabling host validation globally.
 - Verified remote HTTPS `/`, `/login`, `/student/dashboard`, JS/CSS assets, and `https://lms.childinfo.in/lms_v3/api/auth/login.php` CORS `OPTIONS` (`HTTP 200`, `ACAO: *`).
+
+## 2026-12-16 19:25 +05:30 — BUG-001 School Admin & Student Timetable Fix
+- Fixed `parseTimetableResponse` (`src/api/contracts/timetable.ts`) to unwrap `root.data` envelopes, support `periods_per_day`/`timetable_config` aliases, and derive `numPeriods` from valid `entries` when `config.num_periods` is omitted.
+- Updated `AdminTimetablePage.tsx` so `Configure Timetable` is available whenever `capabilities.canSaveConfig && !timetableQuery.isError` (never masking API errors as unconfigured).
+- Updated `useStudentTimetableQuery` (`useTimetableQueries.ts`) to forward `school_id`, `class_id`, and `section_id` from authenticated student identity.
+- Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=15000` (`18/18` files, `98/98` tests, `68.76%` stmts / `71.81%` lines), `build` (`6.54s`), `npm audit` (`0`).
+
+## 2026-12-16 19:45 +05:30 — Subject Management API Audit & Read-Only Subjects Page
+- Audited `docs/api/openapi.json` (63 operations): confirmed `GET /onboard_teacher.php` and `GET /timetable.php` provide read-only `subjects`; subject CRUD, teacher-subject reassignment, and independent class-subject mapping are unsupported (`GAP-008` added to `docs/API_GAP_REPORT.md` & `docs/DEFERRED_FEATURES.md`).
+- Implemented read-only School Admin `/admin/subjects` (`src/features/admin/academics/SubjectsPage.tsx`) with search, associated teachers, and `SubjectDetailsDialog`; enabled in `AdminRoutes.tsx` & `navigation.ts`.
+- Added `useTeacherManagementQueries` real-API `subjects` fallback in `AdminTimetablePage.tsx` when `GET /timetable.php` returns empty `subjects`.
+- Added `tests/unit/subjectsAudit.test.tsx`; verified `19/19` unit test files (`100/100` tests), `build` (`9.43s`), `npm audit` (`0`).
+
+## 2026-12-16 22:18 +05:30 — BUG-002 Student Folder Access Validation Fix
+- Fixed `parseAccessValidationResponse` (`src/api/contracts/access.ts`) to unwrap `root.data` envelopes and accept structured permission indicators (`1`/`'1'`/`'true'`/`'allowed'`/`'granted'`, `permission`, `granted`, `status: 'ok'`, `success: true`/`Success: true` when no denial field is present) while failing closed on contradictory flags or message-only `{ message: "Permission granted" }` responses.
+- Updated `accessService.ts` (`toFailedAccessResult`), `StudentFolderPage.tsx`, and `StudentVideoLearningPage.tsx` to separate network/timeout/5xx failures (`isError: true` -> retryable `ErrorState`) from `403` / `BUSINESS_ERROR` denials (`isError: false`).
+- Added BUG-002 unit tests in `tests/unit/enrollmentsPhase12.test.tsx` and updated `/ac.php` mock in `tests/e2e/smoke.spec.ts` to verify `{ Success: true, message: 'Permission granted' }`.
+- Verified with `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `npx vitest run --coverage --testTimeout=20000` (`19/19` files, `101/101` tests, `68.92%` stmts / `71.86%` lines), `build` (`10.00s`), `test:e2e` (`26/26`, `21.9s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+## 2026-12-16 22:47 +05:30 — STUDENT-UI-001 Adaptive Class-Based Student Portal Redesign
+- Implemented `src/features/student/themes/` (`studentThemeResolver.ts`, `studentThemeTokens.ts`, `StudentIllustrations.tsx`, `StudentThemeProvider.tsx`, `StudentDashboardLayout.tsx`, `StudentWelcomeBanner.tsx`, `StudentSubjectCard.tsx`, `StudentChapterCard.tsx`).
+- Updated `StudentRoutes.tsx` and all 6 Student Portal pages (`StudentDashboardPage`, `StudentLearningPage`, `StudentFolderPage`, `StudentVideoLearningPage`, `StudentTimetablePage`, `StudentProfilePage`) with adaptive styling and verified folder-name resolution while preserving BUG-001, BUG-002, and all API/security guards.
+- Added `tests/unit/studentThemes.test.tsx` and 5 desktop+mobile Playwright theme tests in `tests/e2e/smoke.spec.ts` with screenshots in `docs/screenshots/student-themes/`.
+- Verified `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, 1 pre-existing fast-refresh warning), `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` (`20/20` files, `106/106` tests, `68.71%` stmts / `71.57%` lines), `build` (`9.19s`), `npx playwright test --workers=3` (`31/31` passed in `22.1s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+## 2026-12-16 23:08 +05:30 — STUDENT-UI-002 Premium Visual Refinement & Interface Cleanup
+- Refined all 5 Student theme palettes (`studentThemeTokens.ts` & `StudentIllustrations.tsx`), extracted `studentThemeContext.ts` (0 ESLint warnings), and simplified Student UI copy across `StudentDashboardLayout`, `StudentWelcomeBanner`, `StudentSubjectCard`, `StudentChapterCard`, `StudentDashboardPage`, `StudentLearningPage`, `StudentFolderPage`, `StudentVideoLearningPage`, `StudentTimetablePage`, and `StudentProfilePage`.
+- Added optional `hideStatusBadge` prop to `CatalogComponents.tsx` (`VideoCard` / `VideoListItem`) for Student Portal only (Admin/Superadmin unchanged).
+- Updated `tests/e2e/smoke.spec.ts` to verify cleaner copy and capture 20 desktop/learning/profile/mobile screenshots across all 5 themes in `docs/screenshots/student-themes/`.
+- Verified `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` (`20/20` files, `106/106` tests, `68.77%` stmts / `71.64%` lines), `build` (`6.32s`), `npx playwright test --workers=3` (`31/31` passed in `19.2s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+## 2026-12-17 16:15 +05:30 — RECOVERY-001 Emergency Workspace Recovery
+- Preserved damaged OneDrive workspace untouched and copied `400` readable files to `C:\Projects\lms-recovery-20261217-1608`.
+- Restored healthy workspace outside OneDrive at `C:\Projects\lms` from GitHub remote (`9fc1652` history) + recovered local `src/`, `tests/`, and `docs/` + restored post-`9fc1652` fixes (`BUG-001`, `BUG-002`, `Subject Audit`, `STUDENT-UI-001`, `STUDENT-UI-002`).
+- Verified `git fsck --full`, `npm ci`, `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `npm run build` (`6.79s`), `npx playwright test --workers=3` (`31/31`), `npm audit` & `npm audit --omit=dev` (`0`).
+- Kept `ACADEMIC-UI-001` suspended pending explicit authorization.
+
+## 2026-12-17 16:30 +05:30 — RECOVERY-002 Secure Recovered LMS Baseline
+- Verified recovered source in `C:\Projects\lms` across all 18 phases, Superadmin/Admin/Student portals, Subject Audit, BUG-001, BUG-002, STUDENT-UI-001, and STUDENT-UI-002.
+- Recreated `Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, and `scripts/stop-website.ps1` with PID-scoped tracking (`.run/` excluded in `.gitignore`), port-4173 conflict detection, and explicit confirmation before tunnel exposure.
+- Created `docs/RECOVERY_REPORT.md` and updated recovery logs; kept `ACADEMIC-UI-001` paused pending approval.

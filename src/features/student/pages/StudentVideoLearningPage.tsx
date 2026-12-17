@@ -11,7 +11,6 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import { filterPublishedStudentVideos } from '@/api/contracts/studentLearning';
-import { PublishedStatusBadge } from '@/components/learning/CatalogComponents';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/DataDisplay';
 import { Alert, EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
@@ -28,6 +27,8 @@ import {
   useStudentLearningHomeQuery,
   useStudentRandomQuizQuery,
 } from '@/features/student/hooks/useStudentLearningQueries';
+import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
+import { cn } from '@/utils/cn';
 import { toYouTubeEmbedUrl, validateSafeMediaUrl } from '@/utils/videoUrl';
 
 const DIRECT_VIDEO_EXT_RE = /\.(mp4|webm|ogg|m4v)(\?.*)?$/i;
@@ -37,6 +38,7 @@ export function StudentVideoLearningPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const identity = useStudentIdentity();
+  const { theme } = useStudentTheme();
 
   const parsedVideoId = Number(rawVideoId);
   const videoId = Number.isInteger(parsedVideoId) && parsedVideoId > 0 ? parsedVideoId : null;
@@ -125,6 +127,15 @@ export function StudentVideoLearningPage() {
   }
 
   if (folderId && !folderAccessAllowed) {
+    if (accessQuery.data?.isError) {
+      return (
+        <ErrorState
+          title="Unable to Verify Video Access"
+          message={accessQuery.data.reason ?? 'A network or server error prevented verification.'}
+          onRetry={() => void accessQuery.refetch()}
+        />
+      );
+    }
     return (
       <EmptyState
         icon={<ShieldAlert className="h-8 w-8 text-destructive" />}
@@ -203,10 +214,9 @@ export function StudentVideoLearningPage() {
               : 'My Learning'}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <h1 className={cn('tracking-tight text-foreground', theme.headingScaleClass)}>
               {currentVideo.title}
             </h1>
-            <PublishedStatusBadge />
           </div>
         </div>
 

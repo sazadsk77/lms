@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/DataDisplay';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { useStudentIdentity } from '@/features/student/hooks/useStudentLearningQueries';
+import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
+import { cn } from '@/utils/cn';
 import {
   TimetableDailySchedule,
   TimetableWeeklyMatrix,
@@ -16,6 +18,7 @@ type ViewMode = 'weekly' | 'daily';
 
 export function StudentTimetablePage() {
   const identity = useStudentIdentity();
+  const { theme } = useStudentTheme();
   const timetableQuery = useStudentTimetableQuery({ enabled: Boolean(identity) });
   const [viewMode, setViewMode] = useState<ViewMode>('weekly');
   const [selectedDay, setSelectedDay] = useState<TimetableDay>('Monday');
@@ -36,15 +39,17 @@ export function StudentTimetablePage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">My Timetable</h1>
+            <h1 className={cn('tracking-tight text-foreground', theme.headingScaleClass)}>
+              My Timetable
+            </h1>
             {identity.className || identity.sectionName ? (
-              <Badge variant="secondary">
+              <Badge variant="outline" className={theme.badgeAccentClass}>
                 {[identity.className, identity.sectionName].filter(Boolean).join(' — ')}
               </Badge>
             ) : null}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Read-only weekly and daily class schedule for your authenticated student profile.
+            Your weekly and daily class schedule.
           </p>
         </div>
 
@@ -96,6 +101,12 @@ export function StudentTimetablePage() {
           icon={<CalendarDays className="h-8 w-8 text-muted-foreground" />}
           title="Timetable Unavailable"
           description="Your school or class timetable has not been configured yet."
+        />
+      ) : timetable.entries.length === 0 ? (
+        <EmptyState
+          icon={<CalendarDays className="h-8 w-8 text-muted-foreground" />}
+          title="No Classes Scheduled Yet"
+          description="Your timetable is set up, and class periods will appear here once assigned."
         />
       ) : viewMode === 'weekly' ? (
         <TimetableWeeklyMatrix

@@ -220,3 +220,59 @@
 - `npm run test:e2e` (against `npm run preview -- --host 127.0.0.1 --port 4173`) -> `26/26` Playwright Chromium tests passed (`41.6s`)
 - `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
 - `P17-T17` live backend verification & `P17-T25` public deployment -> `BLOCKED`
+
+## BUG-001 Regression Verification — 2026-12-16 19:25 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0`
+- `npx vitest run --coverage --testTimeout=15000` -> `18/18` files, `98/98` tests passed; coverage: `68.76%` statements, `55.84%` branches, `62.51%` functions, `71.81%` lines
+- `npm run build` -> exit `0` (`6.54s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## Subject Management API Audit Verification — 2026-12-16 19:45 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0`
+- `npx vitest run --coverage --testTimeout=20000` -> `19/19` files, `100/100` tests passed; coverage: `68.93%` statements, `56.09%` branches, `62.92%` functions, `71.91%` lines
+- `npm run build` -> exit `0` (`9.43s`)
+- `npm run test:e2e` -> `26/26` Playwright Chromium tests passed (`21.4s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## BUG-002 Student Folder Access Verification — 2026-12-16 22:18 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0`
+- `npx vitest run --coverage --testTimeout=20000` -> `19/19` files, `101/101` tests passed; coverage: `68.92%` statements, `56.22%` branches, `62.91%` functions, `71.86%` lines
+- `npm run build` -> exit `0` (`10.00s`)
+- `npm run test:e2e` -> `26/26` Playwright Chromium tests passed (`21.9s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## STUDENT-UI-001 Adaptive Student Portal Verification — 2026-12-16 22:47 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0` (`0` errors, `1` fast-refresh warning in `StudentThemeProvider.tsx`)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` -> `20/20` files, `106/106` tests passed; coverage: `68.71%` statements, `55.76%` branches, `62.76%` functions, `71.57%` lines
+- `npm run build` -> exit `0` (`9.19s`)
+- `npx playwright test --workers=3` -> `31/31` Playwright Chromium tests passed (`22.1s`), capturing 10 screenshots in `docs/screenshots/student-themes/`
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## STUDENT-UI-002 Visual Refinement Verification — 2026-12-16 23:08 +05:30
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0` (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` -> `20/20` files, `106/106` tests passed; coverage: `68.77%` statements, `55.80%` branches, `62.90%` functions, `71.64%` lines
+- `npm run build` -> exit `0` (`6.32s`)
+- `npx playwright test --workers=3` -> `31/31` Playwright Chromium tests passed (`19.2s`), capturing 20 screenshots in `docs/screenshots/student-themes/`
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## RECOVERY-001 Workspace Verification (C:\Projects\lms) — 2026-12-17 16:15 +05:30
+- `git fsck --full` -> clean
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0` (`0` errors, `0` warnings)
+- `npm run build` -> exit `0` (`6.79s`)
+- `npx playwright test --workers=3` -> `31/31` Chromium tests passed (`58.7s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## RECOVERY-002 Launcher & Baseline Verification (C:\Projects\lms) — 2026-12-17 16:30 +05:30
+- Launcher test: `start-website.ps1` detected existing port `4173` conflict cleanly; after stopping prior daemon, started Vite preview (`PID 24736`, `HTTP 200`), and `stop-website.ps1` stopped only `PID 24736`.

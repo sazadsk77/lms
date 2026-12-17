@@ -56,3 +56,42 @@
 - **Context**: Antigravity individual quota was reached after completing Phase 15 contracts, services, capabilities, hooks, pages, routes, and navigation.
 - **Impact**: Phase 15 unit/browser tests, verification suite, and Git checkpoint remained pending.
 - **Resolution**: Resumed at `2026-12-14 14:27 +05:30`, reconciled `git status` against `PHASE_15.md`, preserved all valid uncommitted files, and continued to testing and verification.
+
+
+---
+
+## BUG-001: School Admin & Student Timetable Configuration / Loading Discrepancy
+- **Date**: `2026-12-16 19:25 +05:30`
+- **Affected Files**: `src/api/contracts/timetable.ts`, `src/features/timetable/hooks/useTimetableQueries.ts`, `src/features/admin/AdminTimetablePage.tsx`
+- **Root Cause**:
+  1. `parseTimetableResponse` did not unwrap nested `root.data` object envelopes or recognize config aliases (`periods_per_day`, `total_periods`, `period_count`, `timetable_config`, `school_config`, `same_for_all`, `all_days`), nor did it derive `numPeriods` from valid `entries` when `config.num_periods` was omitted.
+  2. `AdminTimetablePage.tsx` hid the `Configure Timetable` button and `TimetableConfigurationDialog` unless `timetableQuery.data` was already loaded (preventing initial configuration before a class/section response returned).
+  3. `useStudentTimetableQuery` previously omitted `class_id` and `section_id` from `GET /timetable.php`.
+- **Resolution**: Added `data` envelope unwrapping and config alias/entry period inference in `timetable.ts`, enabled `Configure Timetable` whenever `capabilities.canSaveConfig && !timetableQuery.isError`, and forwarded `class_id`/`section_id` in `useStudentTimetableQuery`.
+- **Verification**: `98/98` Vitest unit tests, `26/26` Playwright browser tests, `npm run build` (`6.54s`), `npm audit` (`0` vulns). Live backend verification remains `BLOCKED` pending non-production credentials.
+
+---
+
+## BUG-002: Student Folder Access Validation Error ("Folder Access Denied" / "Permission granted")
+- **Date**: `2026-12-16 22:18 +05:30`
+- **Affected Files**: `src/api/contracts/access.ts`, `src/api/services/accessService.ts`, `src/features/student/pages/StudentFolderPage.tsx`, `src/features/student/pages/StudentVideoLearningPage.tsx`
+- **Root Cause**: `parseAccessValidationResponse` only accepted `allowed === true`, `access === true || 1`, `has_access === true`, and `status === 'allowed'`. When `/ac.php` returned HTTP 200 with `message: "Permission granted"` alongside `Success: true` / `success: true`, `allowed: 1`, `permission`, `granted`, or `data` nesting, `parseAccessValidationResponse` evaluated `allowed: false` while forwarding `message` as `reason`, causing `"Folder Access Denied"` with `"Permission granted"`.
+- **Resolution**: Extended `parseAccessValidationResponse` to unwrap `root.data`, accept documented structured permission indicators (`true`, `1`, `'1'`, `'true'`, `'allowed'`, `'granted'`, `permission`, `granted`, `status: 'ok'`, and `success`/`Success: true` when no explicit denial field is present), and keep contradictory or message-only responses fail-closed (`allowed: false`). Updated `accessService.ts` (`toFailedAccessResult`), `StudentFolderPage.tsx`, and `StudentVideoLearningPage.tsx` to distinguish `isError: true` (network/timeout/5xx -> retryable `ErrorState`) from `403` / `BUSINESS_ERROR` (`isError: false` -> Access Denied).
+- **Verification**: `19/19` Vitest unit files (`101/101` tests, `68.92%` stmts / `71.86%` lines), `26/26` Playwright browser tests (`21.9s`), `npm run build` (`10.00s`), `npm audit` (`0` vulns). Live backend verification remains `BLOCKED` pending non-production credentials.
+
+---
+
+## RECOVERY-001: Emergency Workspace Recovery (`C:\Projects\lms`)
+- **Date**: `2026-12-17 16:15 +05:30`
+- **Suspected Cause**: Active OneDrive sync (`OneDrive.exe`) in `C:\Users\roush\OneDrive\Desktop\lms` removed top-level files, `.git/refs/heads/main`, `.git/objects/pack/`, and loose Git objects while leaving subdirectories (`src/`, `tests/`, `docs/`) partially intact.
+- **Original Workspace**: Preserved untouched at `C:\Users\roush\OneDrive\Desktop\lms`; timestamped non-destructive backup created at `C:\Projects\lms-recovery-20261217-1608` (`400` files, `6.98 MB`, `0` failures).
+- **Recovery Source**: Combined GitHub remote `https://github.com/sazadsk77/lms.git` (clean history through `9fc1652`, plus `AGENTS.md`/`.agent` restored from `9fc1652`), all surviving `src/`, `tests/`, and `docs/` files from `C:\Projects\lms-recovery-20261217-1608` (including `STUDENT-UI-001`, `STUDENT-UI-002`, and `SubjectsPage.tsx`), and surgical re-restoration of `access.ts`, `accessService.ts`, `timetable.ts`, `AdminRoutes.tsx`, `navigation.ts`, `CatalogComponents.tsx`, and `AdminTimetablePage.tsx`.
+- **Missing Unrecoverable Items**: Untracked local launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/`) and intermediate Git commit objects (`15e81e6`, `ef0e756`, `d778f8d`, `1e011a2`, `2827bc5` not yet pushed to GitHub).
+- **Resolution**: Healthy workspace restored at `C:\Projects\lms` outside OneDrive; `git fsck --full` clean, `npm ci` (`0` vulns), `106/106` Vitest, `31/31` Playwright, `npm run build` (`6.79s`). `ACADEMIC-UI-001` remains `BLOCKED` pending explicit approval to resume.
+
+---
+
+## RECOVERY-002: Secured Recovered Baseline (`C:\Projects\lms`)
+- **Date**: `2026-12-17 16:30 +05:30`
+- **Historical Lost Commit Hashes (not present as Git objects)**: `15e81e6`, `ef0e756`, `d778f8d`, `1e011a2`, `2827bc5`.
+- **Actions**: Recreated safe relative-path launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, `scripts/stop-website.ps1`) with `.run/` ignored in `.gitignore`, verified local start/stop & port-conflict safety, and prepared clean Git baseline commit + external Git bundle backup.

@@ -120,6 +120,7 @@ export interface VideoPresentationProps {
   title: string;
   sourceLabel?: string;
   status: 'draft' | 'published' | 'unknown';
+  hideStatusBadge?: boolean;
   thumbnailUrl?: string | null;
   onPlay?: () => void;
   actions?: ReactNode;
@@ -129,6 +130,7 @@ export function VideoCard({
   title,
   sourceLabel = 'Video URL',
   status,
+  hideStatusBadge = false,
   thumbnailUrl,
   onPlay,
   actions,
@@ -162,16 +164,18 @@ export function VideoCard({
       <CardContent className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="truncate text-sm font-semibold text-foreground">{title}</div>
-          <div className="flex flex-wrap items-center gap-2">
-            {status === 'published' ? (
-              <PublishedStatusBadge />
-            ) : status === 'draft' ? (
-              <DraftStatusBadge />
-            ) : (
-              <UnknownStatusBadge />
-            )}
-            <span className="text-xs text-muted-foreground">{sourceLabel}</span>
-          </div>
+          {!hideStatusBadge ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {status === 'published' ? (
+                <PublishedStatusBadge />
+              ) : status === 'draft' ? (
+                <DraftStatusBadge />
+              ) : (
+                <UnknownStatusBadge />
+              )}
+              <span className="text-xs text-muted-foreground">{sourceLabel}</span>
+            </div>
+          ) : null}
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}
       </CardContent>
@@ -183,6 +187,7 @@ export function VideoListItem({
   title,
   sourceLabel = 'Video URL',
   status,
+  hideStatusBadge = false,
   onPlay,
   actions,
 }: VideoPresentationProps) {
@@ -195,16 +200,20 @@ export function VideoListItem({
       >
         <PlayCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <span className="truncate text-sm font-medium text-foreground">{title}</span>
-        <span className="hidden text-xs text-muted-foreground sm:inline">{sourceLabel}</span>
-        <span className="ml-auto shrink-0">
-          {status === 'published' ? (
-            <PublishedStatusBadge />
-          ) : status === 'draft' ? (
-            <DraftStatusBadge />
-          ) : (
-            <UnknownStatusBadge />
-          )}
-        </span>
+        {!hideStatusBadge ? (
+          <>
+            <span className="hidden text-xs text-muted-foreground sm:inline">{sourceLabel}</span>
+            <span className="ml-auto shrink-0">
+              {status === 'published' ? (
+                <PublishedStatusBadge />
+              ) : status === 'draft' ? (
+                <DraftStatusBadge />
+              ) : (
+                <UnknownStatusBadge />
+              )}
+            </span>
+          </>
+        ) : null}
       </button>
       {actions ? <div className="shrink-0">{actions}</div> : null}
     </div>

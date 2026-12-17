@@ -12,6 +12,7 @@ import {
   useAcademicClassesQuery,
   useAcademicSectionsQuery,
 } from '@/features/admin/academics/useAcademicQueries';
+import { useTeacherManagementQueries } from '@/features/admin/teachers/useTeacherQueries';
 import { evaluateTimetableCapabilities } from '@/features/timetable/capabilities';
 import { AssignTimetableSlotDialog } from '@/features/timetable/components/AssignTimetableSlotDialog';
 import { RemoveTimetableSlotDialog } from '@/features/timetable/components/RemoveTimetableSlotDialog';
@@ -107,6 +108,7 @@ export function AdminTimetablePage() {
     enabled: Boolean(validSchoolId && hasValidClassAndSection),
   });
 
+  const { teachersQuery } = useTeacherManagementQueries();
   const { assignSlot, removeSlot, saveConfig } = useTimetableMutations(validSchoolId);
 
   if (!validSchoolId || !capabilities.canReadTimetable) {
@@ -120,6 +122,10 @@ export function AdminTimetablePage() {
 
   const schoolLabel = `School #${validSchoolId}`;
   const timetable = timetableQuery.data;
+  const effectiveSubjects =
+    timetable && timetable.subjects.length > 0
+      ? timetable.subjects
+      : (teachersQuery.data?.subjects ?? []).map((s) => ({ id: s.id, name: s.name }));
 
   return (
     <div className="space-y-6">
@@ -146,7 +152,7 @@ export function AdminTimetablePage() {
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
             Refresh
           </Button>
-          {capabilities.canSaveConfig && timetable ? (
+          {capabilities.canSaveConfig && !timetableQuery.isError ? (
             <Button type="button" variant="primary" size="sm" onClick={() => setConfigOpen(true)}>
               <Settings2 className="mr-1.5 h-3.5 w-3.5" />
               Configure Timetable
@@ -365,12 +371,21 @@ export function AdminTimetablePage() {
         </div>
       ) : null}
 
-      {timetable && validSchoolId ? (
+      {validSchoolId ? (
         <TimetableConfigurationDialog
           open={configOpen}
           onOpenChange={setConfigOpen}
           schoolId={validSchoolId}
-          currentConfig={timetable.config}
+          currentConfig={
+            timetable?.config ?? {
+              schoolId: validSchoolId,
+              isConfigured: false,
+              numPeriods: 6,
+              sameForAllDays: false,
+              days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+              periods: [],
+            }
+          }
           isSubmitting={saveConfig.isPending}
           onRefreshState={() => void timetableQuery.refetch()}
           onSaveConfig={async (payload) => {
@@ -399,7 +414,7 @@ export function AdminTimetablePage() {
           periodNo={assignTarget.periodNo}
           numPeriods={timetable.config.numPeriods}
           defaultSameForAllDays={timetable.config.sameForAllDays ?? false}
-          subjects={timetable.subjects}
+          subjects={effectiveSubjects}
           isSubmitting={assignSlot.isPending}
           onAssignSlot={async (payload) => {
             const res = await assignSlot.mutateAsync(payload);

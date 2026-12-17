@@ -143,6 +143,40 @@ describe('Phase 14 Timetable Contracts & Normalization', () => {
     expect(badConfig.validationIssues[0]).toMatch(/invalid num_periods/i);
   });
 
+  it('derives period count from entries when config.num_periods is omitted', () => {
+    const parsed = parseTimetableResponse({
+      school_id: 7,
+      entries: [
+        {
+          id: 11,
+          day_of_week: 'Monday',
+          period_no: 4,
+          subject_id: 10,
+          subject_name: 'Physics',
+        },
+      ],
+    });
+    expect(parsed.config.isConfigured).toBe(true);
+    expect(parsed.config.numPeriods).toBe(4);
+    expect(parsed.entries).toHaveLength(1);
+  });
+
+  it('unwraps nested data envelope and periods_per_day config aliases (BUG-001)', () => {
+    const parsed = parseTimetableResponse({
+      success: true,
+      data: {
+        school_id: 7,
+        config: { periods_per_day: 6, same_for_all_days: true },
+        subjects: [{ subject_id: 10, subject_name: 'Mathematics' }],
+        entries: [],
+      },
+    });
+    expect(parsed.config.isConfigured).toBe(true);
+    expect(parsed.config.numPeriods).toBe(6);
+    expect(parsed.config.sameForAllDays).toBe(true);
+    expect(parsed.subjects).toHaveLength(1);
+  });
+
   it('distinguishes bookedCount 0 from missing in available_teachers response', () => {
     const res = parseAvailableTeachersResponse({
       available_teachers: [{ teacher_id: 5, name: 'Mr. Das', sct_id: 'T05' }],

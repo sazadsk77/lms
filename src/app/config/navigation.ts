@@ -83,6 +83,13 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       implemented: true,
     },
     {
+      id: 'admin-subjects',
+      label: 'Subjects',
+      to: '/admin/subjects',
+      icon: BookOpen,
+      implemented: true,
+    },
+    {
       id: 'admin-content',
       label: 'Content Library',
       to: '/admin/content',

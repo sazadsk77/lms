@@ -1,5 +1,6 @@
 import type { AxiosInstance } from 'axios';
 import { apiClient } from '@/api/client/axiosClient';
+import { normalizeApiError } from '@/api/client/errorNormalizer';
 import {
   parseAccessValidationResponse,
   type AccessValidationResult,
@@ -8,6 +9,26 @@ import {
   type ValidateAccessParams,
 } from '@/api/contracts/access';
 import { API_ENDPOINTS } from '@/api/contracts/endpoints';
+
+function toFailedAccessResult(err: unknown): AccessValidationResult {
+  const normalized = normalizeApiError(err);
+  if (
+    normalized.status === 403 ||
+    normalized.code === 'FORBIDDEN' ||
+    normalized.code === 'BUSINESS_ERROR'
+  ) {
+    return {
+      allowed: false,
+      reason: normalized.message || 'Access denied for this folder.',
+      isError: false,
+    };
+  }
+  return {
+    allowed: false,
+    reason: normalized.message || 'Unable to verify folder access.',
+    isError: true,
+  };
+}
 
 export function createAccessService(client: AxiosInstance = apiClient) {
   async function grantStudentAccess(payload: StudentAccessPayload): Promise<unknown> {
@@ -36,8 +57,8 @@ export function createAccessService(client: AxiosInstance = apiClient) {
         ...(signal ? { signal } : {}),
       });
       return parseAccessValidationResponse(response.data);
-    } catch {
-      return { allowed: false, reason: 'Access validation failed or denied.' };
+    } catch (err) {
+      return toFailedAccessResult(err);
     }
   }
 
@@ -52,8 +73,8 @@ export function createAccessService(client: AxiosInstance = apiClient) {
         ...(signal ? [{ signal }] : []),
       );
       return parseAccessValidationResponse(response.data);
-    } catch {
-      return { allowed: false, reason: 'Access validation failed or denied.' };
+    } catch (err) {
+      return toFailedAccessResult(err);
     }
   }
 
