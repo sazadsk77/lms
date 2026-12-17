@@ -388,3 +388,13 @@
 - `npm run build`: **PASSED** (`dist/` rebuilt)
 - `npx playwright test --workers=2`: **PASSED** (`41/41` tests in `32.1s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+---
+
+## `2026-12-17` — `TEACHER-UI-003` Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`22/22` test files, `117/117` tests)
+- `npm run build`: **PASSED** (`dist/` rebuilt)
+- `npx playwright test --workers=2`: **PASSED** (`41/41` tests in `33.1s`, fail-closed API mocks)

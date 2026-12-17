@@ -436,4 +436,66 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
     renderWithRouter(<TeacherClassesPage />);
     expect(screen.getByText('No classes assigned')).toBeInTheDocument();
   });
+
+  it('TEACHER-UI-003: hides redundant numeric className subtitles in TeacherContentPage Grid and List views', () => {
+    mockTeacherAuth();
+    vi.spyOn(TeacherQueries, 'useTeacherProfileQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: mockTeacherUser,
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherProfileQuery>);
+
+    vi.spyOn(TeacherQueries, 'useTeacherCatalogTreeQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: {
+        folderId: 0,
+        breadcrumbs: [],
+        malformedError: null,
+        folders: [
+          {
+            id: 1,
+            name: 'Class 1',
+            parentFolderId: 0,
+            owner: 'Superadmin',
+            schoolId: null,
+            classId: 1,
+            className: '1',
+            sectionId: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+          {
+            id: 101,
+            name: 'Class 6 Mathematics',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 10,
+            className: '10',
+            sectionId: 1,
+            teacherId: 12,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+        ],
+        videos: [],
+      },
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherCatalogTreeQuery>);
+
+    renderWithRouter(<TeacherContentPage />);
+    expect(screen.getByText('Class 6 Mathematics')).toBeInTheDocument();
+    expect(screen.queryByText('10')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'List view' }));
+    expect(screen.getByText('Class 6 Mathematics')).toBeInTheDocument();
+    expect(screen.queryByText('10')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shared Library' }));
+    expect(screen.getByText('Class 1')).toBeInTheDocument();
+    expect(screen.queryByText('1')).not.toBeInTheDocument();
+  });
 });

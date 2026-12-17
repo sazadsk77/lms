@@ -24,7 +24,7 @@
     "TEACHER-ASSIGNMENT-001 Admin Class-Section Assignment CRUD (GAP-013): BLOCKED until backend implements teacher_class_assignments endpoints (docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "TEACHER-ASSIGNMENT-001 VERIFIED locally in C:\\Projects\\lms (audited assignment APIs & documented GAP-013 in docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md, hardened section-level isTeacherWritableFolder & dynamic focus/reconnect/mount revalidation; 116/116 Vitest, 41/41 Playwright, 0 lint warnings, 0 audit vulns)",
+  "last_completed_action": "TEACHER-UI-003 VERIFIED locally in C:\\Projects\\lms (removed redundant numeric folder subtitles in Teacher Portal My Content & Shared Library Grid/List views via FolderExplorer hideFolderSubtitle prop; 117/117 Vitest, 41/41 Playwright, 0 lint warnings, dist/ rebuilt)",
   "next_action": "Review docs/TEACHER_ASSIGNMENT_001_REPORT.md and docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md before authorizing backend changes or GitHub push",
   "last_modified_files": [
     ".gitignore",
@@ -46,6 +46,6 @@
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (116/116 vitest, 41/41 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend, GAP-009, GAP-010, GAP-011, GAP-012, and GAP-013 BLOCKED",
-  "git_commit": "feat: enforce strict teacher class-section authorization and dynamic revalidation (TEACHER-ASSIGNMENT-001)",
-  "updated_at": "2026-12-17T22:30:00+05:30"
+  "git_commit": "style: remove redundant numeric folder identifiers in teacher content (TEACHER-UI-003)",
+  "updated_at": "2026-12-17T23:02:00+05:30"
 }

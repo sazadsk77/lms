@@ -2731,35 +2731,59 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
 
       if (url.includes('action=get_tree')) {
         const isRoot = url.includes('folder_id=0');
+        const isShared = url.includes('owner=Superadmin');
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
           body: JSON.stringify(
-            isRoot
+            isShared
               ? {
                   folder_id: 0,
-                  folder_name: 'Root',
+                  folder_name: 'Shared Library',
                   path: [],
                   folders: [
                     {
-                      folder_id: 101,
-                      name: 'Class 6 Mathematics',
+                      folder_id: 1,
+                      name: 'Class 1',
+                      class: '1',
                       parent_id: 0,
-                      teacher_id: 12,
-                      class_id: 10,
-                      section_id: 1,
-                      school_id: 2,
+                      owner: 'Superadmin',
+                    },
+                    {
+                      folder_id: 2,
+                      name: 'Class 2',
+                      class: '2',
+                      parent_id: 0,
+                      owner: 'Superadmin',
                     },
                   ],
                   videos: [],
                 }
-              : {
-                  folder_id: 101,
-                  folder_name: 'Class 6 Mathematics',
-                  path: [{ folder_id: 101, name: 'Class 6 Mathematics' }],
-                  folders: [],
-                  videos: videosState,
-                },
+              : isRoot
+                ? {
+                    folder_id: 0,
+                    folder_name: 'Root',
+                    path: [],
+                    folders: [
+                      {
+                        folder_id: 101,
+                        name: 'Class 6 Mathematics',
+                        parent_id: 0,
+                        teacher_id: 12,
+                        class_id: 10,
+                        section_id: 1,
+                        school_id: 2,
+                      },
+                    ],
+                    videos: [],
+                  }
+                : {
+                    folder_id: 101,
+                    folder_name: 'Class 6 Mathematics',
+                    path: [{ folder_id: 101, name: 'Class 6 Mathematics' }],
+                    folders: [],
+                    videos: videosState,
+                  },
           ),
         });
         return;
@@ -2884,6 +2908,15 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
 
     await teacherNav.getByRole('link', { name: 'My Content', exact: true }).click();
     await expect(page).toHaveURL(/\/teacher\/content$/);
+    await page.getByRole('button', { name: 'Shared Library' }).click();
+    await expect(page.getByText('Class 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Class 2', { exact: true })).toBeVisible();
+    await expect(page.getByText('1', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('2', { exact: true })).toHaveCount(0);
+    await page.screenshot({
+      path: 'docs/screenshots/teacher-ui-001/after-shared-library-light.png',
+    });
+    await page.getByRole('button', { name: 'School Content' }).click();
     await page.getByRole('button', { name: 'Class 6 Mathematics', exact: true }).click();
     await page.getByRole('button', { name: /add video/i }).click();
     const dialog = page.getByRole('dialog');

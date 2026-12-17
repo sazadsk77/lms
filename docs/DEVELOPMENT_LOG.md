@@ -456,3 +456,11 @@
 - **Audit**: Confirmed `docs/api/openapi.json` has no School Admin teacher class-section assignment CRUD (`GAP-013`), so no fake button was added to `/admin/teachers` and `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`NOT IMPLEMENTED`) was created.
 - **Hardening**: Added `sectionId` parsing in `src/api/contracts/catalog.ts`; hardened `isTeacherWritableFolder` in `useTeacherQueries.ts` to require active matching `(classId, sectionId)` in `identity.assignedClasses` (preventing folder ownership alone or class-only match from authorizing other sections); added dynamic revalidation (`refetchOnMount: 'always'`, `refetchOnWindowFocus`, `refetchOnReconnect`, `60s` foreground interval); updated `TeacherClassesPage.tsx` (`No classes assigned`).
 - **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `116/116` tests; `71.22%` stmts / `74.23%` lines), `vite build` (`dist/` rebuilt), `playwright` (`41/41` passed in `32.1s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+---
+
+### `2026-12-17` — `TEACHER-UI-003` Remove Redundant Folder Identifiers (`C:\Projects\lms`)
+- **Root Cause**: `FolderExplorer.tsx` rendered `folder.className` (`"1"`, `"2"`, `"3"`, `"4"`) as `subtitle` beside folder names in Grid and List views.
+- **Fix**: Added `hideFolderSubtitle?: boolean` (default `false`) to `FolderExplorer.tsx` and enabled it in `TeacherContentPage.tsx` (hiding redundant numeric subtitles in both School Content and Shared Library, Grid and List views, including nested folders, without affecting Admin or Superadmin portals).
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `117/117` tests), `vite build` (`dist/` rebuilt), `playwright` (`41/41` passed in `33.1s`).
+- **Screenshot**: `docs/screenshots/teacher-ui-001/after-shared-library-light.png`.

@@ -56,6 +56,7 @@ export interface FolderExplorerProps {
   owner: string | null;
   capabilities: CatalogCapabilities;
   onManageFolderAccess?: (folder: CatalogFolderItem) => void;
+  hideFolderSubtitle?: boolean;
 }
 
 export function FolderExplorer({
@@ -71,6 +72,7 @@ export function FolderExplorer({
   owner,
   capabilities,
   onManageFolderAccess,
+  hideFolderSubtitle = false,
 }: FolderExplorerProps) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
@@ -321,7 +323,9 @@ export function FolderExplorer({
                   <FolderCard
                     key={folder.id}
                     name={folder.name}
-                    {...(folder.className ? { subtitle: folder.className } : {})}
+                    {...(!hideFolderSubtitle && folder.className
+                      ? { subtitle: folder.className }
+                      : {})}
                     {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
                     onOpen={() => onOpenFolder(folder)}
                     actions={renderFolderActions(folder)}
@@ -334,7 +338,9 @@ export function FolderExplorer({
                   <FolderListItem
                     key={folder.id}
                     name={folder.name}
-                    {...(folder.className ? { subtitle: folder.className } : {})}
+                    {...(!hideFolderSubtitle && folder.className
+                      ? { subtitle: folder.className }
+                      : {})}
                     {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
                     onOpen={() => onOpenFolder(folder)}
                     actions={renderFolderActions(folder)}

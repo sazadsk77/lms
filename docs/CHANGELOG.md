@@ -184,3 +184,6 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-17` — `TEACHER-ASSIGNMENT-001` Class-Section Authorization & Dynamic Revalidation
 - **Hardened**: Added `sectionId` to `CatalogFolderItem` (`catalog.ts`), enforced strict `(classId, sectionId)` matching in `isTeacherWritableFolder`, derived Teacher class lists strictly from `GET /api/auth/me.php`, and enabled dynamic mount/focus/reconnect revalidation in `useTeacherQueries.ts`.
 - **Documented**: Created `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`NOT IMPLEMENTED`, `GAP-013`) and `docs/TEACHER_ASSIGNMENT_001_REPORT.md`.
+
+### `2026-12-17` — `TEACHER-UI-003` Teacher Content Folder Subtitle Cleanup
+- **Fixed**: Added `hideFolderSubtitle` to `FolderExplorer.tsx` and enabled it in `TeacherContentPage.tsx` to remove redundant numeric `className` subtitles (`1`, `2`, `3`, `4`) in Teacher Content & Shared Library Grid/List views while preserving internal IDs and Admin/Superadmin behavior.

@@ -135,6 +135,7 @@ export function TeacherContentPage() {
         schoolId={identity.schoolId}
         owner={activeOwner}
         capabilities={capabilities}
+        hideFolderSubtitle
       />
     </div>
   );

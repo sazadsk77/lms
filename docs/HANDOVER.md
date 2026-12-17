@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `TEACHER-ASSIGNMENT-001` is committed locally in `C:\Projects\lms` (`116/116` Vitest, `41/41` Playwright). Review `docs/TEACHER_ASSIGNMENT_001_REPORT.md` and `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`GAP-013`) before authorizing backend changes or GitHub push.
+- **Exact Next Action**: `TEACHER-UI-003` is committed locally in `C:\Projects\lms` (`117/117` Vitest, `41/41` Playwright). Review `docs/screenshots/teacher-ui-001/after-shared-library-light.png` before authorizing GitHub push.
