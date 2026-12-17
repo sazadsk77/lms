@@ -56,8 +56,7 @@ export function AdminTeacherPreview({
                 <div className="min-w-0">
                   <div className="truncate font-medium text-foreground">{teacher.name}</div>
                   <div className="truncate text-xs text-muted-foreground">
-                    {[teacher.subjectName, teacher.qualification].filter(Boolean).join(' • ') ||
-                      'Details not reported'}
+                    {teacher.qualification ?? 'Details not reported'}
                   </div>
                 </div>
                 {teacher.sctId ? (

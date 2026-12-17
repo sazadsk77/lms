@@ -106,3 +106,8 @@
 - **Date**: `2026-12-17`
 - **Decision**: Moved active workspace outside OneDrive to `C:\Projects\lms` and pushed verified baseline `adbc34d` to `https://github.com/sazadsk77/lms.git` (`main`, `visibility: public`) after explicit user authorization and full secret/JWT/PII verification.
 - **Rationale**: Prevents OneDrive file-eviction corruption while preserving remote Git backup prior to resuming `ACADEMIC-UI-001`.
+
+## DEC-016: ACADEMIC-UI-001 Academic Subject UI Removal & Mandatory Backend Retention (`2026-12-17`)
+- **Date**: `2026-12-17`
+- **Decision**: Removed `/admin/subjects` (`SubjectsPage.tsx`), `Subjects` sidebar navigation, teacher directory subject column/filter, `TeacherDetailsDialog` subject row, and `AdminTeacherPreview` subject label while retaining mandatory `subject_id` in `TeacherOnboardingDialog` and `AssignTimetableSlotDialog` (`POST /onboard_teacher.php`, `GET /timetable.php?action=available_teachers`, `POST /timetable.php`).
+- **Rationale**: Eliminates redundant academic subject management UI without breaking backend API validation or fabricating subject IDs. Complete subject-free allocation is documented in `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` and marked `BLOCKED` on backend updates.

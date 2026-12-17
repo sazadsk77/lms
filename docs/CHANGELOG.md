@@ -137,3 +137,10 @@ All notable project milestones and changes will be documented in this file.
 ## [RECOVERY-003] — 2026-12-17
 ### Verified & Backed Up
 - Pushed verified recovery baseline (`adbc34d`) to `https://github.com/sazadsk77/lms.git` (`main`) after full security scan and explicit user authorization for public repository visibility; queued `ACADEMIC-UI-001` as the next pending enhancement.
+
+## [ACADEMIC-UI-001] — 2026-12-17
+### Removed
+- `/admin/subjects` (`SubjectsPage.tsx`), `Subjects` sidebar navigation (`navigation.ts`), teacher directory `Filter by Subject` dropdown and `Subject` column (`TeacherManagementPage.tsx`), `Subject` row in `TeacherDetailsDialog.tsx`, and subject label in `AdminTeacherPreview.tsx`.
+
+### Added
+- `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` (`GAP-009`) detailing backend changes required for complete subject-free teacher onboarding and timetable allocation; `tests/unit/academicCleanup.test.tsx`.

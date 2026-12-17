@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-RECOVERY-003 is `COMPLETED`: `adbc34d` pushed to `https://github.com/sazadsk77/lms.git` (`main`, public visibility explicitly approved by user) and backed up in `C:\Projects\lms-recovery-20261217-1635.bundle`. Active workspace: `C:\Projects\lms`. Next pending enhancement: `ACADEMIC-UI-001` (awaiting user approval to begin). Live backend verification (`P04-T16`–`P17-T17`) and permanent deployment (`P17-T25`) remain `BLOCKED`.
+ACADEMIC-UI-001 frontend cleanup is `VERIFIED` in `C:\Projects\lms` (`107/107` Vitest, `31/31` Playwright, `0` lint warnings, `0` audit vulns). Complete subject-free teacher/timetable allocation remains `BLOCKED` on backend `subject_id` requirements (`docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md`). Live backend verification (`P04-T16`–`P17-T17`) and permanent deployment (`P17-T25`) remain `BLOCKED`. Do not push without separate authorization.

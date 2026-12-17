@@ -97,3 +97,9 @@
 - **Proposed Resolution**: Expose a read-only `/admin/subjects` directory showing real API subjects and associated teachers with navigation to `/admin/teachers` and `/admin/timetable`; document CRUD/reassignment as `DEFERRED`.
 - **Affected Phases**: Phase 08, Phase 09, Phase 14.
 - **Frontend Can Continue?**: Yes (read-only subject directory + existing teacher onboarding and timetable integration).
+
+### `GAP-009` — Mandatory `subject_id` Blocking Complete Subject-Free Allocation (`ACADEMIC-UI-001`)
+- **Affected Feature**: Subject-free teacher onboarding and subject-free timetable slot assignment.
+- **Supporting Evidence**: `docs/api/openapi.json` requires `subject_id` in `POST /onboard_teacher.php`, `GET /timetable.php?action=available_teachers`, and `POST /timetable.php`, and enforces teacher-subject specialization.
+- **Severity**: `MEDIUM` (blocks complete `subject_id` removal from onboarding/assignment dialogs; frontend cleanup `/admin/subjects` removal & teacher directory simplification completed).
+- **Proposed Resolution**: See `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` for required optional/nullable `subject_id` backend updates.

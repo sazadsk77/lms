@@ -276,3 +276,13 @@
 
 ## RECOVERY-002 Launcher & Baseline Verification (C:\Projects\lms) — 2026-12-17 16:30 +05:30
 - Launcher test: `start-website.ps1` detected existing port `4173` conflict cleanly; after stopping prior daemon, started Vite preview (`PID 24736`, `HTTP 200`), and `stop-website.ps1` stopped only `PID 24736`.
+
+## ACADEMIC-UI-001 Verification (C:\Projects\lms) — 2026-12-17 17:22 +05:30
+- `git fsck --full --no-progress` -> exit `0`
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0` (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` -> `20/20` files, `107/107` tests passed; coverage: `68.58%` statements, `55.46%` branches, `62.51%` functions, `71.52%` lines
+- `npm run build` -> exit `0`
+- `npx playwright test --workers=3` -> `31/31` Chromium tests passed (`45.4s`)
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
