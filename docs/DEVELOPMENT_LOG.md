@@ -420,3 +420,11 @@
 - **Action**: Audited `docs/api/openapi.json` (`01-authentication.md`), `AuthContext.tsx`, `tokenProvider.ts`, `authService.ts`, `axiosClient.ts`, and `ProtectedRoute.tsx`. Confirmed the backend only returns a 7-day HS256 JWT in `POST /api/auth/login.php` JSON and does not support `HttpOnly` cookies, refresh tokens, session renewal, or server-side logout/revocation.
 - **Outcome**: **`BLOCKED` at Backend Approval Gate** (`GAP-010`). Retained compliant in-memory JWT storage (`tokenRef`) with zero `localStorage`/`sessionStorage`/plaintext cookie token storage. Created `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` and `docs/AUTH_SESSION_001_REPORT.md`.
 - **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `110/110` tests; `69.66%` stmts / `72.61%` lines), `vite build` (`2404` modules), `playwright` (`38/38` passed in `26.7s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+---
+
+### `2026-12-17` — `TEACHER-PORTAL-001` Dedicated Teacher Portal (`C:\Projects\lms`)
+- **Action**: Extended LMS v3 from 3 portals to 4 (`Superadmin`, `admin`, `teacher`, `student`; `parent` remains at `/unsupported-role`). Implemented `/teacher/dashboard`, `/teacher/classes`, `/teacher/classes/:classId`, `/teacher/students` (unavailable notice per `GAP-011`), `/teacher/timetable` (read-only), `/teacher/content` (School Content vs. read-only Shared Library, URL-based video add/edit/move, single MCQ CRUD + preview, `request_delete_folder` workflow), and `/teacher/profile` (read-only via `GET /api/auth/me.php`).
+- **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`22/22` files, `113/113` tests; `70.61%` stmts / `73.61%` lines), `vite build` (`5.25s`, `2414` modules), `playwright` (`39/39` passed in `35.6s` with `--workers=2`), `npm audit` & `npm audit --omit=dev` (`0`).
+- **Screenshots**: `docs/screenshots/teacher-portal/{dashboard-light,timetable-light,content-dark,content-mobile-dark}.png`.
+- **Status**: `VERIFIED` locally (mocked APIs); not pushed to GitHub. `GAP-009`, `GAP-010`, `GAP-011`, live backend verification, and permanent deployment remain `BLOCKED`/`PAUSED`.

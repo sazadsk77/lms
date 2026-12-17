@@ -8,6 +8,7 @@ import {
 export const ROLE_HOME_ROUTES: Record<SupportedPortalRole, string> = {
   Superadmin: '/superadmin/dashboard',
   admin: '/admin/dashboard',
+  teacher: '/teacher/dashboard',
   student: '/student/dashboard',
 };
 

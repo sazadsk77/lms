@@ -110,3 +110,9 @@
 - **Severity**: `HIGH` (blocks persistent session restoration under zero-web-storage-secret security policy).
 - **Proposed Resolution**: Implement `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` on the PHP backend (`HttpOnly`/`Secure`/`SameSite` cookies, rotating refresh tokens, credentialed CORS allowlist, CSRF protection, and server-side revocation).
 - **Frontend Can Continue?**: No for persistent sessions (`BLOCKED` at backend approval gate); existing in-memory session portal flows remain operational.
+
+### `GAP-011` — Missing Teacher-Scoped Student Directory API (`TEACHER-PORTAL-001`)
+- **Affected Feature**: `My Students` (`/teacher/students`) in the Teacher Portal.
+- **Supporting Evidence**: `GET /student_manage.php` is explicitly `Admin Only` (`DENIED` for `teacher`), and `GET /index.php?action=list_students` accepts only `school_id` without `class_id`/`section_id` teacher authorization and returns parent contact information.
+- **Severity**: `MEDIUM` (blocks `My Students` directory; Teacher Portal navigation omits `My Students` and `/teacher/students` displays an unavailable notice without calling Admin-only or school-wide student endpoints).
+- **Proposed Resolution**: Add a backend teacher-scoped student endpoint restricted to the teacher's assigned `class_id`/`section_id` pairs, returning only non-sensitive student fields.

@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `AUTH-SESSION-001` is `BLOCKED` at the backend approval gate (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`, `docs/AUTH_SESSION_001_REPORT.md`). Review backend cookie/refresh/logout requirements before authorizing backend changes or GitHub push.
+- **Exact Next Action**: `TEACHER-PORTAL-001` is committed locally in `C:\Projects\lms` (`113/113` Vitest, `39/39` Playwright). Review `docs/TEACHER_PORTAL_REPORT.md` and `docs/screenshots/teacher-portal/` before authorizing GitHub push or live staging verification.

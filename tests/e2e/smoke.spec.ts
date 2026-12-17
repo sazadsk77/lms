@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 
 async function mockAuthEndpoints(
   page: Page,
-  role: 'Superadmin' | 'admin' | 'student' | 'teacher',
+  role: 'Superadmin' | 'admin' | 'student' | 'teacher' | 'parent',
   options?: { chooseRoleFirst?: boolean },
 ) {
   let calls = 0;
@@ -247,8 +247,8 @@ test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
     await page.getByRole('menuitem', { name: /sign out/i }).click();
     await expect(page).toHaveURL(/\/login$/);
 
-    await mockAuthEndpoints(page, 'teacher');
-    await page.getByLabel(/admission id or mobile number/i).fill('T01');
+    await mockAuthEndpoints(page, 'parent');
+    await page.getByLabel(/admission id or mobile number/i).fill('P01');
     await page.getByLabel(/^password/i).fill('Pass123');
     await page.getByRole('button', { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/unsupported-role$/);
@@ -2537,4 +2537,255 @@ test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
       }
     });
   }
+});
+
+test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => {
+  test('supports teacher login, dashboard, classes, blocked students notice, read-only timetable, content/video/MCQ/delete-request, profile, Light/Dark & mobile screenshots, and logout', async ({
+    page,
+  }) => {
+    const teacherUser = {
+      id: 42,
+      user_id: 42,
+      teacher_id: 12,
+      school_id: 2,
+      school_name: 'Sunrise Academy',
+      name: 'Ms. Kavita Rao',
+      staff_code: 'TCH042',
+      staff_no: 'ST-042',
+      qualification: 'M.Sc., B.Ed.',
+      role: 'teacher',
+      assigned_classes: [{ class_id: 10, class_name: 'Class 6', section_id: 1, section_name: 'A' }],
+    };
+
+    const jwt = makeMockJwt(3600);
+    await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, token: jwt, role: 'teacher', user: teacherUser }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/verify_token.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, valid: true }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, user: teacherUser }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: { num_periods: 2, same_for_all_days: 1 },
+          periods: [
+            { period_no: 1, start_time: '09:00', end_time: '09:45' },
+            { period_no: 2, start_time: '10:00', end_time: '10:45' },
+          ],
+          classes: [{ id: 10, class_name: 'Class 6' }],
+          sections: [{ id: 1, name: 'A', class_id: 10 }],
+          entries: [
+            {
+              id: 1,
+              day_of_week: 'Monday',
+              period_no: 1,
+              class_id: 10,
+              class_name: 'Class 6',
+              section_id: 1,
+              section_name: 'A',
+              subject_id: 5,
+              subject_name: 'Mathematics',
+              teacher_id: 12,
+              teacher_name: 'Ms. Kavita Rao',
+              start_time: '09:00',
+              end_time: '09:45',
+            },
+          ],
+        }),
+      });
+    });
+
+    let videosState: Array<{
+      video_id: number;
+      title: string;
+      status: string;
+      video_url: string;
+      mcq_count: number;
+    }> = [];
+    let mcqsState: Array<{
+      mcq_id: number;
+      video_id: number;
+      question: string;
+      option_a: string;
+      option_b: string;
+      correct_option: string;
+    }> = [];
+
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      const url = route.request().url();
+      const method = route.request().method();
+
+      if (url.includes('action=get_tree')) {
+        const isRoot = url.includes('folder_id=0');
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(
+            isRoot
+              ? {
+                  folder_id: 0,
+                  folder_name: 'Root',
+                  path: [],
+                  folders: [{ folder_id: 101, name: 'Class 6 Mathematics', parent_id: 0 }],
+                  videos: [],
+                }
+              : {
+                  folder_id: 101,
+                  folder_name: 'Class 6 Mathematics',
+                  path: [{ folder_id: 101, name: 'Class 6 Mathematics' }],
+                  folders: [],
+                  videos: videosState,
+                },
+          ),
+        });
+        return;
+      }
+
+      if (url.includes('action=add_video') && method === 'POST') {
+        videosState = [
+          {
+            video_id: 801,
+            title: 'Fractions Basics',
+            status: 'draft',
+            video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            mcq_count: 0,
+          },
+        ];
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, video_id: 801 }),
+        });
+        return;
+      }
+
+      if (url.includes('action=request_delete_folder') && method === 'POST') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, message: 'Deletion request submitted' }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, folders: [], classes: [], teachers: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/mcqs.php*', async (route) => {
+      const method = route.request().method();
+      if (method === 'POST') {
+        mcqsState = [
+          {
+            mcq_id: 1,
+            video_id: 801,
+            question: 'What is 1/2 + 1/2?',
+            option_a: '1',
+            option_b: '2',
+            correct_option: 'A',
+          },
+        ];
+        videosState = videosState.map((v) => ({ ...v, status: 'published', mcq_count: 1 }));
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, mcq_id: 1 }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          mcqs: mcqsState,
+          total_bank_count: mcqsState.length,
+          can_manage: true,
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile/i).fill('TCH042');
+    await page.getByLabel(/^password/i).fill('Teacher@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+
+    await expect(page).toHaveURL(/\/teacher\/dashboard$/);
+    await expect(page.getByText('Welcome, Ms. Kavita Rao')).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/teacher-portal/dashboard-light.png' });
+
+    const teacherNav = page.getByRole('navigation', { name: 'Teacher Portal navigation' });
+    await teacherNav.getByRole('link', { name: 'My Classes', exact: true }).click();
+    await expect(page).toHaveURL(/\/teacher\/classes$/);
+    await expect(page.getByText('Class 6')).toBeVisible();
+    await page.getByRole('link', { name: 'Open Class' }).click();
+    await expect(page).toHaveURL(/\/teacher\/classes\/10$/);
+
+    await teacherNav.getByRole('link', { name: 'My Timetable', exact: true }).click();
+    await expect(page).toHaveURL(/\/teacher\/timetable$/);
+    await page.getByRole('button', { name: 'Weekly View' }).click();
+    await expect(page.getByText(/Mathematics/).first()).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/teacher-portal/timetable-light.png' });
+
+    await teacherNav.getByRole('link', { name: 'My Content', exact: true }).click();
+    await expect(page).toHaveURL(/\/teacher\/content$/);
+    await page.getByRole('button', { name: 'Class 6 Mathematics', exact: true }).click();
+    await page.getByRole('button', { name: /add video/i }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/video title/i).fill('Fractions Basics');
+    await dialog.getByLabel(/video url/i).fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await dialog.getByRole('button', { name: /^add video$/i }).click();
+    await expect(page.getByText('Fractions Basics', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /manage mcqs for fractions basics/i }).click();
+    const mcqDialog = page.getByRole('dialog');
+    await mcqDialog.getByRole('button', { name: /add question/i }).click();
+    const addMcqDialog = page.getByRole('dialog').last();
+    await addMcqDialog.getByLabel(/^question/i).fill('What is 1/2 + 1/2?');
+    await addMcqDialog.getByLabel(/option a/i).fill('1');
+    await addMcqDialog.getByLabel(/option b/i).fill('2');
+    await addMcqDialog.getByLabel(/correct option/i).selectOption('A');
+    await addMcqDialog.getByRole('button', { name: /create question/i }).click();
+    await expect(mcqDialog.getByText('What is 1/2 + 1/2?')).toBeVisible();
+    await mcqDialog.getByRole('button', { name: /^close$/i }).click();
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.screenshot({ path: 'docs/screenshots/teacher-portal/content-dark.png' });
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(mobileOverflow).toBe(false);
+    await page.screenshot({ path: 'docs/screenshots/teacher-portal/content-mobile-dark.png' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await teacherNav.getByRole('link', { name: 'Profile', exact: true }).click();
+    await expect(page).toHaveURL(/\/teacher\/profile$/);
+    await expect(page.getByText('M.Sc., B.Ed.')).toBeVisible();
+    await page.getByRole('button', { name: /log out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
 });

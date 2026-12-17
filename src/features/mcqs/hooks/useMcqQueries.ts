@@ -24,7 +24,7 @@ export function useMcqBankQuery(
     isAuthenticated &&
     enabledDialog &&
     videoId !== null &&
-    (role === 'Superadmin' || (role === 'admin' && schoolId !== null));
+    (role === 'Superadmin' || ((role === 'admin' || role === 'teacher') && schoolId !== null));
 
   return useQuery({
     queryKey: queryKeys.scoped(scope, 'mcq-bank', { videoId }),

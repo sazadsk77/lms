@@ -15,6 +15,14 @@ export type TimetableDay = (typeof TIMETABLE_DAYS)[number];
 
 export const TimetableDaySchema = z.enum(TIMETABLE_DAYS);
 
+export function getTodayTimetableDay(): TimetableDay {
+  const jsDay = new Date().getDay(); // 0 = Sunday, 1 = Monday ... 6 = Saturday
+  if (jsDay >= 1 && jsDay <= 6) {
+    return TIMETABLE_DAYS[jsDay - 1] ?? 'Monday';
+  }
+  return 'Monday';
+}
+
 export interface TimetablePeriodMeta {
   periodNo: number;
   label: string;

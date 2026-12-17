@@ -2,7 +2,7 @@ export const BACKEND_ROLES = ['Superadmin', 'admin', 'teacher', 'parent', 'stude
 
 export type BackendRole = (typeof BACKEND_ROLES)[number];
 
-export const SUPPORTED_PORTAL_ROLES = ['Superadmin', 'admin', 'student'] as const;
+export const SUPPORTED_PORTAL_ROLES = ['Superadmin', 'admin', 'teacher', 'student'] as const;
 
 export type SupportedPortalRole = (typeof SUPPORTED_PORTAL_ROLES)[number];
 

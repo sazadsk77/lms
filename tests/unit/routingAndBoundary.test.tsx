@@ -40,10 +40,10 @@ describe('Routing, ErrorBoundary & fail-closed guards', () => {
     expect(screen.getByRole('heading', { name: /access denied/i })).toBeInTheDocument();
   });
 
-  it('redirects recognized teacher/parent roles to /unsupported-role', () => {
+  it('redirects recognized unsupported parent role to /unsupported-role', () => {
     render(
       <AppProviders
-        authOverride={{ isAuthenticated: true, role: 'teacher', userId: 3, schoolId: 1 }}
+        authOverride={{ isAuthenticated: true, role: 'parent', userId: 3, schoolId: 1 }}
       >
         <MemoryRouter initialEntries={['/admin/dashboard']}>
           <AppRoutes />

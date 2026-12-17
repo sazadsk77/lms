@@ -41,6 +41,7 @@ import { EditVideoDialog } from '@/features/videos/components/EditVideoDialog';
 import { MoveVideoDialog } from '@/features/videos/components/MoveVideoDialog';
 import { VideoDetailsDialog } from '@/features/videos/components/VideoDetailsDialog';
 import { VideoMcqManagerDialog } from '@/features/mcqs/components/VideoMcqManagerDialog';
+import { RequestDeleteFolderDialog } from '@/features/teacher/components/RequestDeleteFolderDialog';
 
 export interface FolderExplorerProps {
   tree: CatalogTreeResult | undefined;
@@ -78,6 +79,7 @@ export function FolderExplorer({
   const [renameFolder, setRenameFolder] = useState<CatalogFolderItem | null>(null);
   const [moveFolder, setMoveFolder] = useState<CatalogFolderItem | null>(null);
   const [deleteFolder, setDeleteFolder] = useState<CatalogFolderItem | null>(null);
+  const [requestDeleteFolder, setRequestDeleteFolder] = useState<CatalogFolderItem | null>(null);
   const [addVideoOpen, setAddVideoOpen] = useState(false);
   const [detailsVideo, setDetailsVideo] = useState<CatalogVideoItem | null>(null);
   const [editVideo, setEditVideo] = useState<CatalogVideoItem | null>(null);
@@ -142,6 +144,13 @@ export function FolderExplorer({
           aria-label={`Delete ${folder.name}`}
           onClick={() => setDeleteFolder(folder)}
           icon={<Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />}
+        />
+      ) : null}
+      {!capabilities.canDelete && capabilities.canRequestDelete ? (
+        <IconButton
+          aria-label={`Request deletion for ${folder.name}`}
+          onClick={() => setRequestDeleteFolder(folder)}
+          icon={<Trash2 className="h-3.5 w-3.5 text-warning" aria-hidden="true" />}
         />
       ) : null}
     </div>
@@ -482,6 +491,13 @@ export function FolderExplorer({
         schoolId={schoolId}
         capabilities={capabilities}
         onClose={() => setMcqVideo(null)}
+      />
+
+      <RequestDeleteFolderDialog
+        open={Boolean(requestDeleteFolder)}
+        folder={requestDeleteFolder}
+        schoolId={schoolId}
+        onClose={() => setRequestDeleteFolder(null)}
       />
     </div>
   );

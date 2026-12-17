@@ -332,3 +332,15 @@
 - `npx playwright test --workers=3`: **PASSED** (`38/38` tests in `26.7s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
 - **Blocked Tests**: Real `HttpOnly` cookie survival across reload/new-tab/browser-restart/OS-reboot, rotating refresh token renewal, and server-side logout revocation remain `BLOCKED` pending backend support (`GAP-010`).
+
+---
+
+## `2026-12-17` — `TEACHER-PORTAL-001` Teacher Portal Verification (`C:\Projects\lms`)
+- `git fsck --full --no-progress`: **PASSED** (`0`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`22/22` test files, `113/113` tests in `24.26s`; Statements `70.61%`, Branches `57.04%`, Functions `63.53%`, Lines `73.61%`)
+- `npm run build`: **PASSED** (`5.25s`, `2414` modules, `TeacherRoutes` chunk `25.34 kB`, largest JS chunk `317.13 kB` / `100.41 kB` gzip)
+- `npx playwright test --workers=2`: **PASSED** (`39/39` tests in `35.6s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

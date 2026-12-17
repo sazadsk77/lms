@@ -9,6 +9,7 @@ import { UnsupportedRolePage } from '@/features/auth/UnsupportedRolePage';
 
 const SuperadminRoutes = lazy(() => import('@/features/superadmin/SuperadminRoutes'));
 const AdminRoutes = lazy(() => import('@/features/admin/AdminRoutes'));
+const TeacherRoutes = lazy(() => import('@/features/teacher/TeacherRoutes'));
 const StudentRoutes = lazy(() => import('@/features/student/StudentRoutes'));
 const DesignSystemShowcase = import.meta.env.DEV
   ? lazy(() => import('@/features/dev/DesignSystemShowcase'))
@@ -33,6 +34,10 @@ export function AppRoutes() {
 
         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
           <Route path="/admin/*" element={<AdminRoutes />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['teacher']} />}>
+          <Route path="/teacher/*" element={<TeacherRoutes />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={['student']} />}>

@@ -59,3 +59,13 @@
 | `/student/quiz/:videoId` | Non-repeating 5-question MCQ practice | `GET /mcqs.php?video_id=...&mode=quiz&limit=5&exclude_ids=...` | `video_id` (published) | Tracks `exclude_ids` & handles `pool_reset` | `403` on draft video; `pool_reset` notification |
 | `/student/timetable` | Personal timetable | `GET /timetable.php` (scoped by `school_id`, `class_id`, `section_id`) | `me.php` | Read-only class/section schedule | Empty timetable state |
 | `/student/profile` | Student profile | `GET /api/auth/me.php` | JWT session | Strictly read-only | `401`/`404` error state |
+
+---
+
+## Teacher Portal Route Mapping (`TEACHER-PORTAL-001`)
+- `/teacher/dashboard` -> `TeacherDashboardPage` (`GET /api/auth/me.php`, `GET /timetable.php`, `GET /index.php?action=get_tree`)
+- `/teacher/classes` & `/teacher/classes/:classId` -> `TeacherClassesPage`, `TeacherClassDetailsPage` (`GET /api/auth/me.php`, `GET /timetable.php`)
+- `/teacher/students` -> `TeacherStudentsUnavailablePage` (`BLOCKED` — `GAP-011`, no API call)
+- `/teacher/timetable` -> `TeacherTimetablePage` (`GET /timetable.php`, read-only)
+- `/teacher/content` -> `TeacherContentPage` (`get_tree`, `create_folder`, `update_folder`, `move_folder`, `request_delete_folder`, `add_video`, `update_video`, `move_video`, single `mcqs.php`)
+- `/teacher/profile` -> `TeacherProfilePage` (`GET /api/auth/me.php`)

@@ -165,3 +165,7 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-17` — `AUTH-SESSION-001` Persistent Authentication Audit
 - **Documented**: Created `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md` (`NOT IMPLEMENTED` backend spec for `HttpOnly` cookies, rotating refresh tokens, credentialed CORS, CSRF protection, and server-side logout) and `docs/AUTH_SESSION_001_REPORT.md`.
 - **Security**: Retained in-memory JWT storage (`tokenRef`) with zero web-storage token persistence; marked persistent session restoration `BLOCKED` pending backend support.
+
+### `2026-12-17` — `TEACHER-PORTAL-001` Dedicated Teacher Portal
+- **Added**: Teacher Portal routes (`/teacher/dashboard`, `/teacher/classes`, `/teacher/classes/:classId`, `/teacher/students` unavailable notice, `/teacher/timetable`, `/teacher/content`, `/teacher/profile`), `evaluateTeacherCapabilities`, `RequestDeleteFolderDialog`, `docs/TEACHER_PORTAL_ROADMAP.md`, `docs/TEACHER_API_ROLE_MATRIX.md`, `docs/TEACHER_PORTAL_REPORT.md`, and `docs/user-guides/TEACHER_GUIDE.md`.
+- **Updated**: `SUPPORTED_PORTAL_ROLES`, `ROLE_HOME_ROUTES`, `PORTAL_NAVIGATION`, `AppRoutes`, `evaluateCatalogCapabilities` (`teacher` branch), `FolderExplorer` (`canRequestDelete`), `useMcqBankQuery` (`teacher` enabled), and `getTodayTimetableDay()` in `timetable.ts`.

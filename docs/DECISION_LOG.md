@@ -121,3 +121,8 @@
 - **Date**: `2026-12-17`
 - **Decision**: Retain in-memory `tokenRef` storage in `AuthContext.tsx` and mark persistent session restoration `BLOCKED` (`GAP-010`) rather than storing JWTs in `localStorage`/`sessionStorage`/plaintext cookies or inventing undocumented refresh/logout endpoints.
 - **Rationale**: The current PHP backend (`docs/api/openapi.json` v3.0.0) has no `HttpOnly` cookie issuance, refresh token rotation, or server-side logout revocation. Storing JWTs in web storage violates LMS v3 XSS/security guardrails. Backend requirements are specified in `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`.
+
+## DEC-019: TEACHER-PORTAL-001 Dedicated Teacher Portal & Fail-Closed Boundaries (`2026-12-17`)
+- **Date**: `2026-12-17`
+- **Decision**: Enabled `teacher` as the 4th supported portal (`SUPPORTED_PORTAL_ROLES = ['Superadmin', 'admin', 'teacher', 'student']`), keeping `parent` at `/unsupported-role`. Disabled `My Students` (`GAP-011`), direct folder deletion (`canDelete: false`, replaced by `request_delete_folder`), video deletion (`canDeleteVideo: false`), and bulk MCQ deletion (`canBulkDeleteMcqs: false`).
+- **Rationale**: Reuses verified `PortalShell`, `FolderExplorer`, `TimetableScheduleViews`, and `VideoMcqManagerDialog` while strictly respecting OpenAPI teacher permissions and school isolation.

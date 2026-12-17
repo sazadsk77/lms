@@ -7,13 +7,13 @@ describe('Role adapter & school-scoped query keys', () => {
   it('maps supported portal roles with exact capitalization', () => {
     expect(getRouteForRole('Superadmin')).toBe('/superadmin/dashboard');
     expect(getRouteForRole('admin')).toBe('/admin/dashboard');
+    expect(getRouteForRole('teacher')).toBe('/teacher/dashboard');
     expect(getRouteForRole('student')).toBe('/student/dashboard');
   });
 
-  it('routes recognized but unsupported roles to /unsupported-role', () => {
-    expect(isSupportedPortalRole('teacher')).toBe(false);
+  it('routes recognized but unsupported parent role to /unsupported-role', () => {
+    expect(isSupportedPortalRole('teacher')).toBe(true);
     expect(isSupportedPortalRole('parent')).toBe(false);
-    expect(getRouteForRole('teacher')).toBe('/unsupported-role');
     expect(getRouteForRole('parent')).toBe('/unsupported-role');
   });
 

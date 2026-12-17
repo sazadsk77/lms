@@ -92,3 +92,10 @@ This checklist is enforced across every phase and verified formally in Phase 17 
 ## `AUTH-SESSION-001` Persistent Session Security Review (`2026-12-17`)
 - **No Web-Storage Token Persistence**: Confirmed `AuthContext.tsx` retains in-memory `tokenRef` and never writes JWTs or passwords to `localStorage`, `sessionStorage`, URLs, logs, or plaintext cookies.
 - **Fail-Closed Restoration Gate**: Persistent session restoration is `BLOCKED` (`GAP-010`) until the backend implements `HttpOnly`, `Secure`, `SameSite` cookie sessions, rotating refresh tokens, CSRF checks, credentialed CORS allowlisting, and `/api/auth/logout.php` revocation (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`).
+
+---
+
+## `TEACHER-PORTAL-001` Teacher Portal Security Review (`2026-12-17`)
+- **Centralized Fail-Closed Capabilities**: `src/features/teacher/capabilities.ts` (`evaluateTeacherCapabilities`) and `src/features/catalog/capabilities.ts` (`role === 'teacher'`) fail closed when `schoolId` or `userId` is missing, block mutations on Shared Superadmin content, and disable direct folder delete, video delete, bulk MCQ delete, timetable edits, and student roster access.
+- **No Admin-Only Endpoints**: Verified Teacher Portal never calls `student_manage.php`, `approve_delete_folder`, `reject_delete_folder`, or bulk `delete_video_mcqs`.
+- **Cache Isolation**: All Teacher queries key by `{ role: 'teacher', userId, schoolId, ... }` via `queryKeys.scoped` and clear on `logout()`.

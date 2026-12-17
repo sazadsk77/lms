@@ -10,6 +10,7 @@ import {
   UserCheck,
   UserCircle,
   Users,
+  Video,
   type LucideIcon,
 } from 'lucide-react';
 import type { SupportedPortalRole } from '@/types/roles';
@@ -101,6 +102,43 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Timetable',
       to: '/admin/timetable',
       icon: CalendarDays,
+      implemented: true,
+    },
+  ],
+  teacher: [
+    {
+      id: 'teacher-dashboard',
+      label: 'Dashboard',
+      to: '/teacher/dashboard',
+      icon: LayoutDashboard,
+      implemented: true,
+    },
+    {
+      id: 'teacher-classes',
+      label: 'My Classes',
+      to: '/teacher/classes',
+      icon: Layers,
+      implemented: true,
+    },
+    {
+      id: 'teacher-timetable',
+      label: 'My Timetable',
+      to: '/teacher/timetable',
+      icon: CalendarDays,
+      implemented: true,
+    },
+    {
+      id: 'teacher-content',
+      label: 'My Content',
+      to: '/teacher/content',
+      icon: Video,
+      implemented: true,
+    },
+    {
+      id: 'teacher-profile',
+      label: 'Profile',
+      to: '/teacher/profile',
+      icon: UserCircle,
       implemented: true,
     },
   ],

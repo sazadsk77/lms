@@ -19,11 +19,12 @@
     "P04-T16 through P16-T28 & P17-T17: Authorized live backend verification (requires dedicated non-production Superadmin, Admin, and Student test accounts / staging)",
     "P17-T25: Public production deployment (blocked pending live backend verification & explicit user deployment authorization)",
     "ACADEMIC-UI-001 Backend Phase (GAP-009 / ACADEMIC-API-001 PROPOSED ONLY): Complete subject-free teacher onboarding & timetable allocation BLOCKED until backend makes subject_id optional in POST /onboard_teacher.php, GET /timetable.php?action=available_teachers, and POST /timetable.php",
-    "AUTH-SESSION-001 Persistent Session Restoration (GAP-010): BLOCKED at Backend Approval Gate until PHP backend implements HttpOnly/Secure/SameSite cookie sessions, rotating refresh tokens, credentialed CORS, and server-side logout/revocation (docs/PERSISTENT_SESSION_API_REQUIREMENTS.md)"
+    "AUTH-SESSION-001 Persistent Session Restoration (GAP-010): BLOCKED at Backend Approval Gate until PHP backend implements HttpOnly/Secure/SameSite cookie sessions, rotating refresh tokens, credentialed CORS, and server-side logout/revocation (docs/PERSISTENT_SESSION_API_REQUIREMENTS.md)",
+    "TEACHER-PORTAL-001 My Students (GAP-011): BLOCKED until backend adds a teacher-scoped student directory endpoint restricted to assigned classes/sections"
   ],
   "failed_tasks": [],
-  "last_completed_action": "AUTH-SESSION-001 Audit Completed & BLOCKED at Backend Approval Gate (confirmed in-memory JWT storage retained; no localStorage/sessionStorage token storage; documented backend requirements in docs/PERSISTENT_SESSION_API_REQUIREMENTS.md and audit in docs/AUTH_SESSION_001_REPORT.md)",
-  "next_action": "Await backend implementation/approval of HttpOnly cookie & refresh/logout endpoints in docs/PERSISTENT_SESSION_API_REQUIREMENTS.md before enabling persistent sessions",
+  "last_completed_action": "TEACHER-PORTAL-001 VERIFIED locally in C:\\Projects\\lms (implemented 4th portal: Teacher Dashboard, Classes, Read-Only Timetable, Content/Video/Single-MCQ/Folder-Delete-Request, Read-Only Profile; My Students blocked by GAP-011; 113/113 Vitest, 39/39 Playwright, 0 lint warnings, 5.25s build, 0 audit vulns)",
+  "next_action": "Review docs/TEACHER_PORTAL_REPORT.md and docs/screenshots/teacher-portal/ before authorizing GitHub push or live staging tests",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -43,7 +44,7 @@
     "docs/CHANGELOG.md"
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (110/110 vitest, 38/38 fail-closed playwright, lint 0 warnings, build 0, audit 0); persistent session, live backend & subject-free API BLOCKED",
-  "git_commit": "docs: audit persistent authentication and document backend requirements",
-  "updated_at": "2026-12-17T18:14:00+05:30"
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (113/113 vitest, 39/39 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend, GAP-009, GAP-010, and GAP-011 BLOCKED",
+  "git_commit": "feat: implement dedicated Teacher Portal (TEACHER-PORTAL-001)",
+  "updated_at": "2026-12-17T19:01:00+05:30"
 }
