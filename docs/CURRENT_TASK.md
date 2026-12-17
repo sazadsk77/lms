@@ -10,4 +10,4 @@
 - Implementation & release preparation: `18/18` (`100%`); fully verified phases (with live backend): `4/18`.
 
 ## Recovery Instructions
-`ACADEMIC-UI-001` frontend cleanup is `VERIFIED` and GitHub synchronization is `COMPLETED` (`b7b8d52` pushed to `https://github.com/sazadsk77/lms.git`). `GAP-009` complete subject-free allocation is `BLOCKED`; `ACADEMIC-API-001` (`docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md`) is `PROPOSED ONLY`. Live backend verification (`P04-T16`–`P17-T17`) is `BLOCKED` and permanent deployment (`P17-T25`) is `PAUSED`.
+`UI-THEME-003` Light & Dark mode correction is locally `VERIFIED` in `C:\Projects\lms` (`109/109` Vitest, `38/38` Playwright, `0` lint warnings, `0` audit vulns; screenshots in `docs/screenshots/ui-theme-003/`). Live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free allocation, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Do not push without separate authorization.

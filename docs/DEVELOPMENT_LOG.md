@@ -391,3 +391,9 @@
 ## 2026-12-17 17:27 +05:30 — ACADEMIC-UI-001 GitHub Synchronization
 - Verified Git integrity (`git fsck --full`), clean tree, bundle `C:\Projects\lms-academic-ui-001-20261217-1725.bundle`, and `0` security findings; pushed `b7b8d52` to `https://github.com/sazadsk77/lms.git` (`b1e8904..b7b8d52`).
 - Recorded statuses: `ACADEMIC-UI-001` frontend cleanup `VERIFIED`, GitHub sync `COMPLETED`, `GAP-009` `BLOCKED`, `ACADEMIC-API-001` `PROPOSED ONLY`, live backend verification `BLOCKED`, permanent deployment `PAUSED`.
+
+## 2026-12-17 17:40 +05:30 — UI-THEME-003 Premium Light & Dark Mode Correction
+- Added `@custom-variant dark (&:where(.dark, .dark *));` and updated global semantic tokens (`#F5F7FB` light bg / `#0B1120` dark bg / `#151E2E` dark surface / `#334155` dark border / `#818CF8` dark accent) in `src/styles/index.css`.
+- Refined `Typography.tsx`, `Input.tsx`, `DropdownMenu.tsx`, `Dialog.tsx`, `DataTable.tsx`, `ErrorFallback.tsx`, `LoadingFallback.tsx`, `NotFoundPage.tsx`, `UnauthorizedPage.tsx`, `UnsupportedRolePage.tsx`, `studentThemeTokens.ts`, `StudentWelcomeBanner.tsx`, and `StudentProfilePage.tsx`.
+- Added `tests/unit/themeSystem003.test.tsx` and 7 Light/Dark Playwright tests in `tests/e2e/smoke.spec.ts` capturing screenshots in `docs/screenshots/ui-theme-003/`.
+- Verified `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`21/21` files, `109/109` tests, `68.73%` stmts / `71.67%` lines), `playwright` (`38/38` passed, `27.3s`), `build` (`0`), `npm audit` & `npm audit --omit=dev` (`0`).

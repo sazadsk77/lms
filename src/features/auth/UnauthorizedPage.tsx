@@ -5,7 +5,7 @@ export function UnauthorizedPage() {
   return (
     <AuthLayout>
       <h1 className="text-xl font-semibold">Access Denied</h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-2 text-sm text-foreground-secondary">
         Your current account does not have permission to access this portal route.
       </p>
       <div className="mt-4">

@@ -63,3 +63,10 @@
 - **Fast Refresh Fix**: Moved `StudentThemeContext` and `useStudentTheme` to `src/features/student/themes/studentThemeContext.ts`.
 - **Interface Cleanup**: Removed `Role: student`, `Read-only ...`, `Subject View`, `Published` / `Video URL` badges on student video cards (`hideStatusBadge`), internal `Student ID` clutter, and repetitive `Assigned Class` badges. Standardized `My Subjects` and `Video Lessons` headings, redesigned `StudentProfilePage`, and replaced repeated `Empty slot` cells in unassigned student timetables with one friendly `No Classes Scheduled Yet` empty state.
 - **Screenshots**: Updated 20 screenshots (`*-desktop.png`, `*-learning-desktop.png`, `*-profile-desktop.png`, `*-mobile.png`) in `docs/screenshots/student-themes/`.
+
+---
+
+## 6. `UI-THEME-003` Light & Dark Mode Compatibility (`2026-12-17`)
+- Fixed Tailwind v4 `dark:` variant selector (`@custom-variant dark`) so all 5 Student class themes and `neutral` fallback respond immediately to `ThemeToggle` (`light` / `dark` / `system`) without following OS mismatches.
+- Updated `academic-pro` in `studentThemeTokens.ts` with a dedicated Light banner (`#EEF2FF`/`#F1F5F9`/`#E0E7FF` + `#0F172A` text) and Dark banner (`#101828`/`#1E293B`/`#272252` + `#F8FAFC` text), removing hardcoded `text-white` overrides in `StudentWelcomeBanner.tsx` and `StudentProfilePage.tsx`.
+- Captured Light & Dark screenshots for all 5 themes + neutral fallback in `docs/screenshots/ui-theme-003/`.

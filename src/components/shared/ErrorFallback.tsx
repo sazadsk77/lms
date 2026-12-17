@@ -14,10 +14,10 @@ export function ErrorFallback({
   return (
     <div
       role="alert"
-      className="mx-auto my-12 max-w-md rounded-lg border border-red-200 bg-white p-6 shadow-sm dark:border-red-900/50 dark:bg-slate-900"
+      className="mx-auto my-12 max-w-md rounded-lg border border-destructive/40 bg-surface p-6 shadow-sm"
     >
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{message}</p>
+      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <p className="mt-2 text-sm text-foreground-secondary">{message}</p>
       {onRetry ? (
         <div className="mt-4">
           <Button onClick={onRetry}>Try Again</Button>

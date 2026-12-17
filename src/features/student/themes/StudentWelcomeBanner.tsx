@@ -29,26 +29,12 @@ export function StudentWelcomeBanner({ identity }: StudentWelcomeBannerProps) {
               {theme.name}
             </Badge>
             {classSectionLabel ? (
-              <Badge
-                variant="outline"
-                className={
-                  theme.id === 'academic-pro'
-                    ? 'border-indigo-400/40 bg-white/10 text-white'
-                    : undefined
-                }
-              >
+              <Badge variant="outline" className="border-border bg-surface/80 text-foreground">
                 {classSectionLabel}
               </Badge>
             ) : null}
             {identity.schoolName ? (
-              <Badge
-                variant="outline"
-                className={
-                  theme.id === 'academic-pro'
-                    ? 'border-indigo-400/40 bg-white/10 text-slate-100'
-                    : undefined
-                }
-              >
+              <Badge variant="outline" className="border-border bg-surface/80 text-foreground">
                 {identity.schoolName}
               </Badge>
             ) : null}

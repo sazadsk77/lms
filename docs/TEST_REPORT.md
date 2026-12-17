@@ -286,3 +286,13 @@
 - `npm run build` -> exit `0`
 - `npx playwright test --workers=3` -> `31/31` Chromium tests passed (`45.4s`)
 - `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities
+
+## UI-THEME-003 Verification (C:\Projects\lms) — 2026-12-17 17:40 +05:30
+- `git fsck --full --no-progress` -> exit `0`
+- `npm run format:check` -> exit `0`
+- `npm run typecheck` -> exit `0`
+- `npm run lint` -> exit `0` (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4` -> `21/21` files, `109/109` tests passed; coverage: `68.73%` statements, `55.53%` branches, `62.67%` functions, `71.67%` lines
+- `npm run build` -> exit `0`
+- `npx playwright test --workers=3` -> `38/38` Playwright Chromium tests passed (`27.3s`), capturing Light/Dark screenshots in `docs/screenshots/ui-theme-003/`
+- `npm audit` & `npm audit --omit=dev` -> `0` vulnerabilities

@@ -147,3 +147,9 @@ All notable project milestones and changes will be documented in this file.
 
 ### Synchronized
 - Pushed `ACADEMIC-UI-001` (`b7b8d52`) to `https://github.com/sazadsk77/lms.git` (`main`); `ACADEMIC-API-001` recorded as `PROPOSED ONLY`, `GAP-009` & live verification `BLOCKED`, permanent deployment `PAUSED`.
+
+## [UI-THEME-003] — 2026-12-17
+### Fixed & Improved
+- Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css` and refined global Light/Dark semantic tokens (`--surface-elevated`, `--popover`, `--foreground-secondary`, `--border-interactive`, `--input-bg`, `--primary-accent`, `--destructive-text`) and `Typography.tsx`.
+- Replaced hardcoded `slate`/`red`/`white` classes in `ErrorFallback`, `LoadingFallback`, `NotFoundPage`, `UnauthorizedPage`, `UnsupportedRolePage`, `StudentWelcomeBanner`, and `StudentProfilePage`, and added Light/Dark parity to `academic-pro` in `studentThemeTokens.ts`.
+- Added `tests/unit/themeSystem003.test.tsx`, `UI-THEME-003` Playwright Light/Dark tests, `docs/screenshots/ui-theme-003/`, and `docs/UI_THEME_003_REPORT.md`.

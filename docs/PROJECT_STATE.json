@@ -21,8 +21,8 @@
     "ACADEMIC-UI-001 Backend Phase (GAP-009 / ACADEMIC-API-001 PROPOSED ONLY): Complete subject-free teacher onboarding & timetable allocation BLOCKED until backend makes subject_id optional in POST /onboard_teacher.php, GET /timetable.php?action=available_teachers, and POST /timetable.php"
   ],
   "failed_tasks": [],
-  "last_completed_action": "ACADEMIC-UI-001 GitHub Synchronization COMPLETED: Pushed b7b8d52 to https://github.com/sazadsk77/lms.git (ACADEMIC-UI-001 frontend cleanup VERIFIED, GAP-009 BLOCKED, ACADEMIC-API-001 PROPOSED ONLY, live backend BLOCKED, permanent deployment PAUSED)",
-  "next_action": "Await further instructions (provision staging credentials for P17-T17 or review docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md for ACADEMIC-API-001)",
+  "last_completed_action": "UI-THEME-003 VERIFIED locally in C:\\Projects\\lms (fixed Tailwind v4 @custom-variant dark, refined Light/Dark semantic tokens & typography, verified all 5 student themes + neutral fallback in Light/Dark, 109/109 Vitest, 38/38 Playwright, 0 lint warnings)",
+  "next_action": "Await visual approval of UI-THEME-003 screenshots in docs/screenshots/ui-theme-003/ before pushing to GitHub",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -42,7 +42,7 @@
     "docs/CHANGELOG.md"
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (107/107 vitest, 31/31 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend & subject-free API BLOCKED",
-  "git_commit": "docs: record ACADEMIC-UI-001 GitHub synchronization",
-  "updated_at": "2026-12-17T17:27:00+05:30"
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (109/109 vitest, 38/38 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend & subject-free API BLOCKED",
+  "git_commit": "style: unify premium light and dark themes across LMS portals",
+  "updated_at": "2026-12-17T17:40:00+05:30"
 }

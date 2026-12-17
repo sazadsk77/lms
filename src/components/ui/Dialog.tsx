@@ -79,7 +79,7 @@ export function Dialog({
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             className={cn(
-              'relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface text-foreground shadow-md focus:outline-none',
+              'relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface-elevated text-foreground shadow-md focus:outline-none',
               className,
             )}
           >

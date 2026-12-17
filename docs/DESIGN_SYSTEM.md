@@ -57,3 +57,8 @@
 - Refined all 5 class palettes (`Little Explorers` `#E85D75`/`#FF9F43`/`#FFD66B`/`#9B7EDE`/`#FFF8F0`, `Curiosity Club` `#087F8C`/`#FF7867`/`#FFB86B`/`#80CBC4`/`#F0FAFA`, `Discovery Hub` `#146C43`/`#36B37E`/`#F5C451`/`#5B9FE8`/`#F4FAF6`, `Knowledge Studio` `#243B80`/`#535ACF`/`#729CF5`/`#FFAB70`/`#F3F6FF`, `Academic Pro` `#101828`/`#1E293B`/`#8B7CF6`/`#60A5FA`/`#E2E8F0`).
 - Extracted `studentThemeContext.ts` to eliminate the React Fast Refresh warning in `StudentThemeProvider.tsx`.
 - Simplified Student UI copy (removed internal role/ID/status/URL clutter), refined Bento cards, redesigned `StudentProfilePage`, and added a single friendly empty state for unassigned timetables.
+
+## 6. Global Light & Dark Theme Unification (`UI-THEME-003`, `2026-12-17`)
+- Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css` so Tailwind v4 `dark:` utilities follow `.dark` on `<html>` consistently with `ThemeProvider`.
+- Refined Light (`#F5F7FB` bg, `#FFFFFF` surface, `#0F172A`/`#475569`/`#64748B` text, `#E2E8F0` border) and Dark (`#0B1120` bg, `#151E2E` surface, `#1A2436` elevated/popover, `#0F172A` input, `#334155` border, `#818CF8` accent, `#4F46E5` primary button) semantic tokens.
+- Full audit & WCAG contrast details: `docs/UI_THEME_003_REPORT.md`.

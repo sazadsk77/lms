@@ -49,14 +49,7 @@ export function StudentProfilePage() {
           <div className="flex flex-wrap items-center gap-4">
             <Avatar name={identity.name} size="lg" />
             <div className="min-w-0">
-              <div
-                className={cn(
-                  'text-xl font-bold',
-                  theme.id === 'academic-pro' ? 'text-white' : 'text-foreground',
-                )}
-              >
-                {identity.name}
-              </div>
+              <div className="text-xl font-bold text-foreground">{identity.name}</div>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className={theme.badgeAccentClass}>
                   <Palette className="mr-1 h-3 w-3" aria-hidden="true" />

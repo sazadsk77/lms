@@ -2209,3 +2209,272 @@ test.describe('STUDENT-UI-001 Adaptive Class-Based Student Themes', () => {
     });
   }
 });
+
+test.describe('UI-THEME-003 Light and Dark Mode Verification', () => {
+  test('captures Light and Dark screenshots for Login, Superadmin, School Admin, Teachers, and Timetable', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // 1. Login Light & Dark + persistence
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/login-light.png' });
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/login-dark.png' });
+
+    // Reset to light before portal captures
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /light/i }).click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+    // 2. Superadmin Dashboard Light & Dark
+    await mockAuthEndpoints(page, 'Superadmin');
+    await page.route('**/lms_v3/school_onboard.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          schools: [{ school_id: 2, school_name: 'Sunrise Academy', status: 'active' }],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ content_groups: [] }),
+      });
+    });
+
+    await page.getByLabel(/admission id or mobile/i).fill('SUPER01');
+    await page.getByLabel(/^password/i).fill('Pass@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/superadmin\/dashboard$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/superadmin-dashboard-light.png' });
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/superadmin-dashboard-dark.png' });
+
+    await page.getByRole('button', { name: /open user menu/i }).click();
+    await page.getByRole('menuitem', { name: /sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    // 3. School Admin Dashboard, Teachers, Timetable Light & Dark
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /light/i }).click();
+    await mockAuthEndpoints(page, 'admin');
+
+    await page.route('**/lms_v3/onboard_student.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ students: [] }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          subjects: [{ subject_id: 3, subject_name: 'Physics' }],
+          teachers: [
+            { teacher_id: 1, name: 'Prof. Iyer', sct_id: 'SCT01', qualification: 'M.Sc.' },
+          ],
+          next_sct_id: 'SCT02',
+        }),
+      });
+    });
+    await page.route('**/lms_v3/onboard_class.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ classes: [{ class_id: 1, class_name: 'Class 6' }] }),
+      });
+    });
+    await page.route('**/lms_v3/sections.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sections: [{ section_id: 1, section_name: 'A', class_id: 1 }] }),
+      });
+    });
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          config: { num_periods: 4, same_for_all_days: 0 },
+          subjects: [{ subject_id: 3, subject_name: 'Physics' }],
+          entries: [
+            {
+              id: 1,
+              day_of_week: 'Monday',
+              period_no: 1,
+              subject_id: 3,
+              subject_name: 'Physics',
+              teacher_id: 1,
+              teacher_name: 'Prof. Iyer',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.getByLabel(/admission id or mobile/i).fill('ADMIN01');
+    await page.getByLabel(/^password/i).fill('Pass@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-dashboard-light.png' });
+
+    await page.getByRole('link', { name: 'Teachers', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/teachers$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-teachers-light.png' });
+
+    await page.getByRole('link', { name: 'Timetable', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/timetable$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-timetable-light.png' });
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-timetable-dark.png' });
+
+    await page.getByRole('link', { name: 'Teachers', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/teachers$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-teachers-dark.png' });
+
+    await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await page.screenshot({ path: 'docs/screenshots/ui-theme-003/admin-dashboard-dark.png' });
+  });
+
+  const STUDENT_THEME_CASES = [
+    { className: 'Class 1', themeId: 'little-explorers' },
+    { className: 'Class 3', themeId: 'curiosity-club' },
+    { className: 'Class 6', themeId: 'discovery-hub' },
+    { className: 'Class 8', themeId: 'knowledge-studio' },
+    { className: 'Class 10', themeId: 'academic-pro' },
+    { className: '', themeId: 'neutral' },
+  ] as const;
+
+  for (const sc of STUDENT_THEME_CASES) {
+    test(`captures Light and Dark screenshots for student theme ${sc.themeId}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await mockAuthEndpoints(page, 'student');
+
+      const jwt = makeMockJwt(3600);
+      const studentUser = {
+        id: 41,
+        stu_id: 501,
+        adm_id: 'ADM041',
+        student_name: 'Riya Sharma',
+        name: 'Riya Sharma',
+        role: 'student',
+        school_id: 2,
+        school_name: 'Sunrise Academy',
+        class_id: 99,
+        class_name: sc.className,
+        section_name: 'A',
+      };
+
+      await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, token: jwt, role: 'student', user: studentUser }),
+        });
+      });
+      await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, user: studentUser }),
+        });
+      });
+      await page.route('**/lms_v3/index.php?action=student_login*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            expanded_single_class: true,
+            class_folders: [
+              { folder_id: 101, name: 'Mathematics', school_id: 2 },
+              { folder_id: 102, name: 'Science', school_id: 2 },
+            ],
+            enrolled_folders: [{ folder_id: 202, name: 'Coding Club', owner: 'Superadmin' }],
+            videos: [],
+          }),
+        });
+      });
+      await page.route('**/lms_v3/timetable.php*', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ config: { num_periods: 4, same_for_all_days: 1 }, entries: [] }),
+        });
+      });
+
+      await page.goto('/login');
+      await page.getByRole('button', { name: /switch theme/i }).click();
+      await page.getByRole('menuitem', { name: /light/i }).click();
+
+      await page.getByLabel(/admission id or mobile/i).fill('ADM041');
+      await page.getByLabel(/^password/i).fill('Student@123');
+      await page.getByRole('button', { name: /^sign in$/i }).click();
+
+      await expect(page).toHaveURL(/\/student\/dashboard$/);
+      await expect(page.locator(`[data-student-theme="${sc.themeId}"]`)).toBeVisible();
+      await page.screenshot({
+        path: `docs/screenshots/ui-theme-003/student-${sc.themeId}-light.png`,
+      });
+
+      await page.getByRole('button', { name: /switch theme/i }).click();
+      await page.getByRole('menuitem', { name: /dark/i }).click();
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      await page.screenshot({
+        path: `docs/screenshots/ui-theme-003/student-${sc.themeId}-dark.png`,
+      });
+
+      if (sc.themeId === 'discovery-hub') {
+        await page.getByRole('link', { name: 'My Learning', exact: true }).click();
+        await expect(page).toHaveURL(/\/student\/learning$/);
+        await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-learning-dark.png',
+        });
+        await page.getByRole('button', { name: /switch theme/i }).click();
+        await page.getByRole('menuitem', { name: /light/i }).click();
+        await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-learning-light.png',
+        });
+
+        await page.getByRole('link', { name: 'Profile', exact: true }).click();
+        await expect(page).toHaveURL(/\/student\/profile$/);
+        await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-profile-light.png',
+        });
+        await page.getByRole('button', { name: /switch theme/i }).click();
+        await page.getByRole('menuitem', { name: /dark/i }).click();
+        await page.screenshot({
+          path: 'docs/screenshots/ui-theme-003/student-profile-dark.png',
+        });
+      }
+    });
+  }
+});

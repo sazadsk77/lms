@@ -49,7 +49,7 @@ export function DropdownMenu({ trigger, children, align = 'right', className }: 
             transition={{ duration: prefersReducedMotion ? 0 : 0.14 }}
             onClick={() => setOpen(false)}
             className={cn(
-              'absolute z-40 mt-1.5 min-w-[180px] rounded-lg border border-border bg-surface p-1 shadow-md',
+              'absolute z-40 mt-1.5 min-w-[180px] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md',
               align === 'right' ? 'right-0' : 'left-0',
             )}
           >

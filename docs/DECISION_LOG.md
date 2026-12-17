@@ -111,3 +111,8 @@
 - **Date**: `2026-12-17`
 - **Decision**: Removed `/admin/subjects` (`SubjectsPage.tsx`), `Subjects` sidebar navigation, teacher directory subject column/filter, `TeacherDetailsDialog` subject row, and `AdminTeacherPreview` subject label while retaining mandatory `subject_id` in `TeacherOnboardingDialog` and `AssignTimetableSlotDialog` (`POST /onboard_teacher.php`, `GET /timetable.php?action=available_teachers`, `POST /timetable.php`).
 - **Rationale**: Eliminates redundant academic subject management UI without breaking backend API validation or fabricating subject IDs. Complete subject-free allocation is documented in `docs/SUBJECT_REMOVAL_API_REQUIREMENTS.md` and marked `BLOCKED` on backend updates.
+
+## DEC-017: UI-THEME-003 Tailwind v4 `@custom-variant dark` & Semantic Surface Hierarchy (`2026-12-17`)
+- **Date**: `2026-12-17`
+- **Decision**: Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css`, separated `--surface` (`#151E2E`), `--surface-elevated` (`#1A2436`), `--input-bg` (`#0F172A`), `--border` (`#334155`), and `--primary-accent` (`#818CF8`), and unified `academic-pro` Light/Dark banner tokens.
+- **Rationale**: Eliminates OS-vs-toggle theme drift across all portals and ensures >= 4.5:1 text contrast on all semantic surfaces.

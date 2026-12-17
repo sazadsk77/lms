@@ -167,3 +167,7 @@
 ## Session — 2026-12-17 17:27 +05:30 (ACADEMIC-UI-001 GitHub Synchronization)
 - Pushed verified `b7b8d52` to `origin/main` (`https://github.com/sazadsk77/lms.git`, public visibility authorized by user).
 - Recorded `ACADEMIC-UI-001` `VERIFIED`, GitHub sync `COMPLETED`, `GAP-009` `BLOCKED`, `ACADEMIC-API-001` `PROPOSED ONLY`, live verification `BLOCKED`, permanent deployment `PAUSED`.
+
+## Session — 2026-12-17 17:40 +05:30 (UI-THEME-003 Light & Dark Mode Correction)
+- Fixed Tailwind v4 `@custom-variant dark` root cause, updated global semantic tokens & typography, removed hardcoded light/dark colors across shared primitives & auth pages, and verified Light/Dark variants for all 5 student themes + neutral fallback.
+- Verified `21/21` Vitest (`109/109` tests), `38/38` Playwright (`27.3s`), `0` lint warnings, `0` vulnerabilities, and created `docs/UI_THEME_003_REPORT.md` + `docs/screenshots/ui-theme-003/`.

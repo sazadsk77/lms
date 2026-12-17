@@ -204,7 +204,10 @@ export function DataTable<T>({
               {visibleRows.map((row) => {
                 const rowId = getRowId(row);
                 return (
-                  <tr key={rowId} className="hover:bg-surface-muted/60">
+                  <tr
+                    key={rowId}
+                    className="transition-colors even:bg-surface-muted/25 hover:bg-surface-muted/60"
+                  >
                     {selectable ? (
                       <td className="px-3 py-3">
                         <Checkbox

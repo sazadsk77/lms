@@ -3,7 +3,7 @@ import { forwardRef, useState, type InputHTMLAttributes, type TextareaHTMLAttrib
 import { cn } from '@/utils/cn';
 
 const controlBaseClass =
-  'flex w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-surface-muted';
+  'flex w-full rounded-md border border-border-interactive bg-input-bg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-surface-muted';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;

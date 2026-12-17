@@ -177,27 +177,29 @@ export const STUDENT_THEMES: Record<StudentThemeId, StudentThemeTokens> = {
     classRangeLabel: 'Classes 9–10',
     tagline: 'Focused senior academic workspace',
     prefersDarkFirst: true,
-    pageBgClass: 'bg-[#F8FAFC] dark:bg-[#0B1120]',
+    pageBgClass: 'bg-[#F5F7FB] dark:bg-[#0B1120]',
     sidebarClass: 'bg-[#101828] text-[#E2E8F0] dark:bg-[#0B1120]',
     sidebarBorderClass: 'border-slate-800',
     sidebarBrandTextClass: 'text-white font-semibold tracking-tight',
     sidebarNavItemClass: 'text-slate-300 hover:bg-white/10 hover:text-white rounded-xl',
     sidebarNavActiveClass: 'bg-[#8B7CF6] text-white font-semibold shadow-sm rounded-xl',
     sidebarFooterClass: 'border-slate-800 text-slate-300',
-    headerClass: 'bg-white/95 border-[#E2E8F0] dark:bg-[#101828]/95 dark:border-slate-800',
-    bannerGradientClass: 'bg-gradient-to-r from-[#101828] via-[#1E293B] to-[#272252] text-white',
-    bannerBorderClass: 'border-slate-700/80',
-    bannerTitleClass: 'text-xl sm:text-2xl font-bold tracking-tight text-white',
-    bannerSubtitleClass: 'text-sm text-slate-300',
+    headerClass: 'bg-white/95 border-[#E2E8F0] dark:bg-[#151E2E]/95 dark:border-slate-700',
+    bannerGradientClass:
+      'bg-gradient-to-r from-[#EEF2FF] via-[#F1F5F9] to-[#E0E7FF] dark:from-[#101828] dark:via-[#1E293B] dark:to-[#272252]',
+    bannerBorderClass: 'border-[#CBD5E1] dark:border-slate-700',
+    bannerTitleClass:
+      'text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]',
+    bannerSubtitleClass: 'text-sm text-[#475569] dark:text-[#CBD5E1]',
     cardRadiusClass: 'rounded-xl',
     cardSurfaceClass:
-      'rounded-xl border border-[#E2E8F0] bg-white shadow-sm dark:border-slate-800 dark:bg-[#1E293B]',
+      'rounded-xl border border-[#E2E8F0] bg-white shadow-sm dark:border-[#334155] dark:bg-[#151E2E]',
     primaryButtonClass:
-      'rounded-xl bg-[#101828] text-white hover:bg-[#1E293B] dark:bg-[#8B7CF6] dark:text-white dark:hover:bg-[#7A68F2]',
+      'rounded-xl bg-[#101828] text-white hover:bg-[#1E293B] dark:bg-[#4F46E5] dark:text-white dark:hover:bg-[#4338CA]',
     touchTargetClass: 'min-h-9 px-3.5 py-2 text-sm',
     headingScaleClass: 'text-xl sm:text-2xl font-semibold',
     badgeAccentClass:
-      'bg-[#1E293B] text-[#E2E8F0] border-slate-700 font-medium dark:bg-[#26204A] dark:text-[#C4B5FD] dark:border-[#4C3F91]',
+      'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE] font-medium dark:bg-[#26204A] dark:text-[#C4B5FD] dark:border-[#4C3F91]',
     subjectPalette: [
       'from-[#101828] to-[#1E293B]',
       'from-[#8B7CF6] to-[#60A5FA]',
