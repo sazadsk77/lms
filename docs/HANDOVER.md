@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `BUG-003` is committed locally in `C:\Projects\lms` (`114/114` Vitest, `39/39` Playwright). Teachers must use their registered Mobile Number at `/login`; `GAP-012` documents optional backend Staff ID (`sct_id`) login support.
+- **Exact Next Action**: `TEACHER-UI-001` is committed locally in `C:\Projects\lms` (`115/115` Vitest, `41/41` Playwright). Review `docs/TEACHER_UI_001_REPORT.md` and `docs/screenshots/teacher-ui-001/` before authorizing GitHub push.

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { AuthenticatedUserProfile } from '@/api/contracts/auth';
+import type { CatalogFolderItem } from '@/api/contracts/catalog';
 import { catalogService } from '@/api/services/catalogService';
 import { timetableService } from '@/api/services/timetableService';
 import { queryKeys } from '@/app/config/queryKeys';
@@ -109,6 +110,32 @@ export function normalizeTeacherIdentity(
     mobile: readOptionalString(raw, ['mobile', 'phone', 'contact_no']),
     assignedClasses: parseAssignedClasses(raw),
   };
+}
+
+export function isTeacherWritableFolder(
+  folder: CatalogFolderItem,
+  identity: TeacherIdentity,
+): boolean {
+  if (folder.owner && folder.owner.trim().toLowerCase() === 'superadmin') {
+    return false;
+  }
+  if (folder.schoolId !== null && folder.schoolId !== identity.schoolId) {
+    return false;
+  }
+  if (folder.teacherId !== null) {
+    return folder.teacherId === identity.teacherId;
+  }
+  if (folder.classId !== null) {
+    return identity.assignedClasses.some((c) => c.classId === folder.classId);
+  }
+  return false;
+}
+
+export function filterTeacherAuthorizedFolders(
+  folders: readonly CatalogFolderItem[],
+  identity: TeacherIdentity,
+): CatalogFolderItem[] {
+  return folders.filter((folder) => isTeacherWritableFolder(folder, identity));
 }
 
 export function useTeacherIdentity(): TeacherIdentity | null {

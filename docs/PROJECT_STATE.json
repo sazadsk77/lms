@@ -23,8 +23,8 @@
     "TEACHER-PORTAL-001 My Students (GAP-011): BLOCKED until backend adds a teacher-scoped student directory endpoint restricted to assigned classes/sections"
   ],
   "failed_tasks": [],
-  "last_completed_action": "BUG-003 Resolved in C:\\Projects\\lms (confirmed Staff ID sct_id/sct_number unsupported by POST /api/auth/login.php & teacher_login.php; clarified LoginPage identifier label/hint, sanitized enumerating 401 messages in AuthContext, added regression test, documented GAP-012; 114/114 Vitest, 39/39 Playwright, 0 lint warnings, 0 audit vulns)",
-  "next_action": "Teachers should sign in with their registered Mobile Number; implement backend sct_id lookup only if Staff ID login is desired (GAP-012)",
+  "last_completed_action": "TEACHER-UI-001 VERIFIED locally in C:\\Projects\\lms (redesigned Teacher Portal with navy sidebar, scoped Light/Dark tokens, compact dashboard banner & metric cards, fail-closed folder/Add Video authorization; 115/115 Vitest, 41/41 Playwright, 0 lint warnings, 0 audit vulns)",
+  "next_action": "Visually review docs/screenshots/teacher-ui-001/ and docs/TEACHER_UI_001_REPORT.md before authorizing GitHub push",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -44,7 +44,7 @@
     "docs/CHANGELOG.md"
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (114/114 vitest, 39/39 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend, GAP-009, GAP-010, GAP-011, and GAP-012 BLOCKED",
-  "git_commit": "fix: clarify supported teacher login identifiers and sanitize 401 errors (BUG-003)",
-  "updated_at": "2026-12-17T19:35:00+05:30"
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (115/115 vitest, 41/41 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend, GAP-009, GAP-010, GAP-011, and GAP-012 BLOCKED",
+  "git_commit": "style: redesign teacher portal with premium professional UI",
+  "updated_at": "2026-12-17T20:05:00+05:30"
 }

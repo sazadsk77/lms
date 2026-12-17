@@ -2091,6 +2091,88 @@ test.describe('Phase 15 Student Learning Portal', () => {
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
+
+  test('TEACHER-UI-001: unassigned teacher sees fail-closed Add Video Unavailable and No periods scheduled today', async ({
+    page,
+  }) => {
+    const unassignedTeacher = {
+      id: 43,
+      user_id: 43,
+      teacher_id: 13,
+      school_id: 2,
+      school_name: 'Sunrise Academy',
+      name: 'Mr. Arjun Mehta',
+      role: 'teacher',
+      assigned_classes: [],
+    };
+    const jwt = makeMockJwt(3600);
+    await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          token: jwt,
+          role: 'teacher',
+          user: unassignedTeacher,
+        }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/verify_token.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, valid: true }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, user: unassignedTeacher }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: { num_periods: 4, same_for_all_days: 1 },
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folder_id: 0,
+          folder_name: 'Root',
+          path: [],
+          folders: [{ folder_id: 500, name: 'Unowned School Folder', school_id: 2 }],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile/i).fill('9876543211');
+    await page.getByLabel(/^password/i).fill('Teacher@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+
+    await expect(page).toHaveURL(/\/teacher\/dashboard$/);
+    await expect(page.getByText('No periods scheduled today')).toBeVisible();
+    await expect(page.getByText('Add Video Unavailable')).toBeVisible();
+    await expect(page.getByRole('link', { name: /add video/i })).toHaveCount(0);
+    await page.screenshot({
+      path: 'docs/screenshots/teacher-ui-001/after-unassigned-dashboard-light.png',
+    });
+  });
 });
 
 test.describe('STUDENT-UI-001 Adaptive Class-Based Student Themes', () => {
@@ -2644,7 +2726,16 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
                   folder_id: 0,
                   folder_name: 'Root',
                   path: [],
-                  folders: [{ folder_id: 101, name: 'Class 6 Mathematics', parent_id: 0 }],
+                  folders: [
+                    {
+                      folder_id: 101,
+                      name: 'Class 6 Mathematics',
+                      parent_id: 0,
+                      teacher_id: 12,
+                      class_id: 10,
+                      school_id: 2,
+                    },
+                  ],
                   videos: [],
                 }
               : {
@@ -2733,6 +2824,26 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
     await expect(page).toHaveURL(/\/teacher\/dashboard$/);
     await expect(page.getByText('Welcome, Ms. Kavita Rao')).toBeVisible();
     await page.screenshot({ path: 'docs/screenshots/teacher-portal/dashboard-light.png' });
+    await page.screenshot({ path: 'docs/screenshots/teacher-ui-001/after-dashboard-light.png' });
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    const dashMobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(dashMobileOverflow).toBe(false);
+    await page.screenshot({
+      path: 'docs/screenshots/teacher-ui-001/after-dashboard-mobile-light.png',
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /dark/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'docs/screenshots/teacher-ui-001/after-dashboard-dark.png' });
+    await page.getByRole('button', { name: /switch theme/i }).click();
+    await page.getByRole('menuitem', { name: /light/i }).click();
+    await page.waitForTimeout(300);
 
     const teacherNav = page.getByRole('navigation', { name: 'Teacher Portal navigation' });
     await teacherNav.getByRole('link', { name: 'My Classes', exact: true }).click();
@@ -2746,6 +2857,7 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
     await page.getByRole('button', { name: 'Weekly View' }).click();
     await expect(page.getByText(/Mathematics/).first()).toBeVisible();
     await page.screenshot({ path: 'docs/screenshots/teacher-portal/timetable-light.png' });
+    await page.screenshot({ path: 'docs/screenshots/teacher-ui-001/after-timetable-light.png' });
 
     await teacherNav.getByRole('link', { name: 'My Content', exact: true }).click();
     await expect(page).toHaveURL(/\/teacher\/content$/);
@@ -2773,6 +2885,7 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
     await page.getByRole('menuitem', { name: /dark/i }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.screenshot({ path: 'docs/screenshots/teacher-portal/content-dark.png' });
+    await page.screenshot({ path: 'docs/screenshots/teacher-ui-001/after-content-dark.png' });
 
     await page.setViewportSize({ width: 360, height: 800 });
     const mobileOverflow = await page.evaluate(
@@ -2787,5 +2900,87 @@ test.describe('TEACHER-PORTAL-001 Dedicated Teacher Portal Verification', () => 
     await expect(page.getByText('M.Sc., B.Ed.')).toBeVisible();
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('TEACHER-UI-001: unassigned teacher sees fail-closed Add Video Unavailable and No periods scheduled today', async ({
+    page,
+  }) => {
+    const unassignedTeacher = {
+      id: 43,
+      user_id: 43,
+      teacher_id: 13,
+      school_id: 2,
+      school_name: 'Sunrise Academy',
+      name: 'Mr. Arjun Mehta',
+      role: 'teacher',
+      assigned_classes: [],
+    };
+    const jwt = makeMockJwt(3600);
+    await page.route('**/lms_v3/api/auth/login.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          token: jwt,
+          role: 'teacher',
+          user: unassignedTeacher,
+        }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/verify_token.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, valid: true }),
+      });
+    });
+    await page.route('**/lms_v3/api/auth/me.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, user: unassignedTeacher }),
+      });
+    });
+    await page.route('**/lms_v3/timetable.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          school_id: 2,
+          config: { num_periods: 4, same_for_all_days: 1 },
+          periods: [],
+          classes: [],
+          sections: [],
+          entries: [],
+        }),
+      });
+    });
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folder_id: 0,
+          folder_name: 'Root',
+          path: [],
+          folders: [{ folder_id: 500, name: 'Unowned School Folder', school_id: 2 }],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile/i).fill('9876543211');
+    await page.getByLabel(/^password/i).fill('Teacher@123');
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+
+    await expect(page).toHaveURL(/\/teacher\/dashboard$/);
+    await expect(page.getByText('No periods scheduled today')).toBeVisible();
+    await expect(page.getByText('Add Video Unavailable')).toBeVisible();
+    await expect(page.getByRole('link', { name: /add video/i })).toHaveCount(0);
+    await page.screenshot({
+      path: 'docs/screenshots/teacher-ui-001/after-unassigned-dashboard-light.png',
+    });
   });
 });

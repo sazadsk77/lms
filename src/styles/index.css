@@ -150,3 +150,42 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Scoped Teacher Portal Semantic Tokens (TEACHER-UI-001) */
+[data-teacher-portal='true'] {
+  --background: #f1f5f9;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-muted: #f8fafc;
+  --foreground: #0f172a;
+  --foreground-secondary: #475569;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --border-interactive: #cbd5e1;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --primary-accent: #4f46e5;
+  --teacher-sidebar: #172b4d;
+  --success: #047857;
+  --warning: #92400e;
+  --destructive: #b91c1c;
+}
+
+.dark [data-teacher-portal='true'] {
+  --background: #0b1120;
+  --surface: #151e2e;
+  --surface-elevated: #1e293b;
+  --surface-muted: #1e293b;
+  --foreground: #f8fafc;
+  --foreground-secondary: #cbd5e1;
+  --muted-foreground: #94a3b8;
+  --border: #334155;
+  --border-interactive: #475569;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --primary-accent: #818cf8;
+  --teacher-sidebar: #101827;
+  --success: #6ee7b7;
+  --warning: #fcd34d;
+  --destructive: #fca5a5;
+}

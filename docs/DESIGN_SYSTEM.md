@@ -62,3 +62,9 @@
 - Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css` so Tailwind v4 `dark:` utilities follow `.dark` on `<html>` consistently with `ThemeProvider`.
 - Refined Light (`#F5F7FB` bg, `#FFFFFF` surface, `#0F172A`/`#475569`/`#64748B` text, `#E2E8F0` border) and Dark (`#0B1120` bg, `#151E2E` surface, `#1A2436` elevated/popover, `#0F172A` input, `#334155` border, `#818CF8` accent, `#4F46E5` primary button) semantic tokens.
 - Full audit & WCAG contrast details: `docs/UI_THEME_003_REPORT.md`.
+
+---
+
+## `TEACHER-UI-001` — Scoped Teacher Portal Tokens & Navy Layout (`2026-12-17`)
+- Added `[data-teacher-portal='true']` and `.dark [data-teacher-portal='true']` semantic color tokens in `src/styles/index.css` (`#F1F5F9` / `#FFFFFF` / `#172B4D` sidebar in Light; `#0B1120` / `#151E2E` / `#101827` sidebar in Dark; `#4F46E5` / `#818CF8` accents).
+- Isolated Teacher Portal navigation inside `src/features/teacher/components/TeacherPortalLayout.tsx` so Superadmin, School Admin, and Student portals remain unaffected.

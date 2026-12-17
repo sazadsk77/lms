@@ -172,15 +172,46 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
         folderId: 0,
         folderName: 'Root',
         path: [],
-        folders: [{ id: 101, name: 'Class 6 Mathematics', parentId: 0, isShared: false }],
+        folders: [
+          {
+            id: 101,
+            name: 'Class 6 Mathematics',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 10,
+            className: 'Class 6',
+            teacherId: 12,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+          {
+            id: 999,
+            name: 'Unassigned School Folder',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 99,
+            className: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+        ],
         videos: [],
+        breadcrumbs: [],
+        malformedError: null,
       },
     } as unknown as ReturnType<typeof TeacherQueries.useTeacherCatalogTreeQuery>);
 
     renderWithRouter(<TeacherDashboardPage />);
     expect(screen.getByText('Welcome, Ms. Kavita Rao')).toBeInTheDocument();
     expect(screen.getByText('Sunrise Academy')).toBeInTheDocument();
-    expect(screen.getByText('Staff Code: TCH042')).toBeInTheDocument();
+    expect(screen.queryByText('Staff Code: TCH042')).not.toBeInTheDocument();
+    expect(screen.getByText('View Timetable')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /add video/i })).toBeInTheDocument();
 
     renderWithRouter(<TeacherClassesPage />);
     expect(screen.getByText('Class 6')).toBeInTheDocument();
@@ -216,8 +247,24 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
         folderId: 0,
         folderName: 'Root',
         path: [],
-        folders: [{ id: 101, name: 'Class 6 Mathematics', parentId: 0, isShared: false }],
+        folders: [
+          {
+            id: 101,
+            name: 'Class 6 Mathematics',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 10,
+            className: 'Class 6',
+            teacherId: 12,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+        ],
         videos: [],
+        breadcrumbs: [],
+        malformedError: null,
       },
     } as unknown as ReturnType<typeof TeacherQueries.useTeacherCatalogTreeQuery>);
 
@@ -243,5 +290,69 @@ describe('TEACHER-PORTAL-001: Teacher Capabilities & Portal Views', () => {
     expect(screen.getByText('Class 6 — A')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /log out/i }));
     expect(logoutFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('TEACHER-UI-001: blocks Add Video and excludes unassigned school folders when teacher has no authorized folders', () => {
+    mockTeacherAuth({
+      user: {
+        ...mockTeacherUser,
+        raw: {
+          user_id: 42,
+          teacher_id: 12,
+          school_id: 2,
+          name: 'Ms. Kavita Rao',
+          assigned_classes: [],
+        },
+      },
+    });
+    vi.spyOn(TeacherQueries, 'useTeacherProfileQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: mockTeacherUser,
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherProfileQuery>);
+    vi.spyOn(TeacherQueries, 'useTeacherTimetableQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: parseTimetableResponse({
+        school_id: 2,
+        config: { num_periods: 0, same_for_all_days: 1 },
+        periods: [],
+        classes: [],
+        sections: [],
+        entries: [],
+      }),
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherTimetableQuery>);
+    vi.spyOn(TeacherQueries, 'useTeacherCatalogTreeQuery').mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: {
+        folderId: 0,
+        folderName: 'Root',
+        path: [],
+        folders: [
+          {
+            id: 500,
+            name: 'Unowned School Folder',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: null,
+            className: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+        ],
+        videos: [],
+        breadcrumbs: [],
+        malformedError: null,
+      },
+    } as unknown as ReturnType<typeof TeacherQueries.useTeacherCatalogTreeQuery>);
+
+    renderWithRouter(<TeacherDashboardPage />);
+    expect(screen.getByText('No periods scheduled today')).toBeInTheDocument();
+    expect(screen.getByText('Add Video Unavailable')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /add video/i })).not.toBeInTheDocument();
   });
 });

@@ -7,6 +7,7 @@ import { Alert, ErrorState } from '@/components/ui/Feedback';
 import { evaluateCatalogCapabilities } from '@/features/catalog/capabilities';
 import { FolderExplorer } from '@/features/catalog/components/FolderExplorer';
 import {
+  filterTeacherAuthorizedFolders,
   useTeacherCatalogTreeQuery,
   useTeacherIdentity,
 } from '@/features/teacher/hooks/useTeacherQueries';
@@ -24,6 +25,7 @@ export function TeacherContentPage() {
 
   const activeOwner = sourceMode === 'shared' ? 'Superadmin' : null;
   const treeQuery = useTeacherCatalogTreeQuery(activeFolderId, activeOwner, Boolean(identity));
+  const rootTreeQuery = useTeacherCatalogTreeQuery(0, null, Boolean(identity));
 
   if (!identity) {
     return (
@@ -34,11 +36,28 @@ export function TeacherContentPage() {
     );
   }
 
+  const authorizedRootFolders = filterTeacherAuthorizedFolders(
+    rootTreeQuery.data?.folders ?? [],
+    identity,
+  );
+  const isInsideAuthorizedFolder =
+    activeFolderId > 0 && breadcrumbs.some((b) => authorizedRootFolders.some((f) => f.id === b.id));
+
+  const scopedTree =
+    treeQuery.data && sourceMode === 'school' && activeFolderId === 0
+      ? { ...treeQuery.data, folders: authorizedRootFolders }
+      : treeQuery.data;
+
   const capabilities = evaluateCatalogCapabilities({
     role: 'teacher',
     authenticatedSchoolId: identity.schoolId,
     activeSchoolContextId: identity.schoolId,
-    activeOwner,
+    activeOwner:
+      sourceMode === 'shared'
+        ? 'Superadmin'
+        : activeFolderId > 0 && !isInsideAuthorizedFolder
+          ? 'Superadmin'
+          : null,
     activeFolderId,
   });
 
@@ -103,7 +122,7 @@ export function TeacherContentPage() {
       ) : null}
 
       <FolderExplorer
-        tree={treeQuery.data}
+        tree={scopedTree}
         isLoading={treeQuery.isLoading}
         error={treeQuery.error}
         onRetry={() => void treeQuery.refetch()}

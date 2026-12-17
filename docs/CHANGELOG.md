@@ -173,3 +173,7 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-17` — `BUG-003` Teacher Login Identifier Clarification & `401` Error Sanitization
 - **Fixed**: Clarified on `LoginPage.tsx` that Teachers, School Admins, and Superadmin sign in using their registered Mobile Number (Admission ID is for Students), and sanitized backend account-enumeration `401` messages in `AuthContext.tsx`.
 - **Documented**: Logged `BUG-003` in `docs/ERROR_LOG.md` and `GAP-012` in `docs/API_GAP_REPORT.md` (`sct_id` / `sct_number` unsupported on backend).
+
+### `2026-12-17` — `TEACHER-UI-001` Premium Professional Teacher Portal Redesign
+- **Added**: `TeacherPortalLayout.tsx` (scoped navy sidebar & mobile drawer), `[data-teacher-portal='true']` Light/Dark tokens in `src/styles/index.css`, `isTeacherWritableFolder` / `filterTeacherAuthorizedFolders` authorization helpers, and `docs/TEACHER_UI_001_REPORT.md`.
+- **Changed**: Redesigned `TeacherDashboardPage.tsx` (compact navy banner, 3 metric cards, `Today's Schedule`, `Teaching Workspace` with fail-closed `Add Video` state) and enforced authorized root folder scoping in `TeacherContentPage.tsx`.
