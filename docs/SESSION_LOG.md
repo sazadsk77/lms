@@ -171,3 +171,5 @@
 ## Session — 2026-12-17 17:40 +05:30 (UI-THEME-003 Light & Dark Mode Correction)
 - Fixed Tailwind v4 `@custom-variant dark` root cause, updated global semantic tokens & typography, removed hardcoded light/dark colors across shared primitives & auth pages, and verified Light/Dark variants for all 5 student themes + neutral fallback.
 - Verified `21/21` Vitest (`109/109` tests), `38/38` Playwright (`27.3s`), `0` lint warnings, `0` vulnerabilities, and created `docs/UI_THEME_003_REPORT.md` + `docs/screenshots/ui-theme-003/`.
+
+- **2026-12-17 (`UI-THEME-003` Student Interface Cleanup)**: Removed visible theme branding, class-range subtitles, and `Folder #<id>` fallbacks across Student Portal views (`StudentDashboardLayout.tsx`, `StudentWelcomeBanner.tsx`, `StudentProfilePage.tsx`, `StudentFolderPage.tsx`, `StudentVideoLearningPage.tsx`). Verified `109/109` Vitest, `38/38` Playwright, `0` ESLint warnings, `5.08s` build, and `0` audit vulnerabilities; created local commit and external Git bundle without pushing.

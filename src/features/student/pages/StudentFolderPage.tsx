@@ -108,7 +108,7 @@ export function StudentFolderPage() {
   const currentFolderName =
     tree?.breadcrumbs && tree.breadcrumbs.length > 0
       ? tree.breadcrumbs[tree.breadcrumbs.length - 1]!.name
-      : homeCachedFolderName || routeFolderName || `Folder #${folderId}`;
+      : homeCachedFolderName || routeFolderName || 'Lesson Folder';
 
   const breadcrumbSegments = [
     { id: 0, name: 'My Learning' },

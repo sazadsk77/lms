@@ -6,7 +6,7 @@ import { getOperationalNavItems } from '@/app/config/navigation';
 import { useAuth } from '@/app/providers/AuthContext';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { IconButton } from '@/components/ui/Button';
-import { Avatar, Badge } from '@/components/ui/DataDisplay';
+import { Avatar } from '@/components/ui/DataDisplay';
 import { DropdownMenu, DropdownMenuItem } from '@/components/ui/DropdownMenu';
 import { useStudentTheme } from '@/features/student/themes/studentThemeContext';
 import { cn } from '@/utils/cn';
@@ -73,9 +73,8 @@ export function StudentDashboardLayout({ children }: { children?: ReactNode }) {
           {!collapsed ? (
             <div className="min-w-0">
               <span className={cn('block truncate text-sm', theme.sidebarBrandTextClass)}>
-                {theme.name}
+                Student Portal
               </span>
-              <span className="block truncate text-[11px] opacity-80">{theme.classRangeLabel}</span>
             </div>
           ) : null}
           <IconButton
@@ -93,11 +92,6 @@ export function StudentDashboardLayout({ children }: { children?: ReactNode }) {
           />
         </div>
         <div className="flex-1 overflow-y-auto">{renderNavLinks(collapsed)}</div>
-        {!collapsed ? (
-          <div className={cn('border-t px-4 py-3 text-xs', theme.sidebarFooterClass)}>
-            <div className="font-medium">{theme.classRangeLabel}</div>
-          </div>
-        ) : null}
       </aside>
 
       <AnimatePresence>
@@ -131,10 +125,7 @@ export function StudentDashboardLayout({ children }: { children?: ReactNode }) {
               >
                 <div className="min-w-0">
                   <span className={cn('block truncate text-sm', theme.sidebarBrandTextClass)}>
-                    {theme.name}
-                  </span>
-                  <span className="block truncate text-[11px] opacity-80">
-                    {theme.classRangeLabel}
+                    Student Portal
                   </span>
                 </div>
                 <IconButton
@@ -166,9 +157,7 @@ export function StudentDashboardLayout({ children }: { children?: ReactNode }) {
               onClick={() => setMobileOpen(true)}
               icon={<Menu className="h-5 w-5" aria-hidden="true" />}
             />
-            <Badge variant="outline" className={theme.badgeAccentClass}>
-              {theme.name}
-            </Badge>
+            <span className="text-sm font-semibold text-foreground md:hidden">Student Portal</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -187,7 +176,6 @@ export function StudentDashboardLayout({ children }: { children?: ReactNode }) {
             >
               <div className="border-b border-border px-3 py-2 text-xs">
                 <p className="font-semibold text-foreground">{resolvedName}</p>
-                <p className="text-muted-foreground">{theme.classRangeLabel}</p>
               </div>
               <DropdownMenuItem onClick={handleLogout}>
                 <span className="inline-flex items-center gap-2 text-destructive">

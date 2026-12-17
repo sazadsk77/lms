@@ -154,7 +154,8 @@ describe('STUDENT-UI-001: Adaptive Class-Based Student Theme System', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText('Discovery Hub')).toBeInTheDocument();
+    expect(screen.queryByText('Discovery Hub')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Class 6 — A').length).toBeGreaterThan(0);
     expect(screen.getByText('Welcome, Aarav')).toBeInTheDocument();
   });
 });

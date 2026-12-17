@@ -1,4 +1,4 @@
-import { Building2, GraduationCap, IdCard, LogOut, Palette } from 'lucide-react';
+import { Building2, GraduationCap, IdCard, LogOut } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Avatar, Badge } from '@/components/ui/DataDisplay';
@@ -50,12 +50,13 @@ export function StudentProfilePage() {
             <Avatar name={identity.name} size="lg" />
             <div className="min-w-0">
               <div className="text-xl font-bold text-foreground">{identity.name}</div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className={theme.badgeAccentClass}>
-                  <Palette className="mr-1 h-3 w-3" aria-hidden="true" />
-                  {theme.name}
-                </Badge>
-              </div>
+              {classSectionLabel ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className={theme.badgeAccentClass}>
+                    {classSectionLabel}
+                  </Badge>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

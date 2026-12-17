@@ -52,4 +52,14 @@
   - `admin-timetable-{light,dark}.png`
   - `student-{little-explorers,curiosity-club,discovery-hub,knowledge-studio,academic-pro,neutral}-{light,dark}.png`
   - `student-learning-{light,dark}.png`, `student-profile-{light,dark}.png`
-- **Automated Checks**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`21/21` files, `109/109` tests, `68.73%` stmts / `71.67%` lines), `playwright` (`38/38` passed in `27.3s`), `npm run build` (`0`), `npm audit` & `npm audit --omit=dev` (`0`).
+- **Automated Checks**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`21/21` files, `109/109` tests, `68.73%` stmts / `55.57%` branches / `62.67%` funcs / `71.67%` lines), `playwright` (`38/38` passed in `39.5s`), `npm run build` (`5.08s`, `2404` modules, largest chunk `316.75 kB` / `100.30 kB` gzip), `npm audit` & `npm audit --omit=dev` (`0`).
+
+---
+
+## 5. Additional Student Interface Cleanup (`2026-12-17`)
+- **Removed Visible Theme Branding & Class-Range Subtitles**:
+  - Removed visible theme names (`Little Explorers`, `Curiosity Club`, `Discovery Hub`, `Knowledge Studio`, `Academic Pro`) and class-range subtitles (`Classes 5–6`, etc.) from `StudentDashboardLayout.tsx` (desktop/mobile sidebars, header, user dropdown), `StudentWelcomeBanner.tsx`, and `StudentProfilePage.tsx`.
+  - Replaced the sidebar heading with `Student Portal` while keeping the student's actual class & section and preserving all 5 adaptive palettes, illustrations, Light/Dark modes, and neutral fallback internally.
+- **Removed Internal Folder Identifiers**:
+  - Replaced `Folder #<id>` fallback headings in `StudentFolderPage.tsx` with `'Lesson Folder'` (preserving verified folder/chapter names whenever returned by the API).
+  - Replaced the folder ID back-link in `StudentVideoLearningPage.tsx` with `Back to Lessons` (`ArrowLeft` icon) while preserving navigation to the parent learning folder.

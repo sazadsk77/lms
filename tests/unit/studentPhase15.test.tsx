@@ -298,7 +298,7 @@ describe('Phase 15 Quiz Practice & Read-Only Profile', () => {
     expect(screen.getByText('Aarav Sharma')).toBeInTheDocument();
     expect(screen.getByText('0042')).toBeInTheDocument();
     expect(screen.getByText('Sunrise Public School')).toBeInTheDocument();
-    expect(screen.getByText('Grade 6 — A')).toBeInTheDocument();
+    expect(screen.getAllByText('Grade 6 — A').length).toBeGreaterThan(0);
     expect(screen.queryByText(/secret_hash/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /edit profile/i })).not.toBeInTheDocument();
 

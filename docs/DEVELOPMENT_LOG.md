@@ -397,3 +397,11 @@
 - Refined `Typography.tsx`, `Input.tsx`, `DropdownMenu.tsx`, `Dialog.tsx`, `DataTable.tsx`, `ErrorFallback.tsx`, `LoadingFallback.tsx`, `NotFoundPage.tsx`, `UnauthorizedPage.tsx`, `UnsupportedRolePage.tsx`, `studentThemeTokens.ts`, `StudentWelcomeBanner.tsx`, and `StudentProfilePage.tsx`.
 - Added `tests/unit/themeSystem003.test.tsx` and 7 Light/Dark Playwright tests in `tests/e2e/smoke.spec.ts` capturing screenshots in `docs/screenshots/ui-theme-003/`.
 - Verified `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`21/21` files, `109/109` tests, `68.73%` stmts / `71.67%` lines), `playwright` (`38/38` passed, `27.3s`), `build` (`0`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+---
+
+### `2026-12-17` — `UI-THEME-003` Additional Student Interface Cleanup (`C:\Projects\lms`)
+- **Action**: Removed visible theme branding (`Little Explorers`, `Curiosity Club`, `Discovery Hub`, `Knowledge Studio`, `Academic Pro`), class-range subtitles (`Classes 5–6`, etc.), and internal folder ID fallbacks (`Folder #<id>`) from the Student Portal UI while preserving all 5 adaptive palettes, Light/Dark modes, illustrations, and actual student class/section badges.
+- **Files**: `StudentDashboardLayout.tsx`, `StudentWelcomeBanner.tsx`, `StudentProfilePage.tsx`, `StudentFolderPage.tsx`, `StudentVideoLearningPage.tsx`, `tests/unit/studentThemes.test.tsx`, `tests/unit/studentPhase15.test.tsx`, `tests/e2e/smoke.spec.ts`, `docs/UI_THEME_003_REPORT.md`, `docs/STUDENT_THEME_SYSTEM.md`.
+- **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`21/21` files, `109/109` tests; `68.73%` stmts / `71.67%` lines), `vite build` (`5.08s`, `2404` modules, largest chunk `316.75 kB`), `playwright` (`38/38` passed in `39.5s`), `npm audit` & `npm audit --omit=dev` (`0`).
+- **Status**: `VERIFIED` locally; live backend verification (`P04-T16`–`P17-T17`), `GAP-009` subject-free API, and permanent deployment (`P17-T25`) remain `BLOCKED`/`PAUSED`. Not pushed to GitHub.

@@ -134,6 +134,17 @@ async function mockAuthEndpoints(
       body: JSON.stringify({ requests: [] }),
     });
   });
+  await page.route('**/lms_v3/index.php?action=student_login*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        student: { id: 10, school_id: 2, name: `Test ${role}`, adm_id: 'ADM01' },
+        folders: [],
+      }),
+    });
+  });
 }
 
 test.describe('LMS v3 Phase 02–04 Browser Verification', () => {
@@ -2050,6 +2061,8 @@ test.describe('Phase 15 Student Learning Portal', () => {
     // Open video + practice quiz
     await page.getByRole('button', { name: /solar system intro/i }).click();
     await expect(page).toHaveURL(/\/student\/learning\/videos\/701\?folder_id=101$/);
+    await expect(page.getByRole('link', { name: /back to lessons/i })).toBeVisible();
+    await expect(page.getByText(/folder #/i)).toHaveCount(0);
     await expect(page.locator('iframe[title="Solar System Intro"]')).toBeVisible();
 
     await page.getByRole('button', { name: /practice quiz/i }).click();
@@ -2166,7 +2179,8 @@ test.describe('STUDENT-UI-001 Adaptive Class-Based Student Themes', () => {
 
       await expect(page).toHaveURL(/\/student\/dashboard$/);
       await expect(page.locator(`[data-student-theme="${tc.themeId}"]`)).toBeVisible();
-      await expect(page.getByText(tc.themeName).first()).toBeVisible();
+      await expect(page.getByText(tc.themeName)).toHaveCount(0);
+      await expect(page.getByText('Student Portal').first()).toBeVisible();
       await expect(page.getByText(/role:\s*student/i)).toHaveCount(0);
 
       const desktopOverflow = await page.evaluate(

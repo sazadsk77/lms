@@ -24,21 +24,20 @@ export function StudentWelcomeBanner({ identity }: StudentWelcomeBannerProps) {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className={theme.badgeAccentClass}>
-              {theme.name}
-            </Badge>
-            {classSectionLabel ? (
-              <Badge variant="outline" className="border-border bg-surface/80 text-foreground">
-                {classSectionLabel}
-              </Badge>
-            ) : null}
-            {identity.schoolName ? (
-              <Badge variant="outline" className="border-border bg-surface/80 text-foreground">
-                {identity.schoolName}
-              </Badge>
-            ) : null}
-          </div>
+          {classSectionLabel || identity.schoolName ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {classSectionLabel ? (
+                <Badge variant="outline" className={theme.badgeAccentClass}>
+                  {classSectionLabel}
+                </Badge>
+              ) : null}
+              {identity.schoolName ? (
+                <Badge variant="outline" className="border-border bg-surface/80 text-foreground">
+                  {identity.schoolName}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
 
           <h1 className={theme.bannerTitleClass}>Welcome, {identity.name}</h1>
           <p className={theme.bannerSubtitleClass}>{theme.tagline}</p>

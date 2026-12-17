@@ -70,3 +70,10 @@
 - Fixed Tailwind v4 `dark:` variant selector (`@custom-variant dark`) so all 5 Student class themes and `neutral` fallback respond immediately to `ThemeToggle` (`light` / `dark` / `system`) without following OS mismatches.
 - Updated `academic-pro` in `studentThemeTokens.ts` with a dedicated Light banner (`#EEF2FF`/`#F1F5F9`/`#E0E7FF` + `#0F172A` text) and Dark banner (`#101828`/`#1E293B`/`#272252` + `#F8FAFC` text), removing hardcoded `text-white` overrides in `StudentWelcomeBanner.tsx` and `StudentProfilePage.tsx`.
 - Captured Light & Dark screenshots for all 5 themes + neutral fallback in `docs/screenshots/ui-theme-003/`.
+
+---
+
+## 6. `UI-THEME-003` Additional Student Interface Cleanup (`2026-12-17`)
+- Theme display names (`Little Explorers`, `Curiosity Club`, `Discovery Hub`, `Knowledge Studio`, `Academic Pro`) and class-range subtitles (`Classes 5–6`, etc.) are now strictly internal identifiers and are no longer rendered in the Student Portal UI (`StudentDashboardLayout`, `StudentWelcomeBanner`, `StudentProfilePage`).
+- The Student Portal sidebar consistently displays `Student Portal` while preserving all five adaptive class-based palettes, illustrations, Light/Dark mode compatibility, and actual student class/section badges.
+- Internal folder IDs (`Folder #<id>`) are no longer exposed to students: `StudentFolderPage` falls back to `Lesson Folder` when a folder title is unavailable, and `StudentVideoLearningPage` displays `Back to Lessons` while preserving parent-folder navigation.

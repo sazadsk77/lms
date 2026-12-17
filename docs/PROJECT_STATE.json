@@ -21,7 +21,7 @@
     "ACADEMIC-UI-001 Backend Phase (GAP-009 / ACADEMIC-API-001 PROPOSED ONLY): Complete subject-free teacher onboarding & timetable allocation BLOCKED until backend makes subject_id optional in POST /onboard_teacher.php, GET /timetable.php?action=available_teachers, and POST /timetable.php"
   ],
   "failed_tasks": [],
-  "last_completed_action": "UI-THEME-003 VERIFIED locally in C:\\Projects\\lms (fixed Tailwind v4 @custom-variant dark, refined Light/Dark semantic tokens & typography, verified all 5 student themes + neutral fallback in Light/Dark, 109/109 Vitest, 38/38 Playwright, 0 lint warnings)",
+  "last_completed_action": "UI-THEME-003 Additional Student Interface Cleanup VERIFIED locally in C:\\Projects\\lms (removed visible theme branding & Folder #ID fallbacks while preserving all 5 adaptive themes & Light/Dark modes; 109/109 Vitest, 38/38 Playwright, 0 lint warnings, 0 audit vulns)",
   "next_action": "Await visual approval of UI-THEME-003 screenshots in docs/screenshots/ui-theme-003/ before pushing to GitHub",
   "last_modified_files": [
     ".gitignore",
@@ -43,6 +43,6 @@
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (109/109 vitest, 38/38 fail-closed playwright, lint 0 warnings, build 0, audit 0); live backend & subject-free API BLOCKED",
-  "git_commit": "style: unify premium light and dark themes across LMS portals",
-  "updated_at": "2026-12-17T17:40:00+05:30"
+  "git_commit": "style: remove student theme branding and internal folder identifiers",
+  "updated_at": "2026-12-17T17:55:00+05:30"
 }

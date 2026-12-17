@@ -153,3 +153,7 @@ All notable project milestones and changes will be documented in this file.
 - Added `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles/index.css` and refined global Light/Dark semantic tokens (`--surface-elevated`, `--popover`, `--foreground-secondary`, `--border-interactive`, `--input-bg`, `--primary-accent`, `--destructive-text`) and `Typography.tsx`.
 - Replaced hardcoded `slate`/`red`/`white` classes in `ErrorFallback`, `LoadingFallback`, `NotFoundPage`, `UnauthorizedPage`, `UnsupportedRolePage`, `StudentWelcomeBanner`, and `StudentProfilePage`, and added Light/Dark parity to `academic-pro` in `studentThemeTokens.ts`.
 - Added `tests/unit/themeSystem003.test.tsx`, `UI-THEME-003` Playwright Light/Dark tests, `docs/screenshots/ui-theme-003/`, and `docs/UI_THEME_003_REPORT.md`.
+
+### `2026-12-17` — `UI-THEME-003` Additional Student Interface Cleanup
+- **Changed**: Replaced Student Portal sidebar theme names and class-range subtitles with `Student Portal`, removed visible theme name badges from `StudentWelcomeBanner` and `StudentProfilePage`, replaced `Folder #<id>` fallbacks in `StudentFolderPage` with `Lesson Folder`, and replaced video back-link folder IDs in `StudentVideoLearningPage` with `Back to Lessons`.
+- **Preserved**: All 5 adaptive class-based palettes, illustrations, Light/Dark modes, neutral fallback, actual student class/section badges, and fail-closed API/security guards.

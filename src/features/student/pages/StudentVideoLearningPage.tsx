@@ -205,13 +205,10 @@ export function StudentVideoLearningPage() {
         <div className="space-y-1">
           <Link
             to={folderId ? `/student/learning/folders/${folderId}` : '/student/learning'}
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {folderId
-              ? (treeQuery.data?.breadcrumbs?.[treeQuery.data.breadcrumbs.length - 1]?.name ??
-                `Folder #${folderId}`)
-              : 'My Learning'}
+            Back to Lessons
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className={cn('tracking-tight text-foreground', theme.headingScaleClass)}>
