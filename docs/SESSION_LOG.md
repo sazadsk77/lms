@@ -154,3 +154,7 @@
 ## Session — 2026-12-17 16:30 +05:30 (RECOVERY-002 Secure Recovered Baseline)
 - Recreated and locally tested safe launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/`) in `C:\Projects\lms`.
 - Added `.run/` to `.gitignore`, created `docs/RECOVERY_REPORT.md`, and prepared verified Git baseline commit + external Git bundle backup.
+
+## Session — 2026-12-17 17:08 +05:30 (RECOVERY-003 Secure GitHub Backup)
+- Completed pre-push security/integrity scan (`0` secrets, `0` JWTs, `0` private keys, bundle `is okay`) and pushed `adbc34d` to `origin/main` (`https://github.com/sazadsk77/lms.git`, public visibility explicitly approved by user).
+- Marked `RECOVERY-003` `COMPLETED`; next pending enhancement: `ACADEMIC-UI-001` (waiting for approval).

@@ -14,14 +14,16 @@
     "P00-T01 through P16-T31 (except live backend checks P04-T16 through P16-T28): Governance, API contracts, 3 portals (Superadmin, Admin, Student), security audit, and performance optimization",
     "P17-T01 through P17-T16, P17-T18 through P17-T24: Baseline & storage reconciliation, final regression verification (96/96 unit, 26/26 Playwright preview, 6.24s build, 0 audit vulns), deployment/rollback/user/API guides, 1.0.0-rc.1 release package (SHA256SUMS b729b7b480ecc4dd829c7c206dffec1029bc38e7056191c6181adc65e94caa92), and FINAL_HANDOVER.md"
   ],
-  "pending_tasks": [],
+  "pending_tasks": [
+    "ACADEMIC-UI-001: Remove unnecessary academic subject management and allocation from frontend (awaiting user approval to resume in C:\\Projects\\lms)"
+  ],
   "blocked_tasks": [
     "P04-T16 through P16-T28 & P17-T17: Authorized live backend verification (requires dedicated non-production Superadmin, Admin, and Student test accounts / staging)",
     "P17-T25: Public production deployment (blocked pending live backend verification & explicit user deployment authorization)"
   ],
   "failed_tasks": [],
-  "last_completed_action": "RECOVERY-002: Secured recovered LMS baseline in C:\\Projects\\lms, recreated safe launcher scripts, added .run/ to .gitignore, and created docs/RECOVERY_REPORT.md",
-  "next_action": "Provision non-production staging test accounts for P17-T17 live verification, then obtain explicit deployment authorization for P17-T25",
+  "last_completed_action": "RECOVERY-003 COMPLETED: Pushed verified baseline adbc34d to https://github.com/sazadsk77/lms.git (public visibility explicitly approved by user; 0 security findings); ACADEMIC-UI-001 queued next",
+  "next_action": "Await explicit user approval to start ACADEMIC-UI-001 in C:\\Projects\\lms (while preserving P04-T16 through P17-T17 live backend blockers)",
   "last_modified_files": [
     ".gitignore",
     "docs/phases/PHASE_17.md",
@@ -42,6 +44,6 @@
   ],
   "last_verified_checkpoint": "RECOVERY-001 Restored Workspace at C:\\Projects\\lms (live backend verification & public deployment BLOCKED)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (106/106 vitest, 31/31 fail-closed playwright, lint 0 warnings, build 6.79s, audit 0); live backend BLOCKED",
-  "git_commit": "chore: establish verified LMS recovery baseline outside OneDrive",
-  "updated_at": "2026-12-17T16:30:00+05:30"
+  "git_commit": "docs: record RECOVERY-003 GitHub backup completion",
+  "updated_at": "2026-12-17T17:08:00+05:30"
 }

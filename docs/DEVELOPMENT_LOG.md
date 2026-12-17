@@ -376,3 +376,8 @@
 - Verified recovered source in `C:\Projects\lms` across all 18 phases, Superadmin/Admin/Student portals, Subject Audit, BUG-001, BUG-002, STUDENT-UI-001, and STUDENT-UI-002.
 - Recreated `Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, and `scripts/stop-website.ps1` with PID-scoped tracking (`.run/` excluded in `.gitignore`), port-4173 conflict detection, and explicit confirmation before tunnel exposure.
 - Created `docs/RECOVERY_REPORT.md` and updated recovery logs; kept `ACADEMIC-UI-001` paused pending approval.
+
+## 2026-12-17 17:08 +05:30 — RECOVERY-003 Secure GitHub Backup
+- Verified Git integrity (`git fsck --full`), clean working tree, external bundle `C:\Projects\lms-recovery-20261217-1635.bundle`, and zero secrets/JWTs/PII in tracked files.
+- Pushed `adbc34d` to `https://github.com/sazadsk77/lms.git` (`main`) with explicit user authorization for public repository visibility (`a160e0d..adbc34d`).
+- Marked `RECOVERY-003` `COMPLETED` and queued `ACADEMIC-UI-001` as the next pending enhancement.

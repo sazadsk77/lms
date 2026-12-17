@@ -101,3 +101,8 @@
 - Added fail-closed `apiClient` + `fetch` network guard in `tests/setup.ts` so unit/integration tests cannot accidentally hit `https://lms.childinfo.in/lms_v3/**`.
 - Added `manualChunks` in `vite.config.ts` (`react-vendor`, `query-vendor`, `form-vendor`, `motion-vendor`) reducing largest chunk by `53.9%` (`686.65 kB` -> `316.81 kB`) and eliminating Vite chunk warnings.
 - Classified application `CONDITIONALLY READY` in `docs/PRODUCTION_READINESS_REPORT.md` (`NOT READY` for unrestricted production release until `P04-T16`–`P16-T28` live staging verification completes).
+
+## DEC-015: RECOVERY-003 Public GitHub Backup & Workspace Relocation (`2026-12-17`)
+- **Date**: `2026-12-17`
+- **Decision**: Moved active workspace outside OneDrive to `C:\Projects\lms` and pushed verified baseline `adbc34d` to `https://github.com/sazadsk77/lms.git` (`main`, `visibility: public`) after explicit user authorization and full secret/JWT/PII verification.
+- **Rationale**: Prevents OneDrive file-eviction corruption while preserving remote Git backup prior to resuming `ACADEMIC-UI-001`.

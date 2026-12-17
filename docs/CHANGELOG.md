@@ -133,3 +133,7 @@ All notable project milestones and changes will be documented in this file.
 ### Added
 - `docs/RECOVERY_REPORT.md` documenting `RECOVERY-001` / `RECOVERY-002`, historical lost commit references (`15e81e6`, `ef0e756`, `d778f8d`, `1e011a2`, `2827bc5`), and workspace migration to `C:\Projects\lms`.
 - Recreated safe local launcher scripts (`Start-Website.bat`, `Start-Website-With-Tunnel.bat`, `Stop-Website.bat`, `scripts/start-website.ps1`, `scripts/stop-website.ps1`) with `.run/` excluded in `.gitignore`.
+
+## [RECOVERY-003] — 2026-12-17
+### Verified & Backed Up
+- Pushed verified recovery baseline (`adbc34d`) to `https://github.com/sazadsk77/lms.git` (`main`) after full security scan and explicit user authorization for public repository visibility; queued `ACADEMIC-UI-001` as the next pending enhancement.

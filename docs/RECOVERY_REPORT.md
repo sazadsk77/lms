@@ -30,3 +30,11 @@ The following commit hashes existed in the original OneDrive repository prior to
 ## 4. Preserved Blockers & Next Steps
 - Live backend verification (`P04-T16`–`P17-T17`) and permanent deployment (`P17-T25`) remain `BLOCKED` pending non-production staging credentials and explicit authorization.
 - `ACADEMIC-UI-001` remains paused until the secured baseline in `C:\Projects\lms` is reviewed and approved.
+
+---
+
+## 5. GitHub Backup Verification (`RECOVERY-003`, `2026-12-17`)
+- **Remote Repository**: `https://github.com/sazadsk77/lms.git` (`visibility: public`, explicitly approved by the user).
+- **Pushed Baseline Commit**: `adbc34da250713d54f206da64104b6cd037555b2` (`a160e0d..adbc34d main -> main`).
+- **Security Scan**: `0` sensitive tracked files, `0` real JWTs, `0` private keys, `0` bearer tokens.
+- **Status**: `RECOVERY-003` `COMPLETED`; next pending enhancement is **`ACADEMIC-UI-001`**.
