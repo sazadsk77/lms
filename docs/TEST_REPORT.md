@@ -453,3 +453,9 @@
 - `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`23/23` test files, `132/132` tests)
 - `npm run build`: **PASSED**
 - `npx playwright test --workers=1`: **PASSED** (`43/43` tests in `1.2m`, fail-closed API mocks)
+
+---
+
+## `2026-12-18` — `LIVE-AUDIT-001` Live OpenAPI Audit (`C:\Projects\lms`)
+- `GET https://lms.childinfo.in/lms_v3/openapi.json`: **HTTP 200** (`OpenAPI 3.0.3`, `API 3.0.0`, `46` paths, `63` operations, `0` drift vs `docs/api/openapi.json`).
+- Phases 4–10 live authenticated & mutation checks: **BLOCKED** pending authorized non-production test accounts and explicit mutation approval.

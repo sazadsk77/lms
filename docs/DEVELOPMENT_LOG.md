@@ -513,3 +513,10 @@
 ### `2026-12-18` — `ADMIN-UI-004` Section Students Hierarchy (`Classes -> Class -> Section -> Students`)
 - **Action**: Implemented `SectionDetailsPage.tsx` at `/admin/classes/:classId/sections/:sectionId`, made section cards clickable in `ClassDetailsPage.tsx`, added `initialClassId` and `initialSectionId` preselection in `StudentOnboardingDialog.tsx`, and rendered section students directly via `GET /student_manage.php` (`school_id`, `class_id`, `section_id`) with search, sorting, pagination, student actions, breadcrumbs, and `Back to Sections` while keeping `Classes` active in the sidebar.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `132/132` tests), `vite build` (`0`), `playwright` (`43/43` passed with `--workers=1`).
+
+---
+
+### `2026-12-18` — `LIVE-AUDIT-001` Live OpenAPI Parity Audit & Test Account Gate (`C:\Projects\lms`)
+- **Phase 1**: Verified `git fsck --full` (`0`), clean tree at `1e062ad`, created pre-audit backup bundle `C:\Projects\lms-pre-live-audit-20261218-1957.bundle`.
+- **Phase 2**: Retrieved live `GET https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`); confirmed `0` added, `0` removed, `0` modified operations, and `SCHEMAS_MATCH=true` across `46` paths / `63` operations (`3.0.0`).
+- **Phase 3 Gate**: Created `docs/LIVE_API_VERIFICATION_REPORT.md` and `docs/LIVE_API_COMPATIBILITY_MATRIX.md`. Stopped before authenticated/mutation testing pending non-production test accounts and explicit environment/mutation approval.

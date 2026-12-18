@@ -26,8 +26,8 @@
     "ADMIN-UI-003 Class Edit & Delete Mutations (GAP-015): BLOCKED on backend PUT/DELETE /onboard_class.php (docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md); UI three-dot menu, ClassDetailsPage actions, ClassEditDialog, and ClassDeleteDialog prepared with disabled backend-pending states"
   ],
   "failed_tasks": [],
-  "last_completed_action": "ADMIN-UI-004 Verified locally in C:\\Projects\\lms (implemented Classes -> Selected Class -> Selected Section -> Students hierarchy via SectionDetailsPage.tsx at /admin/classes/:classId/sections/:sectionId, clickable section cards, preselected Add Student, breadcrumbs & Back to Sections; 132/132 Vitest, 43/43 Playwright, 0 lint warnings, dist/ rebuilt)",
-  "next_action": "Review ADMIN-UI-004 locally or approve pending backend specs (GAP-009 through GAP-015) before pushing to GitHub",
+  "last_completed_action": "LIVE-AUDIT-001 Phases 1-2 VERIFIED (live GET /openapi.json HTTP 200, 0 drift across 46 paths / 63 ops vs docs/api/openapi.json); Phases 3-11 BLOCKED at Test Account & Mutation Approval Gate (docs/LIVE_API_VERIFICATION_REPORT.md, docs/LIVE_API_COMPATIBILITY_MATRIX.md)",
+  "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student test accounts and confirm environment safety to proceed with Phases 4-10 live verification",
   "last_modified_files": [
     "docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md",
     "docs/API_GAP_REPORT.md",
@@ -40,6 +40,6 @@
   ],
   "last_verified_checkpoint": "ADMIN-UI-002 Verified Locally at C:\\Projects\\lms; CLASS-ACCESS-001 BLOCKED at Backend Approval Gate (GAP-014)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (132/132 vitest, 43/43 fail-closed playwright, lint 0 warnings, build passed); live backend, GAP-009 through GAP-015 BLOCKED",
-  "git_commit": "feat: add section details page with direct section student directory (ADMIN-UI-004)",
-  "updated_at": "2026-12-18T19:52:00+05:30"
+  "git_commit": "docs: record live OpenAPI parity audit and test-account gate (LIVE-AUDIT-001)",
+  "updated_at": "2026-12-18T20:03:00+05:30"
 }
