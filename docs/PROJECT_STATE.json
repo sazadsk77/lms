@@ -22,11 +22,12 @@
     "AUTH-SESSION-001 Persistent Session Restoration (GAP-010): BLOCKED at Backend Approval Gate until PHP backend implements HttpOnly/Secure/SameSite cookie sessions, rotating refresh tokens, credentialed CORS, and server-side logout/revocation (docs/PERSISTENT_SESSION_API_REQUIREMENTS.md)",
     "TEACHER-PORTAL-001 My Students (GAP-011): BLOCKED until backend adds a teacher-scoped student directory endpoint restricted to assigned classes/sections",
     "TEACHER-ASSIGNMENT-001 Admin Class-Section Assignment CRUD (GAP-013): BLOCKED until backend implements teacher_class_assignments endpoints (docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md)",
-    "CLASS-ACCESS-001 Dynamic Class-Based Content Access Management (GAP-014): BLOCKED at Backend Approval Gate until PHP backend implements class_folder_access mappings, automatic student/teacher inheritance, revocation, and server-side enforcement across get_tree/ac.php/video/mcqs.php/student_login (docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md)"
+    "CLASS-ACCESS-001 Dynamic Class-Based Content Access Management (GAP-014): BLOCKED at Backend Approval Gate until PHP backend implements class_folder_access mappings, automatic student/teacher inheritance, revocation, and server-side enforcement across get_tree/ac.php/video/mcqs.php/student_login (docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md)",
+    "ADMIN-UI-003 Class Edit & Delete Mutations (GAP-015): BLOCKED on backend PUT/DELETE /onboard_class.php (docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md); UI three-dot menu, ClassDetailsPage actions, ClassEditDialog, and ClassDeleteDialog prepared with disabled backend-pending states"
   ],
   "failed_tasks": [],
-  "last_completed_action": "CLASS-ACCESS-001 audited in C:\\Projects\\lms and stopped at Backend Approval Gate (GAP-014): OpenAPI 3.0.0 lacks class_folder_access mappings, inheritance, and revocation; created docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md and preserved existing AdminEnrollmentsPage",
-  "next_action": "Approve and implement docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md on the PHP backend before building Content Access Management UI",
+  "last_completed_action": "ADMIN-UI-003 Verified locally in C:\\Projects\\lms (added three-dot menu on class cards, disabled Edit/Delete Class actions on cards and ClassDetailsPage with backend-pending notice, prepared ClassEditDialog & ClassDeleteDialog with dependency checks; 131/131 Vitest, 43/43 Playwright, 0 lint warnings, build passed)",
+  "next_action": "Approve and implement PUT/DELETE /onboard_class.php (GAP-015) or other pending backend specs before enabling live mutations or pushing to GitHub",
   "last_modified_files": [
     "docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md",
     "docs/API_GAP_REPORT.md",
@@ -38,7 +39,7 @@
     "docs/CHANGELOG.md"
   ],
   "last_verified_checkpoint": "ADMIN-UI-002 Verified Locally at C:\\Projects\\lms; CLASS-ACCESS-001 BLOCKED at Backend Approval Gate (GAP-014)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (129/129 vitest, 43/43 fail-closed playwright, lint 0 warnings, build 6.89s); live backend, GAP-009, GAP-010, GAP-011, GAP-012, GAP-013, and GAP-014 BLOCKED",
-  "git_commit": "docs: document class-based content access backend requirements (CLASS-ACCESS-001)",
-  "updated_at": "2026-12-18T16:40:00+05:30"
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (131/131 vitest, 43/43 fail-closed playwright, lint 0 warnings, build passed); live backend, GAP-009 through GAP-015 BLOCKED",
+  "git_commit": "feat: add class card action menu and prepared edit/delete dialogs (ADMIN-UI-003)",
+  "updated_at": "2026-12-18T19:25:00+05:30"
 }

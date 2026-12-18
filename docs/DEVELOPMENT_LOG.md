@@ -500,3 +500,10 @@
 - Confirmed the PHP backend lacks persistent `class_folder_access` mappings, automatic student/teacher inheritance, and access revocation endpoints.
 - Preserved all existing working `AdminEnrollmentsPage` functionality without simulating class access or adding nonfunctional UI controls.
 - Created `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` and recorded `GAP-014` in `docs/API_GAP_REPORT.md`; stopped at the Backend Approval Gate.
+
+---
+
+### `2026-12-18` — `ADMIN-UI-003` Class Card Menu, Details Actions & Prepared Edit/Delete Dialogs (`C:\Projects\lms`)
+- **Action**: Added a three-dot action menu (`View Sections`, disabled `Edit Class`, disabled `Delete Class`) to each class card in `ClassesManagementPage.tsx`, added disabled `Edit Class` / `Delete Class` actions with backend-pending explanation on `ClassDetailsPage.tsx`, and created `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` with dependency checks (students, sections, teacher assignments, timetable/content note) and disabled mutations pending `PUT/DELETE /onboard_class.php` (`GAP-015`).
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `131/131` tests), `vite build` (`0`), `playwright` (`43/43` passed with `--workers=1`).
+- **Docs**: Created `docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md` and added `GAP-015` to `docs/API_GAP_REPORT.md`.

@@ -5,6 +5,7 @@ import {
   FolderKanban,
   GraduationCap,
   Layers,
+  Pencil,
   Plus,
   RefreshCw,
   Trash2,
@@ -191,6 +192,26 @@ export function ClassDetailsPage() {
             type="button"
             variant="outline"
             size="sm"
+            disabled
+            title="Backend support pending: PUT /onboard_class.php"
+            leftIcon={<Pencil className="h-4 w-4" aria-hidden="true" />}
+          >
+            Edit Class
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled
+            title="Backend support pending: DELETE /onboard_class.php"
+            leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+          >
+            Delete Class
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => void sectionsQuery.refetch()}
             disabled={sectionsQuery.isFetching}
             leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
@@ -207,6 +228,11 @@ export function ClassDetailsPage() {
           </Button>
         </div>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Edit Class and Delete Class are currently disabled because backend support for{' '}
+        <code>PUT/DELETE /onboard_class.php</code> is pending.
+      </p>
 
       {classSections.length > 0 ? (
         <Card>

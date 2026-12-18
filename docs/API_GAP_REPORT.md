@@ -135,3 +135,9 @@
 - **Severity**: `HIGH` (blocks dynamic class-based content access management; existing individual enrollment functionality in `AdminEnrollmentsPage.tsx` remains operational and preserved).
 - **Proposed Resolution**: Implement `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` (`class_folder_access` table, `/class_folder_access.php` CRUD, `DELETE /folder_access.php`, server-side inheritance across `student_login`, `get_tree`, `ac.php`, `video`, `mcqs.php`, and integration with `GAP-013` teacher assignments).
 - **Frontend Can Continue?**: No (`BLOCKED` at Backend Approval Gate — simulated class access via repeated `Student_access` calls is prohibited).
+
+### `GAP-015` — Missing Class Update & Deletion APIs (`ADMIN-UI-003`)
+- **Affected Feature**: School Admin **Edit Class** and **Delete Class** actions on `/admin/classes` three-dot menu and `/admin/classes/:classId`.
+- **Supporting Evidence**: `docs/api/openapi.json` (`3.0.0`) documents `GET`/`POST /onboard_class.php` and `GET /index.php?action=list_classes`, with zero `PUT`/`PATCH` or `DELETE` operations for classes.
+- **Severity**: `MEDIUM` (blocks live class editing and deletion; UI displays disabled actions with clear backend-pending explanation and prepares `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` without simulating mutations).
+- **Proposed Resolution**: Implement `PUT /onboard_class.php` and `DELETE /onboard_class.php` per `docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md` with school isolation and `409` dependency checks across students, sections, teacher assignments, timetable entries, and linked learning content.

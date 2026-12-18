@@ -1,9 +1,20 @@
-import { ChevronRight, FolderKanban, Layers, Plus, RefreshCw, Users } from 'lucide-react';
+import {
+  ChevronRight,
+  FolderKanban,
+  Layers,
+  MoreVertical,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
-import { Button } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Badge, Card, CardContent } from '@/components/ui/DataDisplay';
+import { DropdownMenu, DropdownMenuItem } from '@/components/ui/DropdownMenu';
 import { Alert, EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/SelectionControls';
@@ -156,15 +167,17 @@ export function ClassesManagementPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredClasses.map((cls) => (
-            <button
+            <article
               key={cls.id}
-              type="button"
-              onClick={() => navigate(`/admin/classes/${cls.id}`)}
-              aria-label={`Open ${cls.className}`}
-              className="group flex w-full cursor-pointer flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 text-left shadow-xs transition-all hover:border-border-interactive hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group relative flex w-full flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 text-left shadow-xs transition-all hover:border-border-interactive hover:shadow-md"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/admin/classes/${cls.id}`)}
+                  aria-label={`Open ${cls.className}`}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Layers className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -178,28 +191,59 @@ export function ClassesManagementPage() {
                       </Badge>
                     ) : null}
                   </div>
-                </div>
-                <ChevronRight
-                  className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-                  aria-hidden="true"
-                />
+                </button>
+
+                <DropdownMenu
+                  trigger={
+                    <IconButton
+                      aria-label={`Actions for ${cls.className}`}
+                      icon={<MoreVertical className="h-4 w-4" aria-hidden="true" />}
+                      size="sm"
+                    />
+                  }
+                >
+                  <DropdownMenuItem onClick={() => navigate(`/admin/classes/${cls.id}`)}>
+                    <FolderKanban className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <span>View Sections</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    <Pencil className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <span className="flex-1">Edit Class</span>
+                    <span className="text-[11px] text-muted-foreground">Backend pending</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem destructive disabled>
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <span className="flex-1">Delete Class</span>
+                    <span className="text-[11px] text-muted-foreground">Backend pending</span>
+                  </DropdownMenuItem>
+                </DropdownMenu>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <FolderKanban className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
-                  {cls.sectionCount !== null
-                    ? `${cls.sectionCount} ${cls.sectionCount === 1 ? 'section' : 'sections'}`
-                    : 'Sections unavailable'}
+              <button
+                type="button"
+                onClick={() => navigate(`/admin/classes/${cls.id}`)}
+                className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-4 border-t border-border pt-3 text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="inline-flex items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5">
+                    <FolderKanban className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
+                    {cls.sectionCount !== null
+                      ? `${cls.sectionCount} ${cls.sectionCount === 1 ? 'section' : 'sections'}`
+                      : 'Sections unavailable'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
+                    {cls.studentStrength !== null
+                      ? `${cls.studentStrength} ${cls.studentStrength === 1 ? 'student' : 'students'}`
+                      : 'Strength unavailable'}
+                  </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
-                  {cls.studentStrength !== null
-                    ? `${cls.studentStrength} ${cls.studentStrength === 1 ? 'student' : 'students'}`
-                    : 'Strength unavailable'}
-                </span>
-              </div>
-            </button>
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                  aria-hidden="true"
+                />
+              </button>
+            </article>
           ))}
         </div>
       )}

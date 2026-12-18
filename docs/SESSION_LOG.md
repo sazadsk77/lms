@@ -213,3 +213,5 @@
 ## 2026-12-18 — Session: CLASS-ACCESS-001 Audit & Backend Approval Gate
 - Audited existing OpenAPI and frontend access contracts, confirmed class-folder access is unsupported (`GAP-014`), authored `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md`, updated `docs/API_GAP_REPORT.md` and project state docs, and stopped at the Backend Approval Gate with existing LMS functionality untouched.
 - Created local Git checkpoint; no GitHub push or deployment performed.
+
+- **2026-12-18 (`ADMIN-UI-003` Class Management Enhancements)**: Added three-dot menu (`View Sections`, disabled `Edit Class`, disabled `Delete Class`) to `ClassesManagementPage.tsx`, disabled `Edit Class` / `Delete Class` buttons with pending-backend notice on `ClassDetailsPage.tsx`, created `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` (`GAP-015`), and verified `131/131` Vitest, `43/43` Playwright, `0` ESLint warnings, and production build.

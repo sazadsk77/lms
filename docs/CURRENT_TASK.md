@@ -1,6 +1,6 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `CLASS-ACCESS-001` (`BLOCKED` at Backend Approval Gate — `GAP-014`); `ADMIN-UI-002` (`VERIFIED` locally); `P04-T16`–`P17-T17` & `P17-T25` (`BLOCKED`)
+- **Task Identifier**: `ADMIN-UI-003` (`VERIFIED` locally; live Edit/Delete `BLOCKED` on `GAP-015`); `CLASS-ACCESS-001` (`BLOCKED` — `GAP-014`); `P04-T16`–`P17-T17` & `P17-T25` (`BLOCKED`)
 - **Phase**: Post-RC1 Audit & Preparation — Dynamic Class-Based Content Access Management
 - **Status**: `BLOCKED` (awaiting PHP backend implementation of `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md`)
 

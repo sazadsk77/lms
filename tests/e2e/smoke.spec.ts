@@ -1121,11 +1121,17 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     await classDialog.getByRole('button', { name: /^create class$/i }).click();
     await expect(page.getByText('Grade 7', { exact: true })).toBeVisible();
 
-    // Click class card -> dedicated ClassDetailsPage with breadcrumb and Back to Classes
-    await page.getByRole('button', { name: 'Open Grade 6' }).click();
+    // Three-dot menu on class card -> View Sections, disabled Edit Class, disabled Delete Class
+    await page.getByRole('button', { name: 'Actions for Grade 6' }).click();
+    const classMenu = page.getByRole('menu');
+    await expect(classMenu.getByRole('menuitem', { name: /edit class/i })).toBeDisabled();
+    await expect(classMenu.getByRole('menuitem', { name: /delete class/i })).toBeDisabled();
+    await classMenu.getByRole('menuitem', { name: /view sections/i }).click();
     await expect(page).toHaveURL(/\/admin\/classes\/1$/);
     await expect(page.getByRole('navigation', { name: 'Class breadcrumb' })).toBeVisible();
     await expect(page.getByRole('button', { name: /back to classes/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /edit class/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /delete class/i })).toBeDisabled();
     await expect(page.getByText('B', { exact: true })).toBeVisible();
 
     // Add Section inside class automatically preselects current class
@@ -2309,7 +2315,7 @@ test.describe('Phase 14 Timetable Management', () => {
     await assignDialog.getByLabel(/^subject/i).selectOption('10');
     await assignDialog.getByLabel(/available teacher/i).selectOption('20');
     await assignDialog.getByRole('button', { name: /^assign slot$/i }).click();
-    await expect(page.getByText('Mathematics')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Mathematics\s+Ms\. Rao/i })).toBeVisible();
 
     // Daily view switch
     await page.getByRole('button', { name: /daily view/i }).click();
