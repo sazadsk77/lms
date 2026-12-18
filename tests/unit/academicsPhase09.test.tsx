@@ -17,12 +17,26 @@ import { ClassDeleteDialog } from '@/features/admin/academics/ClassDeleteDialog'
 import { ClassDetailsPage } from '@/features/admin/academics/ClassDetailsPage';
 import { ClassEditDialog } from '@/features/admin/academics/ClassEditDialog';
 import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
+import { SectionDetailsPage } from '@/features/admin/academics/SectionDetailsPage';
 
 const mockGetClasses = vi.fn();
 const mockCreateClass = vi.fn();
 const mockGetSections = vi.fn();
 const mockCreateSection = vi.fn();
 const mockDeleteSection = vi.fn();
+
+const mockGetStudentManageData = vi.fn();
+const mockGetOnboardingMetadata = vi.fn();
+
+vi.mock('@/api/services/studentService', () => ({
+  studentService: {
+    getStudentManageData: (...args: unknown[]) => mockGetStudentManageData(...args),
+    getOnboardingMetadata: (...args: unknown[]) => mockGetOnboardingMetadata(...args),
+    onboardStudent: vi.fn(),
+    reassignStudent: vi.fn(),
+    promoteStudents: vi.fn(),
+  },
+}));
 
 vi.mock('@/api/services/academicService', () => ({
   academicService: {
@@ -328,11 +342,114 @@ describe('Phase 09 Classes & Sections UI', () => {
       expect(mockDeleteSection).toHaveBeenLastCalledWith(12);
     });
 
-    // View Students navigates with class_id and section_id query filters
+    // View Students navigates directly to the dedicated SectionDetailsPage
     await user.click(screen.getByRole('button', { name: /view students in section a/i }));
-    expect(screen.getByTestId('location-probe')).toHaveTextContent(
-      '/admin/students?class_id=1&section_id=11',
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1/sections/11');
+  });
+
+  it('ADMIN-UI-004: renders SectionDetailsPage with section students, Add Student preselection, and Back to Sections', async () => {
+    const user = userEvent.setup();
+    mockGetSections.mockResolvedValue({
+      sections: [
+        {
+          id: 11,
+          name: 'A',
+          classId: 1,
+          className: 'Grade 6',
+          medium: 'english',
+          teacherId: 'SCT01',
+          teacherName: 'Prof. Iyer',
+          studentStrength: 2,
+        },
+      ],
+      classes: [
+        {
+          id: 1,
+          className: 'Grade 6',
+          medium: 'english',
+          sectionCount: 1,
+          studentStrength: 2,
+          sections: [],
+        },
+      ],
+      teachers: [{ sctId: 'SCT01', name: 'Prof. Iyer' }],
+      totalSections: 1,
+    });
+    mockGetStudentManageData.mockResolvedValue({
+      students: [
+        {
+          id: 101,
+          name: 'Aarav Sharma',
+          admId: '0042',
+          admNumber: '0042',
+          classId: 1,
+          className: 'Grade 6',
+          sectionId: 11,
+          sectionName: 'A',
+          parentId: null,
+          parentName: null,
+          parentMobile: null,
+        },
+        {
+          id: 102,
+          name: 'Diya Patel',
+          admId: '0043',
+          admNumber: '0043',
+          classId: 1,
+          className: 'Grade 6',
+          sectionId: 11,
+          sectionName: 'A',
+          parentId: null,
+          parentName: null,
+          parentMobile: null,
+        },
+      ],
+      classes: [{ id: 1, className: 'Grade 6', medium: 'english' }],
+      sections: [{ id: 11, name: 'A', classId: 1, medium: 'english' }],
+      totalStudents: 2,
+    });
+    mockGetOnboardingMetadata.mockResolvedValue({
+      classes: [{ id: 1, className: 'Grade 6', medium: 'english' }],
+      sections: [{ id: 11, name: 'A', classId: 1, medium: 'english' }],
+      parents: [],
+      nextAdmId: '0044',
+    });
+
+    renderWithAdmin(
+      <Routes>
+        <Route path="/admin/classes/:classId" element={<div>Class Sections Target</div>} />
+        <Route
+          path="/admin/classes/:classId/sections/:sectionId"
+          element={<SectionDetailsPage />}
+        />
+      </Routes>,
+      2,
+      ['/admin/classes/1/sections/11'],
     );
+
+    expect(await screen.findByRole('heading', { name: 'Section A' })).toBeInTheDocument();
+    expect(screen.getByText(/Class: Grade 6/)).toBeInTheDocument();
+    expect(screen.getByText(/Class Teacher: Prof\. Iyer/)).toBeInTheDocument();
+    expect(screen.getByText('2 students')).toBeInTheDocument();
+    expect(screen.getByText('Aarav Sharma')).toBeInTheDocument();
+    expect(screen.getByText('0042')).toBeInTheDocument();
+    expect(screen.getByText('Diya Patel')).toBeInTheDocument();
+
+    expect(mockGetStudentManageData).toHaveBeenCalledWith(
+      { schoolId: 2, classId: 1, sectionId: 11 },
+      expect.anything(),
+    );
+
+    await user.click(screen.getByRole('button', { name: /add student/i }));
+    const addDialog = within(await screen.findByRole('dialog'));
+    await waitFor(() => {
+      expect(addDialog.getByLabelText(/^class/i)).toHaveValue('1');
+      expect(addDialog.getByLabelText(/^section/i)).toHaveValue('11');
+    });
+    await user.click(addDialog.getByRole('button', { name: /cancel/i }));
+
+    await user.click(screen.getByRole('button', { name: /back to sections/i }));
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1');
   });
 
   it('ADMIN-UI-003: shows three-dot menu on class cards and disabled Edit/Delete Class actions pending backend support', async () => {

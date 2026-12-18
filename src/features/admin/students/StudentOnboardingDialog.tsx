@@ -76,10 +76,18 @@ const DEFAULT_VALUES: StudentOnboardFormValues = {
 export interface StudentOnboardingDialogProps {
   open: boolean;
   schoolId: number | null;
+  initialClassId?: number | null;
+  initialSectionId?: number | null;
   onClose: () => void;
 }
 
-export function StudentOnboardingDialog({ open, schoolId, onClose }: StudentOnboardingDialogProps) {
+export function StudentOnboardingDialog({
+  open,
+  schoolId,
+  initialClassId = null,
+  initialSectionId = null,
+  onClose,
+}: StudentOnboardingDialogProps) {
   const { addToast } = useToast();
   const { onboardMutation } = useStudentMutations();
 
@@ -114,7 +122,22 @@ export function StudentOnboardingDialog({ open, schoolId, onClose }: StudentOnbo
   }, [metadataQuery.data?.sections, selectedClassIdNum]);
 
   useEffect(() => {
-    if (!watchedSectionId) return;
+    if (!open) return;
+    if (initialClassId && Number.isInteger(initialClassId) && initialClassId > 0) {
+      setValue('class_id', String(initialClassId));
+    }
+  }, [open, initialClassId, setValue]);
+
+  useEffect(() => {
+    if (!open || !initialSectionId || availableSections.length === 0) return;
+    const match = availableSections.find((s) => s.id === initialSectionId);
+    if (match && !watchedSectionId) {
+      setValue('section_id', String(match.id));
+    }
+  }, [open, initialSectionId, availableSections, watchedSectionId, setValue]);
+
+  useEffect(() => {
+    if (!watchedSectionId || availableSections.length === 0) return;
     const stillValid = availableSections.some((s) => String(s.id) === watchedSectionId);
     if (!stillValid) {
       setValue('section_id', '');

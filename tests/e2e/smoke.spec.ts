@@ -1160,11 +1160,15 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     ).toBeDisabled();
     await occupiedDialog.getByRole('button', { name: /cancel/i }).click();
 
-    // View Students opens Student Management with class & section filters
+    // Clicking section card / View Students opens dedicated SectionDetailsPage directly
     await page.getByRole('button', { name: /view students in section a/i }).click();
-    await expect(page).toHaveURL(/\/admin\/students\?class_id=1&section_id=11$/);
-    await expect(page.getByLabel(/filter by class/i)).toHaveValue('1');
-    await expect(page.getByLabel(/filter by section/i)).toHaveValue('11');
+    await expect(page).toHaveURL(/\/admin\/classes\/1\/sections\/11$/);
+    await expect(page.getByRole('navigation', { name: 'Section breadcrumb' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Section A' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /back to sections/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /add student/i })).toBeVisible();
+    await page.getByRole('button', { name: /back to sections/i }).click();
+    await expect(page).toHaveURL(/\/admin\/classes\/1$/);
 
     // Deep link /admin/sections?class_id=1 redirects cleanly to /admin/classes/1
     await page.evaluate(() => {

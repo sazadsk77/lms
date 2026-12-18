@@ -296,10 +296,18 @@ export function ClassDetailsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSections.map((sec) => (
-            <Card key={sec.id} className="transition-shadow hover:shadow-md">
+            <Card
+              key={sec.id}
+              className="transition-shadow hover:border-border-interactive hover:shadow-md"
+            >
               <CardContent className="flex h-full flex-col justify-between gap-4 pt-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/admin/classes/${classIdNum}/sections/${sec.id}`)}
+                    aria-label={`Open section ${sec.name}`}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <FolderKanban className="h-5 w-5" aria-hidden="true" />
                     </span>
@@ -313,7 +321,7 @@ export function ClassDetailsPage() {
                         </Badge>
                       ) : null}
                     </div>
-                  </div>
+                  </button>
                   <div className="flex shrink-0 items-center gap-1">
                     <IconButton
                       aria-label={`View details for section ${sec.name}`}
@@ -328,7 +336,11 @@ export function ClassDetailsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/admin/classes/${classIdNum}/sections/${sec.id}`)}
+                  className="w-full cursor-pointer space-y-1.5 rounded-lg text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   <div className="flex items-center gap-1.5">
                     <UserCheck
                       className="h-3.5 w-3.5 shrink-0 text-primary/80"
@@ -346,7 +358,7 @@ export function ClassDetailsPage() {
                         : 'Strength unavailable'}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 <div className="border-t border-border pt-3">
                   <Button
@@ -354,9 +366,7 @@ export function ClassDetailsPage() {
                     variant="outline"
                     size="sm"
                     className="w-full"
-                    onClick={() =>
-                      navigate(`/admin/students?class_id=${classIdNum}&section_id=${sec.id}`)
-                    }
+                    onClick={() => navigate(`/admin/classes/${classIdNum}/sections/${sec.id}`)}
                     aria-label={`View students in section ${sec.name}`}
                     leftIcon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
                   >
@@ -391,7 +401,7 @@ export function ClassDetailsPage() {
                 onClick={() => {
                   const secId = detailsSection.id;
                   setDetailsSection(null);
-                  navigate(`/admin/students?class_id=${classIdNum}&section_id=${secId}`);
+                  navigate(`/admin/classes/${classIdNum}/sections/${secId}`);
                 }}
                 leftIcon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
               >

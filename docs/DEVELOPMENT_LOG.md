@@ -507,3 +507,9 @@
 - **Action**: Added a three-dot action menu (`View Sections`, disabled `Edit Class`, disabled `Delete Class`) to each class card in `ClassesManagementPage.tsx`, added disabled `Edit Class` / `Delete Class` actions with backend-pending explanation on `ClassDetailsPage.tsx`, and created `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` with dependency checks (students, sections, teacher assignments, timetable/content note) and disabled mutations pending `PUT/DELETE /onboard_class.php` (`GAP-015`).
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `131/131` tests), `vite build` (`0`), `playwright` (`43/43` passed with `--workers=1`).
 - **Docs**: Created `docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md` and added `GAP-015` to `docs/API_GAP_REPORT.md`.
+
+---
+
+### `2026-12-18` — `ADMIN-UI-004` Section Students Hierarchy (`Classes -> Class -> Section -> Students`)
+- **Action**: Implemented `SectionDetailsPage.tsx` at `/admin/classes/:classId/sections/:sectionId`, made section cards clickable in `ClassDetailsPage.tsx`, added `initialClassId` and `initialSectionId` preselection in `StudentOnboardingDialog.tsx`, and rendered section students directly via `GET /student_manage.php` (`school_id`, `class_id`, `section_id`) with search, sorting, pagination, student actions, breadcrumbs, and `Back to Sections` while keeping `Classes` active in the sidebar.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `132/132` tests), `vite build` (`0`), `playwright` (`43/43` passed with `--workers=1`).

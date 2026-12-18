@@ -5,6 +5,7 @@ import { AdminEnrollmentsPage } from '@/features/admin/AdminEnrollmentsPage';
 import { AdminTimetablePage } from '@/features/admin/AdminTimetablePage';
 import { ClassDetailsPage } from '@/features/admin/academics/ClassDetailsPage';
 import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
+import { SectionDetailsPage } from '@/features/admin/academics/SectionDetailsPage';
 import { StudentManagementPage } from '@/features/admin/students/StudentManagementPage';
 import { TeacherManagementPage } from '@/features/admin/teachers/TeacherManagementPage';
 import { PortalShell } from '@/layouts/PortalShell';
@@ -26,6 +27,7 @@ export default function AdminRoutes() {
         <Route path="teachers" element={<TeacherManagementPage />} />
         <Route path="classes" element={<ClassesManagementPage />} />
         <Route path="classes/:classId" element={<ClassDetailsPage />} />
+        <Route path="classes/:classId/sections/:sectionId" element={<SectionDetailsPage />} />
         <Route path="sections" element={<AdminSectionsRedirect />} />
         <Route path="content" element={<AdminContentLibraryPage />} />
         <Route path="enrollments" element={<AdminEnrollmentsPage />} />

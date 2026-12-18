@@ -216,3 +216,7 @@ All notable project milestones and changes will be documented in this file.
 
 ### `2026-12-18` — `ADMIN-UI-003` School Admin Classes Management Enhancements
 - **Added**: Three-dot `DropdownMenu` (`View Sections`, disabled `Edit Class`, disabled `Delete Class`) on class cards (`ClassesManagementPage.tsx`), disabled `Edit Class` and `Delete Class` header buttons with backend-pending notice on `ClassDetailsPage.tsx`, `ClassEditDialog.tsx`, `ClassDeleteDialog.tsx`, and `docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md` (`GAP-015`).
+
+### `2026-12-18` — `ADMIN-UI-004` Classes → Class → Section → Students Hierarchy
+- **Added**: `SectionDetailsPage.tsx` at `/admin/classes/:classId/sections/:sectionId` displaying section metadata, class teacher, actual student count, `DataTable` of section students (`GET /student_manage.php` scoped by `school_id`, `class_id`, `section_id`), student actions, breadcrumbs, and `Back to Sections`.
+- **Updated**: Made section cards clickable in `ClassDetailsPage.tsx` and added `initialClassId` / `initialSectionId` preselection to `StudentOnboardingDialog.tsx`.

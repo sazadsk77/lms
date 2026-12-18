@@ -215,3 +215,5 @@
 - Created local Git checkpoint; no GitHub push or deployment performed.
 
 - **2026-12-18 (`ADMIN-UI-003` Class Management Enhancements)**: Added three-dot menu (`View Sections`, disabled `Edit Class`, disabled `Delete Class`) to `ClassesManagementPage.tsx`, disabled `Edit Class` / `Delete Class` buttons with pending-backend notice on `ClassDetailsPage.tsx`, created `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` (`GAP-015`), and verified `131/131` Vitest, `43/43` Playwright, `0` ESLint warnings, and production build.
+
+- **2026-12-18 (`ADMIN-UI-004` Section Students Hierarchy)**: Implemented `SectionDetailsPage.tsx` (`/admin/classes/:classId/sections/:sectionId`), clickable section cards in `ClassDetailsPage.tsx`, and class/section preselection in `StudentOnboardingDialog.tsx`. Verified `132/132` Vitest, `43/43` Playwright, `0` ESLint warnings, and production build (`dist/` rebuilt).

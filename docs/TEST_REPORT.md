@@ -443,3 +443,13 @@
 - `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`23/23` test files, `131/131` tests in `29.32s`)
 - `npm run build`: **PASSED**
 - `npx playwright test --workers=1`: **PASSED** (`43/43` tests in `1.1m`, fail-closed API mocks)
+
+---
+
+## `2026-12-18` — `ADMIN-UI-004` Section Students Hierarchy Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASSED** (`23/23` test files, `132/132` tests)
+- `npm run build`: **PASSED**
+- `npx playwright test --workers=1`: **PASSED** (`43/43` tests in `1.2m`, fail-closed API mocks)
