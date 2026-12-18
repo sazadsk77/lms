@@ -102,3 +102,11 @@
 - **Symptom**: Signing in as a teacher with Staff ID `RCM123` displayed `"No account found for 'RCM123'. Please check your Admission ID or Mobile Number."`
 - **Root Cause**: Backend `POST /api/auth/login.php` and `POST /api/auth/teacher_login.php` accept only Student Admission ID (`adm_id`) or registered Mobile Number (`LoginRequest.username`), not Staff ID (`sct_id`) or Staff Number (`sct_number`). The backend also returned an account-enumerating `401` message.
 - **Resolution**: Clarified login identifier instructions in `LoginPage.tsx`, sanitized enumerating `401` messages in `AuthContext.tsx`, added `BUG-003` regression test in `tests/unit/authPhase04.test.tsx`, and logged `GAP-012`.
+
+
+---
+
+### `LMS-COMPLETION-AUDIT-001` (`2026-12-18`) — Verification Fixes During Bulk Teacher Import & Export Rollout
+- **Issue 1**: `BulkTeacherImportDialog.tsx` destructured `onboardMutation` instead of `onboardTeacherMutation` from `useTeacherMutations()`, and passed unsupported `size="lg"` to `Dialog` (caught by `tsc -b`).
+- **Issue 2**: `tests/unit/teacherBulkAndExport.test.tsx` asserted `URL.revokeObjectURL` immediately after `triggerFileDownload`, before the `1000ms` cleanup timer fired.
+- **Resolution**: Switched to `onboardTeacherMutation`, used `className="max-w-3xl"` on `Dialog`, and added `vi.useFakeTimers()` + `vi.runAllTimers()` in `teacherBulkAndExport.test.tsx`. Re-verified `135/135` Vitest tests, `build` (`7.59s`), and `43/43` Playwright tests passing.

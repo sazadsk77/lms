@@ -1,4 +1,4 @@
-import { Eye, Plus, RefreshCw } from 'lucide-react';
+import { Download, Eye, FileSpreadsheet, Plus, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import type { TeacherRecord } from '@/api/contracts/teachers';
@@ -6,12 +6,15 @@ import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Feedback';
 import { PageTitle } from '@/components/ui/Typography';
+import { exportDirectoryCsv, exportDirectoryXlsx } from '@/features/admin/shared/directoryExport';
+import { BulkTeacherImportDialog } from '@/features/admin/teachers/BulkTeacherImportDialog';
 import { TeacherDetailsDialog } from '@/features/admin/teachers/TeacherDetailsDialog';
 import { TeacherOnboardingDialog } from '@/features/admin/teachers/TeacherOnboardingDialog';
 import { useTeacherManagementQueries } from '@/features/admin/teachers/useTeacherQueries';
 
 export function TeacherManagementPage() {
   const [onboardOpen, setOnboardOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [detailsTeacher, setDetailsTeacher] = useState<TeacherRecord | null>(null);
 
   const { schoolId, teachersQuery } = useTeacherManagementQueries();
@@ -82,6 +85,58 @@ export function TeacherManagementPage() {
           </Button>
           <Button
             type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              exportDirectoryCsv(
+                'teachers-directory.csv',
+                ['Teacher Name', 'Staff Code', 'Staff Number', 'Qualification'],
+                teachers.map((t) => [
+                  t.name,
+                  t.sctId ?? '',
+                  t.sctNumber ?? '',
+                  t.qualification ?? '',
+                ]),
+              )
+            }
+            disabled={teachers.length === 0}
+            leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+          >
+            Export CSV
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              exportDirectoryXlsx(
+                'teachers-directory.xlsx',
+                'Teachers',
+                ['Teacher Name', 'Staff Code', 'Staff Number', 'Qualification'],
+                teachers.map((t) => [
+                  t.name,
+                  t.sctId ?? '',
+                  t.sctNumber ?? '',
+                  t.qualification ?? '',
+                ]),
+              )
+            }
+            disabled={teachers.length === 0}
+            leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+          >
+            Export Excel
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setBulkImportOpen(true)}
+            leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+          >
+            Bulk Import
+          </Button>
+          <Button
+            type="button"
             size="sm"
             onClick={() => setOnboardOpen(true)}
             leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
@@ -130,6 +185,14 @@ export function TeacherManagementPage() {
         nextSctId={data?.nextSctId ?? null}
         nextSctNumber={data?.nextSctNumber ?? null}
         onClose={() => setOnboardOpen(false)}
+      />
+
+      <BulkTeacherImportDialog
+        open={bulkImportOpen}
+        schoolId={schoolId}
+        existingTeachers={teachers}
+        subjects={subjects}
+        onClose={() => setBulkImportOpen(false)}
       />
 
       <TeacherDetailsDialog teacher={detailsTeacher} onClose={() => setDetailsTeacher(null)} />

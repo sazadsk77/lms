@@ -1,23 +1,23 @@
 # Production Readiness Report — LMS v3
 
-- **Date**: `2026-12-14`
-- **Assessment**: **`CONDITIONALLY READY`** (Frontend build, static security, and isolated automated QA are verified; **NOT READY** for unrestricted production release until staging/live backend authorization verification `P04-T16`–`P16-T28` completes)
-- **Authoritative Backend**: `https://lms.childinfo.in/lms_v3` (OpenAPI 3.0.3, API v3.0.0, 46 paths, 63 operations; SHA-256 verified with 0 drift)
+- **Date**: `2026-12-18`
+- **Assessment**: **`CONDITIONALLY READY`** (All supported frontend features across Superadmin, School Admin, Teacher, and Student portals are built, statically verified, and tested against isolated API mocks; **NOT READY** for unrestricted production release until authorized live backend verification `LIVE-AUDIT-001` Phases 4–9 complete)
+- **Authoritative Backend**: `https://lms.childinfo.in/lms_v3` (OpenAPI 3.0.3, API v3.0.0, 46 paths, 63 operations; live parity verified with 0 drift)
 
 ---
 
 ## 1. Executive Summary & Implemented Scope
 
-- **Implemented Portals**: Superadmin Portal (`/superadmin/*`), School Admin Portal (`/admin/*`), Student Learning Portal (`/student/*`), unified login (`/login`), and fail-closed `/unauthorized` & `/unsupported-role` (`teacher`, `parent` preserved in role adapter without dedicated portals).
-- **Strict Scope Compliance**: Uses only the 63 documented OpenAPI operations. No replacement backend, no binary file/document uploads, no unsupported analytics, and no fake production data.
+- **Implemented Portals**: Superadmin Portal (`/superadmin/*`), School Admin Portal (`/admin/*`), Teacher Portal (`/teacher/*`), Student Learning Portal (`/student/*`), unified login (`/login`), and fail-closed `/unauthorized` & `/unsupported-role` (`parent` preserved in role adapter without dedicated portal).
+- **Strict Scope Compliance**: Uses only the 63 documented OpenAPI operations. No replacement backend, no binary file/document uploads, no unsupported analytics, and no fake production data. See `docs/REMAINING_IMPLEMENTATION_PLAN.md` and `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md` for feature-by-feature classification.
 
 ## 2. Automated Verification & Performance Summary
 
-- **Unit & Integration Tests**: `18/18` files, `96/96` tests passed (`npx vitest run --coverage --testTimeout=15000`), with fail-closed Vitest network isolation in `tests/setup.ts`.
-- **Coverage**: `68.68%` statements, `55.47%` branches, `62.51%` functions, `71.72%` lines (below aspirational `85%/75%/85%/85%` targets on some UI dialog branches; all security-critical guards, normalizers, and isolation boundaries covered).
-- **Browser Tests**: `26/26` Playwright Chromium scenarios passed with fail-closed `https://lms.childinfo.in/lms_v3/**` route interception and `OPTIONS` preflight handling.
+- **Unit & Integration Tests**: `24/24` files, `135/135` tests passed (`npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`), with fail-closed Vitest network isolation in `tests/setup.ts`.
+- **Coverage**: `72.07%` statements, `59%` branches, `64.11%` functions, `74.78%` lines (all security-critical guards, normalizers, bulk imports, directory exports, and isolation boundaries covered).
+- **Browser Tests**: `43/43` Playwright Chromium scenarios passed in `38.8s` (`--workers=2`) with fail-closed `https://lms.childinfo.in/lms_v3/**` route interception and `OPTIONS` preflight handling.
 - **Static Checks & Dependencies**: `prettier --check` (`0`), `tsc --noEmit` (`0`), `eslint .` (`0`), `npm audit` (`0` vulnerabilities), `npm audit --omit=dev` (`0` vulnerabilities).
-- **Production Build**: `tsc -b && vite build` passed in `6.44s`; largest JS chunk `316.81 kB` (`gzip: 100.33 kB`), `0` chunk warnings.
+- **Production Build**: `tsc -b && vite build` passed in `7.59s`.
 
 ## 3. Backend Authorization Limitations & Release Blockers
 

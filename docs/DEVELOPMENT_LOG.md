@@ -526,3 +526,16 @@
 ### `2026-12-18` — `ADMIN-UI-005` Direct Section Card Navigation (`Classes -> Class -> Section -> Immediate Students`)
 - **Action**: Removed the separate `View Students` button from section cards in `ClassDetailsPage.tsx` so clicking any section card directly opens `SectionDetailsPage.tsx` (`/admin/classes/:classId/sections/:sectionId`) and immediately fetches and renders that section's students (`school_id`, `class_id`, `section_id`). Updated `tests/unit/academicsPhase09.test.tsx` and `tests/e2e/smoke.spec.ts`.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `132/132` tests), `vite build` (`0`, `dist/` rebuilt), `playwright` (`43/43` passed in `58.5s` with `--workers=1`).
+
+
+---
+
+### `2026-12-18` — `LMS-COMPLETION-AUDIT-001` Supported Frontend Completion & Gap Consolidation (`C:\Projects\lms`)
+- **Backup & Integrity**: Verified `git fsck --full --no-progress` (`0`) and pre-completion bundle `C:\Projects\lms-pre-completion-audit-20261218-2211.bundle` (`okay`). Confirmed no `.sql` export exists in `C:\Projects\lms`.
+- **Supported Frontend Implementations**:
+  - `src/features/admin/shared/directoryExport.ts`: Safe CSV (formula-injection hardened) & Excel (`.xlsx`) directory export helpers.
+  - `src/features/admin/students/StudentManagementPage.tsx`: Added **Export CSV** and **Export Excel** (`Student Name`, `Admission ID`, `Class`, `Section`; excludes passwords/tokens/parent contact info).
+  - `src/features/admin/teachers/BulkTeacherImportDialog.tsx` & `TeacherManagementPage.tsx`: Added bulk teacher import (CSV/XLSX templates, validation, duplicate checks, `POST /onboard_teacher.php` sequential submission) and **Export CSV** / **Export Excel** (`Teacher Name`, `Staff Code`, `Staff Number`, `Qualification`).
+  - `src/features/admin/AdminTimetablePage.tsx` & `src/styles/index.css`: Added **Print Timetable** action and `@media print` rules hiding `aside`, `header`, and `.no-print`.
+- **Consolidated Documentation**: Created `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md` and `docs/REMAINING_IMPLEMENTATION_PLAN.md`; updated `API_GAP_REPORT.md`, `DEFERRED_FEATURES.md`, `PRODUCTION_READINESS_REPORT.md`, `DESIGN_SYSTEM.md`, and all logs/checkpoints.
+- **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`24/24` files, `135/135` tests in `32.01s`; `72.07%` stmts, `59%` branches, `64.11%` funcs, `74.78%` lines), `vite build` (`7.59s`), `playwright` (`43/43` passed in `38.8s`), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities). `LIVE-AUDIT-001` Phases 3–9 remain `BLOCKED` pending authorized credentials in `.env.audit.local`.

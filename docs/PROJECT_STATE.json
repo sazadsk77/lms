@@ -2,8 +2,8 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "CLASS-ACCESS-001",
-  "current_status": "BLOCKED",
+  "current_task": "LMS-COMPLETION-AUDIT-001",
+  "current_status": "VERIFIED",
   "completed_phases": [
     "Phase 00",
     "Phase 01",
@@ -23,23 +23,32 @@
     "TEACHER-PORTAL-001 My Students (GAP-011): BLOCKED until backend adds a teacher-scoped student directory endpoint restricted to assigned classes/sections",
     "TEACHER-ASSIGNMENT-001 Admin Class-Section Assignment CRUD (GAP-013): BLOCKED until backend implements teacher_class_assignments endpoints (docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md)",
     "CLASS-ACCESS-001 Dynamic Class-Based Content Access Management (GAP-014): BLOCKED at Backend Approval Gate until PHP backend implements class_folder_access mappings, automatic student/teacher inheritance, revocation, and server-side enforcement across get_tree/ac.php/video/mcqs.php/student_login (docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md)",
-    "ADMIN-UI-003 Class Edit & Delete Mutations (GAP-015): BLOCKED on backend PUT/DELETE /onboard_class.php (docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md); UI three-dot menu, ClassDetailsPage actions, ClassEditDialog, and ClassDeleteDialog prepared with disabled backend-pending states"
+    "ADMIN-UI-003 Class Edit & Delete Mutations (GAP-015): BLOCKED on backend PUT/DELETE /onboard_class.php (docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md); UI three-dot menu, ClassDetailsPage actions, ClassEditDialog, and ClassDeleteDialog prepared with disabled backend-pending states",
+    "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "ADMIN-UI-005 Verified locally in C:\\Projects\\lms (removed separate View Students button from section cards in ClassDetailsPage.tsx so clicking any section card directly opens SectionDetailsPage and renders section students immediately; 132/132 Vitest, 43/43 Playwright, 0 lint warnings, dist/ rebuilt)",
-  "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student test accounts and confirm environment safety to proceed with Phases 4-10 live verification",
+  "last_completed_action": "LMS-COMPLETION-AUDIT-001 Verified locally in C:\\Projects\\lms (added Student/Teacher CSV & Excel directory exports, BulkTeacherImportDialog, Admin Timetable Print button & CSS, consolidated backend/DB requirements & implementation plan; 135/135 Vitest, 43/43 Playwright, 0 lint warnings, 0 audit vulns, dist/ rebuilt)",
+  "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student credentials in .env.audit.local to run LIVE-AUDIT-001 Phases 4-9, and review docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md",
   "last_modified_files": [
-    "docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md",
-    "docs/API_GAP_REPORT.md",
+    "src/features/admin/shared/directoryExport.ts",
+    "src/features/admin/students/StudentManagementPage.tsx",
+    "src/features/admin/teachers/BulkTeacherImportDialog.tsx",
+    "src/features/admin/teachers/TeacherManagementPage.tsx",
+    "src/features/admin/AdminTimetablePage.tsx",
+    "src/styles/index.css",
+    "tests/unit/teacherBulkAndExport.test.tsx",
+    "docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md",
+    "docs/REMAINING_IMPLEMENTATION_PLAN.md",
     "docs/PROJECT_STATE.json",
     "docs/CURRENT_TASK.md",
     "docs/HANDOVER.md",
     "docs/DEVELOPMENT_LOG.md",
     "docs/SESSION_LOG.md",
+    "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "ADMIN-UI-002 Verified Locally at C:\\Projects\\lms; CLASS-ACCESS-001 BLOCKED at Backend Approval Gate (GAP-014)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (132/132 vitest, 43/43 fail-closed playwright, lint 0 warnings, build passed); live backend, GAP-009 through GAP-015 BLOCKED",
-  "git_commit": "feat: open section students directly on section card click (ADMIN-UI-005)",
-  "updated_at": "2026-12-18T20:10:00+05:30"
+  "last_verified_checkpoint": "LMS-COMPLETION-AUDIT-001 Verified Locally at C:\\Projects\\lms (supported features complete; LIVE-AUDIT-001 Phases 3-9 & backend-blocked features remain BLOCKED)",
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (24/24 files, 135/135 vitest, 72.07% stmts / 74.78% lines, 43/43 fail-closed playwright, lint 0 warnings, build 7.59s, npm audit 0); live backend & GAP-009..015 BLOCKED",
+  "git_commit": "feat: complete supported directory exports, bulk teacher import, timetable print, and gap consolidation",
+  "updated_at": "2026-12-18T22:25:00+05:30"
 }

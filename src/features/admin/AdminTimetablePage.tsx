@@ -1,4 +1,4 @@
-import { CalendarDays, RefreshCw, Settings2 } from 'lucide-react';
+import { CalendarDays, Printer, RefreshCw, Settings2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { TimetableDay, TimetableSlotEntry } from '@/api/contracts/timetable';
@@ -141,7 +141,19 @@ export function AdminTimetablePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            disabled={
+              !hasValidClassAndSection || !timetable || timetable.config.periods.length === 0
+            }
+          >
+            <Printer className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            Print Timetable
+          </Button>
           <Button
             type="button"
             variant="outline"

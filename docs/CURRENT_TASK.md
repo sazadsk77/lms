@@ -1,14 +1,23 @@
 # Current Task — LMS v3
 
-- **Task Identifier**: `ADMIN-UI-005` (`VERIFIED` locally); `LIVE-AUDIT-001` (Phases 1–2 `VERIFIED`, Phases 3–11 `BLOCKED` — Test Account & Mutation Approval Required); `P04-T16`–`P17-T17` & `P17-T25` (`BLOCKED`)
-- **Phase**: Post-RC1 Audit & Preparation — Dynamic Class-Based Content Access Management
-- **Status**: `BLOCKED` (awaiting PHP backend implementation of `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md`)
+- **Task ID**: `LMS-COMPLETION-AUDIT-001`
+- **Status**: `VERIFIED` (Supported Frontend Complete; Live Audit & Backend-Blocked Features Pending Authorization)
+- **Workspace**: `C:\Projects\lms`
+- **Previous Commit**: `4685390`
 
-## Summary
-- Audited `docs/api/openapi.json` (`3.0.3`, `63` operations) and frontend contracts for `Student_access`, `folder_access.php`, `student_login`, `get_tree`, `ac.php`, `student_manage.php`, and teacher class assignments (`GAP-013`).
-- Confirmed the existing backend supports only individual `{ student_id, folder_id }` grants and single implicit class folder sync — no persistent `class_folder_access` mappings, no multi-class/multi-folder inheritance for current/future students or teachers, and no revocation endpoints.
-- Preserved all existing `AdminEnrollmentsPage` functionality without simulating class access or adding nonfunctional buttons.
-- Created `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` and added `GAP-014` to `docs/API_GAP_REPORT.md`.
+## Completed Scope
+1. **Audit & Classification**: Audited all 4 portals (`Superadmin`, `School Admin`, `Teacher`, `Student`) against `docs/api/openapi.json` (`46` paths, `63` operations) and `GET https://lms.childinfo.in/lms_v3/openapi.json` (`0` drift).
+2. **Supported Frontend Implementations**:
+   - `src/features/admin/shared/directoryExport.ts`: Safe CSV (formula-injection hardened) & XLSX directory export utilities.
+   - `src/features/admin/students/StudentManagementPage.tsx`: **Export CSV** and **Export Excel** actions (`Student Name`, `Admission ID`, `Class`, `Section`).
+   - `src/features/admin/teachers/BulkTeacherImportDialog.tsx` & `TeacherManagementPage.tsx`: Bulk teacher import via CSV/XLSX (`POST /onboard_teacher.php`) plus **Export CSV** and **Export Excel** (`Teacher Name`, `Staff Code`, `Staff Number`, `Qualification`).
+   - `src/features/admin/AdminTimetablePage.tsx` & `src/styles/index.css`: **Print Timetable** button and `@media print` stylesheet hiding `aside`, `header`, and `.no-print`.
+3. **Consolidated Documentation**:
+   - `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`
+   - `docs/REMAINING_IMPLEMENTATION_PLAN.md`
+   - Updated `API_GAP_REPORT.md`, `DEFERRED_FEATURES.md`, `PRODUCTION_READINESS_REPORT.md`, `DESIGN_SYSTEM.md`, `TEST_REPORT.md`, `DEVELOPMENT_LOG.md`, `SESSION_LOG.md`, `ERROR_LOG.md`, `CHANGELOG.md`, `PROJECT_STATE.json`, and `HANDOVER.md`.
 
-## Recovery Instructions
-`CLASS-ACCESS-001` is `BLOCKED` at the Backend Approval Gate in `C:\Projects\lms`. Do not implement Content Access Management UI mutations until the PHP backend implements `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` (`GAP-014`) and `docs/TEACHER_ASSIGNMENT_API_REQUIREMENTS.md` (`GAP-013`). Do not push to GitHub or deploy without explicit authorization.
+## Remaining Blockers
+- **Live Backend Verification (`LIVE-AUDIT-001` Phases 3–9)**: `BLOCKED` pending authorized non-production credentials in `.env.audit.local`.
+- **Backend-Blocked Features**: `GAP-007` through `GAP-015` and consolidated backend/DB items in `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md` (no PHP/MariaDB changes performed).
+- **GitHub Sync & Deployment**: `PAUSED` until explicitly authorized by user.

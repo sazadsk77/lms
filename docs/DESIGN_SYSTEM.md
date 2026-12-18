@@ -68,3 +68,6 @@
 ## `TEACHER-UI-001` — Scoped Teacher Portal Tokens & Navy Layout (`2026-12-17`)
 - Added `[data-teacher-portal='true']` and `.dark [data-teacher-portal='true']` semantic color tokens in `src/styles/index.css` (`#F1F5F9` / `#FFFFFF` / `#172B4D` sidebar in Light; `#0B1120` / `#151E2E` / `#101827` sidebar in Dark; `#4F46E5` / `#818CF8` accents).
 - Isolated Teacher Portal navigation inside `src/features/teacher/components/TeacherPortalLayout.tsx` so Superadmin, School Admin, and Student portals remain unaffected.
+
+## 7. Print Stylesheet Support (`LMS-COMPLETION-AUDIT-001`, `2026-12-18`)
+- Added `@media print` rules in `src/styles/index.css` hiding portal navigation (`aside`, `header`, `.no-print`) and forcing clean white-paper contrast for `AdminTimetablePage` timetable printing.

@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  Download,
   Eye,
   FileSpreadsheet,
   GraduationCap,
@@ -18,6 +19,7 @@ import { Card, CardContent } from '@/components/ui/DataDisplay';
 import { Alert } from '@/components/ui/Feedback';
 import { Select } from '@/components/ui/SelectionControls';
 import { PageTitle } from '@/components/ui/Typography';
+import { exportDirectoryCsv, exportDirectoryXlsx } from '@/features/admin/shared/directoryExport';
 import { BulkStudentImportDialog } from '@/features/admin/students/BulkStudentImportDialog';
 import { StudentDetailsDialog } from '@/features/admin/students/StudentDetailsDialog';
 import { StudentOnboardingDialog } from '@/features/admin/students/StudentOnboardingDialog';
@@ -169,6 +171,49 @@ export function StudentManagementPage() {
             leftIcon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
           >
             Promote Class
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              exportDirectoryCsv(
+                'students-directory.csv',
+                ['Student Name', 'Admission ID', 'Class', 'Section'],
+                students.map((s) => [
+                  s.name,
+                  s.admId ?? s.admNumber ?? '',
+                  s.className ?? '',
+                  s.sectionName ?? '',
+                ]),
+              )
+            }
+            disabled={students.length === 0}
+            leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+          >
+            Export CSV
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              exportDirectoryXlsx(
+                'students-directory.xlsx',
+                'Students',
+                ['Student Name', 'Admission ID', 'Class', 'Section'],
+                students.map((s) => [
+                  s.name,
+                  s.admId ?? s.admNumber ?? '',
+                  s.className ?? '',
+                  s.sectionName ?? '',
+                ]),
+              )
+            }
+            disabled={students.length === 0}
+            leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+          >
+            Export Excel
           </Button>
           <Button
             type="button"

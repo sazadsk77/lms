@@ -223,3 +223,8 @@ All notable project milestones and changes will be documented in this file.
 
 ### `2026-12-18` — `ADMIN-UI-005` Direct Section Card Navigation
 - **Changed**: Removed the separate `View Students` button from section cards in `ClassDetailsPage.tsx` and added a subtle navigation chevron; clicking any section card directly opens `SectionDetailsPage.tsx` and immediately renders the section's student directory.
+
+
+### `2026-12-18` — `LMS-COMPLETION-AUDIT-001` Supported Frontend Completion & Gap Consolidation
+- **Added**: `src/features/admin/shared/directoryExport.ts` (formula-injection-hardened CSV & Excel `.xlsx` directory exports), `src/features/admin/teachers/BulkTeacherImportDialog.tsx` (CSV/XLSX bulk teacher registration via `POST /onboard_teacher.php`), `@media print` timetable stylesheet in `src/styles/index.css`, `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`, `docs/REMAINING_IMPLEMENTATION_PLAN.md`, and `tests/unit/teacherBulkAndExport.test.tsx`.
+- **Updated**: `StudentManagementPage.tsx` (**Export CSV** / **Export Excel**), `TeacherManagementPage.tsx` (**Export CSV** / **Export Excel** / **Bulk Import**), and `AdminTimetablePage.tsx` (**Print Timetable**).

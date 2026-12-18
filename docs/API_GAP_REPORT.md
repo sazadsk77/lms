@@ -141,3 +141,8 @@
 - **Supporting Evidence**: `docs/api/openapi.json` (`3.0.0`) documents `GET`/`POST /onboard_class.php` and `GET /index.php?action=list_classes`, with zero `PUT`/`PATCH` or `DELETE` operations for classes.
 - **Severity**: `MEDIUM` (blocks live class editing and deletion; UI displays disabled actions with clear backend-pending explanation and prepares `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` without simulating mutations).
 - **Proposed Resolution**: Implement `PUT /onboard_class.php` and `DELETE /onboard_class.php` per `docs/CLASS_MANAGEMENT_API_REQUIREMENTS.md` with school isolation and `409` dependency checks across students, sections, teacher assignments, timetable entries, and linked learning content.
+
+---
+
+### Consolidated Backend & Database Requirements (`2026-12-18`)
+All documented API and database gaps (`GAP-001` through `GAP-015` plus Section Edit, Teacher/Student Edit & Deactivation, Individual Enrollment Revocation, Concurrent-Safe Auto ID Generation, Unique School Shortcodes, School Deactivation, Quiz Attempt Persistence, Student Learning Progress, and MariaDB FK Integrity) are consolidated in [docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md](./CONSOLIDATED_BACKEND_REQUIREMENTS.md), with frontend readiness status tracked in [docs/REMAINING_IMPLEMENTATION_PLAN.md](./REMAINING_IMPLEMENTATION_PLAN.md).
