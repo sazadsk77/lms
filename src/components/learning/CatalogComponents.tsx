@@ -25,13 +25,15 @@ export interface FolderCardProps {
 }
 
 export function FolderCard({ name, subtitle, itemCount, onOpen, actions }: FolderCardProps) {
+  const alignClass = subtitle ? 'items-start' : 'items-center';
+
   return (
     <Card className="transition-shadow hover:shadow-md">
-      <CardContent className="flex items-start justify-between gap-3">
+      <CardContent className={cn('flex justify-between gap-3', alignClass)}>
         <button
           type="button"
           onClick={onOpen}
-          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+          className={cn('flex min-w-0 flex-1 cursor-pointer gap-3 text-left', alignClass)}
         >
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Folder className="h-5 w-5" aria-hidden="true" />

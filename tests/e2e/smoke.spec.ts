@@ -1381,6 +1381,171 @@ test.describe('Phase 10 Catalog and Folder Management', () => {
     );
     expect(hasOverflow).toBe(false);
   });
+
+  test('ADMIN-UI-001: removes redundant numeric subtitles in Admin Content Library across views, scopes, and themes', async ({
+    page,
+  }) => {
+    await mockAuthEndpoints(page, 'admin');
+
+    await page.route('**/lms_v3/index.php?action=get_content_groups*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          groups: [
+            { key: 'superadmin', label: 'Superadmin Master Library', owner: 'Superadmin' },
+            { key: 'school-2', label: 'School #2', owner: 'School #2', school_id: 2 },
+          ],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      const url = new URL(route.request().url());
+      const owner = url.searchParams.get('owner');
+      const folderId = Number(url.searchParams.get('folder_id') ?? '0');
+
+      if (owner === 'Superadmin') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            folders: [
+              {
+                folder_id: 201,
+                folder_name: 'Class 2',
+                class_id: 2,
+                class_name: '2',
+                owner: 'Superadmin',
+              },
+              {
+                folder_id: 202,
+                folder_name: 'Python',
+                class_id: 10,
+                class_name: '10',
+                owner: 'Superadmin',
+              },
+            ],
+            videos: [],
+          }),
+        });
+        return;
+      }
+
+      if (folderId === 101) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            breadcrumbs: [{ folder_id: 101, folder_name: 'Class 1' }],
+            folders: [
+              {
+                folder_id: 102,
+                folder_name: 'Mathematics',
+                parent_folder_id: 101,
+                class_id: 1,
+                class_name: '1',
+              },
+            ],
+            videos: [],
+          }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          folders: [
+            { folder_id: 101, folder_name: 'Class 1', class_id: 1, class_name: '1' },
+            { folder_id: 103, folder_name: 'Class #12', class_id: 12, class_name: '#12' },
+          ],
+          videos: [],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_delete_requests*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requests: [] }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=create_folder_meta*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          classes: [
+            { class_id: 1, class_name: 'Class 1' },
+            { class_id: 12, class_name: 'Class 12' },
+          ],
+          teachers: [],
+        }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_all_folders*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: [] }),
+      });
+    });
+
+    await page.goto('/login');
+    await page.getByLabel(/admission id or mobile number/i).fill('admin2');
+    await page.getByLabel(/^password/i).fill('Pass123');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+
+    await page.getByRole('link', { name: 'Content Library' }).click();
+    await expect(page).toHaveURL(/\/admin\/content$/);
+
+    // School Content Root Grid View
+    await expect(page.getByText('Class 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Class 12', { exact: true })).toBeVisible();
+    await expect(page.getByText('1', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('#12', { exact: true })).toHaveCount(0);
+
+    // Preserve all 5 folder actions
+    await expect(
+      page.getByRole('button', { name: 'Details for Class 1', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Manage access for Class 1', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rename Class 1', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Move Class 1', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete Class 1', exact: true })).toBeVisible();
+
+    // List View
+    await page.getByRole('button', { name: 'List view' }).click();
+    await expect(page.getByText('Class 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Class 12', { exact: true })).toBeVisible();
+    await expect(page.getByText('1', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('#12', { exact: true })).toHaveCount(0);
+
+    // Dark Mode verification
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect(page.getByText('Class 1', { exact: true })).toBeVisible();
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+
+    // Nested folder
+    await page.getByRole('button', { name: 'Class 1', exact: true }).click();
+    await expect(page.getByText('Mathematics', { exact: true })).toBeVisible();
+    await expect(page.getByText('1', { exact: true })).toHaveCount(0);
+
+    // Shared Library
+    await page.getByLabel(/content source/i).selectOption('Superadmin');
+    await expect(page.getByText('Class 2', { exact: true })).toBeVisible();
+    await expect(page.getByText('Python', { exact: true })).toBeVisible();
+    await expect(page.getByText('2', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('10', { exact: true })).toHaveCount(0);
+  });
 });
 
 test.describe('Phase 11 URL-Based Video Management', () => {

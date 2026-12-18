@@ -199,3 +199,8 @@
 - Committed `SCHEMA-AUDIT-001` docs (`docs/schema/BULK_IMPORT_FIELDS.md`, `docs/schema/API_DATA_DICTIONARY.md`) at `22b0ce8`.
 - Implemented and verified `STUDENT-BULK-002` refinements (`127/127` Vitest, `42/42` Playwright, `6.08s` build, `0` audit vulns).
 - Created local commit and verified external Git bundle; no GitHub push performed.
+
+## 2026-12-18 — Session: ADMIN-UI-001 School Admin Content Library Folder Cleanup
+- Reused `hideFolderSubtitle` in `AdminContentLibraryPage.tsx`, added metadata-backed fallback title resolution in `FolderExplorer.tsx`, vertically centered `FolderCard` items when subtitles are hidden in `CatalogComponents.tsx`, and added unit + Playwright regression tests.
+- Verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (128/128), `build` (6.83s), and `playwright` (43/43).
+- Created local Git checkpoint; no GitHub push or deployment performed.

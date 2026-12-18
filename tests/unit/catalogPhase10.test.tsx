@@ -284,4 +284,175 @@ describe('Phase 10 Master Library & School Admin Content Library UI', () => {
     expect(screen.queryByRole('button', { name: /new folder/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /delete science/i })).not.toBeInTheDocument();
   });
+
+  it('ADMIN-UI-001: hides redundant numeric subtitles, resolves Class #12 from metadata, centers cards, and preserves actions', async () => {
+    const user = userEvent.setup();
+    mockGetCreateFolderMeta.mockResolvedValue({
+      classes: [{ id: 12, name: 'Class 12' }],
+      teachers: [],
+    });
+
+    mockGetTree.mockImplementation(async (params: { folderId: number; owner: string | null }) => {
+      if (params.owner === 'Superadmin') {
+        return {
+          folderId: 0,
+          breadcrumbs: [],
+          malformedError: null,
+          folders: [
+            {
+              id: 201,
+              name: 'Class 2',
+              parentFolderId: 0,
+              owner: 'Superadmin',
+              schoolId: null,
+              classId: 2,
+              className: '2',
+              sectionId: null,
+              teacherId: null,
+              thumbnailUrl: null,
+              itemCount: null,
+              createdBy: null,
+            },
+            {
+              id: 202,
+              name: 'Python',
+              parentFolderId: 0,
+              owner: 'Superadmin',
+              schoolId: null,
+              classId: 10,
+              className: '10',
+              sectionId: null,
+              teacherId: null,
+              thumbnailUrl: null,
+              itemCount: null,
+              createdBy: null,
+            },
+          ],
+          videos: [],
+        };
+      }
+
+      if (params.folderId === 101) {
+        return {
+          folderId: 101,
+          breadcrumbs: [{ id: 101, name: 'Class 1' }],
+          malformedError: null,
+          folders: [
+            {
+              id: 102,
+              name: 'Mathematics',
+              parentFolderId: 101,
+              owner: null,
+              schoolId: 2,
+              classId: 1,
+              className: '1',
+              sectionId: null,
+              teacherId: null,
+              thumbnailUrl: null,
+              itemCount: null,
+              createdBy: null,
+            },
+          ],
+          videos: [],
+        };
+      }
+
+      return {
+        folderId: 0,
+        breadcrumbs: [],
+        malformedError: null,
+        folders: [
+          {
+            id: 101,
+            name: 'Class 1',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 1,
+            className: '1',
+            sectionId: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+          {
+            id: 103,
+            name: 'Class #12',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 12,
+            className: '#12',
+            sectionId: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+          {
+            id: 104,
+            name: 'Class #99',
+            parentFolderId: 0,
+            owner: null,
+            schoolId: 2,
+            classId: 99,
+            className: null,
+            sectionId: null,
+            teacherId: null,
+            thumbnailUrl: null,
+            itemCount: null,
+            createdBy: null,
+          },
+        ],
+        videos: [],
+      };
+    });
+
+    renderCatalog(<AdminContentLibraryPage />, 'admin', 2);
+
+    // Root Grid View: real names preserved, fallback Class #12 resolved via metadata, unknown Class #99 not invented
+    expect(await screen.findByText('Class 1')).toBeInTheDocument();
+    expect(await screen.findByText('Class 12')).toBeInTheDocument();
+    expect(screen.getByText('Class #99')).toBeInTheDocument();
+    expect(screen.queryByText('1')).not.toBeInTheDocument();
+    expect(screen.queryByText('#12')).not.toBeInTheDocument();
+
+    // Vertically centered folder card title & icons
+    const class1Btn = screen.getByRole('button', { name: 'Class 1' });
+    expect(class1Btn).toHaveClass('items-center');
+    expect(class1Btn.parentElement).toHaveClass('items-center');
+
+    // All 5 School Content folder actions preserved
+    expect(screen.getByRole('button', { name: 'Details for Class 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Manage access for Class 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rename Class 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move Class 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete Class 1' })).toBeInTheDocument();
+
+    // List View hides subtitles too
+    await user.click(screen.getByRole('button', { name: 'List view' }));
+    expect(screen.getByText('Class 1')).toBeInTheDocument();
+    expect(screen.getByText('Class 12')).toBeInTheDocument();
+    expect(screen.queryByText('1')).not.toBeInTheDocument();
+    expect(screen.queryByText('#12')).not.toBeInTheDocument();
+
+    // Nested folder hides numeric subtitle
+    await user.click(screen.getByRole('button', { name: 'Class 1' }));
+    expect(await screen.findByText('Mathematics')).toBeInTheDocument();
+    expect(screen.queryByText('1')).not.toBeInTheDocument();
+
+    // Shared Library (Superadmin) hides numeric subtitles in Grid and List views
+    await user.selectOptions(screen.getByLabelText(/content source/i), 'Superadmin');
+    expect(await screen.findByText('Class 2')).toBeInTheDocument();
+    expect(screen.getByText('Python')).toBeInTheDocument();
+    expect(screen.queryByText('2')).not.toBeInTheDocument();
+    expect(screen.queryByText('10')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Grid view' }));
+    expect(screen.getByText('Class 2')).toBeInTheDocument();
+    expect(screen.getByText('Python')).toBeInTheDocument();
+    expect(screen.queryByText('2')).not.toBeInTheDocument();
+    expect(screen.queryByText('10')).not.toBeInTheDocument();
+  });
 });

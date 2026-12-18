@@ -479,3 +479,10 @@
   - Non-country-specific string mobile validation (`7–15` digits).
   - Paginated class-slice student directory aggregation with fail-closed incomplete-directory guard.
 - Added regression tests in `tests/unit/studentBulkImport.test.tsx`; verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (23/23 files, 127/127 tests, 72.2% stmts / 75.06% lines), `build` (6.08s), `playwright` (42/42, 33.3s), `npm audit` & `npm audit --omit=dev` (0).
+
+## 2026-12-18 — ADMIN-UI-001: School Admin Content Library Folder Card Cleanup
+- Enabled `hideFolderSubtitle` on `FolderExplorer` in `src/features/admin/AdminContentLibraryPage.tsx`, removing redundant numeric subtitles (`1`, `2`, ..., `10`, `#12`) across Grid View, List View, root folders, nested folders, School Content, and Shared Library.
+- Added `resolveFolderDisplayName` in `src/features/catalog/components/FolderExplorer.tsx` to resolve generated fallback titles such as `Class #12` using available backend metadata (`folder.className` or `create_folder_meta` classes) without inventing class names, while preserving real folder names (`Class 1`, `Class 2`, `Mathematics`, `Python`).
+- Updated `FolderCard` in `src/components/learning/CatalogComponents.tsx` to vertically center the folder icon, title, and action icons (`items-center`) when subtitles are hidden, preserving View, Manage Access, Rename, Move, and Delete actions as well as Light/Dark modes, IDs, relationships, API contracts, and authorization checks.
+- Added unit regression tests in `tests/unit/catalogPhase10.test.tsx` and E2E regression test (`ADMIN-UI-001`) in `tests/e2e/smoke.spec.ts`.
+- Verified: `format:check` (0), `typecheck` (0), `lint` (0 warnings), `vitest` (23/23 files, 128/128 tests), `build` (6.83s), `playwright` (43/43, 37.9s).

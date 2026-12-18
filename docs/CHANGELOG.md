@@ -196,3 +196,9 @@ All notable project milestones and changes will be documented in this file.
 ## [Unreleased] — STUDENT-BULK-002 (2026-12-18)
 ### Fixed & Improved
 - Enforced unique non-default passwords (`>= 6` chars, disallowing `Lms@123`), mutually exclusive parent linking with school-scoped parent verification, 7–15 digit string mobile validation, school-derived sample Admission IDs, and paginated class-slice student lookup with fail-closed incomplete-directory guard.
+
+## [Unreleased] — ADMIN-UI-001 (2026-12-18)
+### Fixed & Improved
+- Removed redundant numeric folder subtitles (`1`, `2`, ..., `10`, `#12`) in School Admin Content Library (`/admin/content`) across Grid View, List View, root folders, nested folders, School Content, and Shared Library via `hideFolderSubtitle`.
+- Resolved generated fallback folder titles like `Class #12` using available backend metadata without inventing class names, while preserving real folder names (`Class 1`, `Class 2`, `Mathematics`, `Python`).
+- Vertically centered folder card title and icons when subtitles are hidden, preserving all folder actions and Light/Dark theme consistency.

@@ -35,6 +35,7 @@ import { CreateFolderDialog } from '@/features/catalog/components/CreateFolderDi
 import { DeleteFolderDialog } from '@/features/catalog/components/DeleteFolderDialog';
 import { FolderRenameDialog } from '@/features/catalog/components/FolderRenameDialog';
 import { MoveFolderDialog } from '@/features/catalog/components/MoveFolderDialog';
+import { useCatalogMetadataQueries } from '@/features/catalog/hooks/useCatalogQueries';
 import { AddVideoDialog } from '@/features/videos/components/AddVideoDialog';
 import { DeleteVideoDialog } from '@/features/videos/components/DeleteVideoDialog';
 import { EditVideoDialog } from '@/features/videos/components/EditVideoDialog';
@@ -57,6 +58,39 @@ export interface FolderExplorerProps {
   capabilities: CatalogCapabilities;
   onManageFolderAccess?: (folder: CatalogFolderItem) => void;
   hideFolderSubtitle?: boolean;
+}
+
+const GENERATED_FALLBACK_TITLE_RE = /^(?:Class|Folder)\s*#\d+$|^#\d+$/i;
+const NUMERIC_OR_FALLBACK_CLASS_RE = /^(?:(?:Class|Folder)\s*#\d+|#?\d+)$/i;
+
+function isRealClassName(value: string | null | undefined): value is string {
+  if (!value) return false;
+  const trimmed = value.trim();
+  return trimmed.length > 0 && !NUMERIC_OR_FALLBACK_CLASS_RE.test(trimmed);
+}
+
+/**
+ * Resolves a folder's display title when the backend-provided title is a generated fallback
+ * (e.g., `Class #12`), using available class metadata without inventing names.
+ */
+function resolveFolderDisplayName(
+  folder: CatalogFolderItem,
+  classNamesById?: ReadonlyMap<number, string>,
+): string {
+  const trimmedName = folder.name.trim();
+  if (!GENERATED_FALLBACK_TITLE_RE.test(trimmedName)) {
+    return folder.name;
+  }
+  if (isRealClassName(folder.className)) {
+    return folder.className.trim();
+  }
+  if (folder.classId !== null) {
+    const metaClassName = classNamesById?.get(folder.classId);
+    if (isRealClassName(metaClassName)) {
+      return metaClassName.trim();
+    }
+  }
+  return folder.name;
 }
 
 export function FolderExplorer({
@@ -92,11 +126,37 @@ export function FolderExplorer({
   const folders = useMemo(() => tree?.folders ?? [], [tree?.folders]);
   const videos = useMemo(() => tree?.videos ?? [], [tree?.videos]);
 
+  const needsClassMetadata = useMemo(
+    () =>
+      folders.some(
+        (f) =>
+          GENERATED_FALLBACK_TITLE_RE.test(f.name.trim()) &&
+          !isRealClassName(f.className) &&
+          f.classId !== null,
+      ),
+    [folders],
+  );
+
+  const { createMetaQuery } = useCatalogMetadataQueries(schoolId, owner, needsClassMetadata);
+
+  const classNamesById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const c of createMetaQuery.data?.classes ?? []) {
+      if (isRealClassName(c.name)) {
+        map.set(c.id, c.name.trim());
+      }
+    }
+    return map;
+  }, [createMetaQuery.data?.classes]);
+
   const filteredFolders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return folders;
-    return folders.filter((f) => f.name.toLowerCase().includes(q));
-  }, [folders, searchQuery]);
+    return folders.filter((f) => {
+      const displayName = resolveFolderDisplayName(f, classNamesById);
+      return displayName.toLowerCase().includes(q) || f.name.toLowerCase().includes(q);
+    });
+  }, [folders, searchQuery, classNamesById]);
 
   const filteredVideos = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -113,44 +173,44 @@ export function FolderExplorer({
 
   const currentFolderName = segments[segments.length - 1]?.name ?? 'Root';
 
-  const renderFolderActions = (folder: CatalogFolderItem) => (
+  const renderFolderActions = (folder: CatalogFolderItem, displayName: string) => (
     <div className="flex flex-wrap items-center gap-1">
       <IconButton
-        aria-label={`Details for ${folder.name}`}
+        aria-label={`Details for ${displayName}`}
         onClick={() => setDetailsFolder(folder)}
         icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
       />
       {onManageFolderAccess && capabilities.canCreate ? (
         <IconButton
-          aria-label={`Manage access for ${folder.name}`}
+          aria-label={`Manage access for ${displayName}`}
           onClick={() => onManageFolderAccess(folder)}
           icon={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
         />
       ) : null}
       {capabilities.canRename ? (
         <IconButton
-          aria-label={`Rename ${folder.name}`}
+          aria-label={`Rename ${displayName}`}
           onClick={() => setRenameFolder(folder)}
           icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
         />
       ) : null}
       {capabilities.canMove ? (
         <IconButton
-          aria-label={`Move ${folder.name}`}
+          aria-label={`Move ${displayName}`}
           onClick={() => setMoveFolder(folder)}
           icon={<FolderInput className="h-3.5 w-3.5" aria-hidden="true" />}
         />
       ) : null}
       {capabilities.canDelete ? (
         <IconButton
-          aria-label={`Delete ${folder.name}`}
+          aria-label={`Delete ${displayName}`}
           onClick={() => setDeleteFolder(folder)}
           icon={<Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />}
         />
       ) : null}
       {!capabilities.canDelete && capabilities.canRequestDelete ? (
         <IconButton
-          aria-label={`Request deletion for ${folder.name}`}
+          aria-label={`Request deletion for ${displayName}`}
           onClick={() => setRequestDeleteFolder(folder)}
           icon={<Trash2 className="h-3.5 w-3.5 text-warning" aria-hidden="true" />}
         />
@@ -319,33 +379,47 @@ export function FolderExplorer({
           {filteredFolders.length > 0 ? (
             viewMode === 'grid' ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredFolders.map((folder) => (
-                  <FolderCard
-                    key={folder.id}
-                    name={folder.name}
-                    {...(!hideFolderSubtitle && folder.className
-                      ? { subtitle: folder.className }
-                      : {})}
-                    {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
-                    onOpen={() => onOpenFolder(folder)}
-                    actions={renderFolderActions(folder)}
-                  />
-                ))}
+                {filteredFolders.map((folder) => {
+                  const displayName = resolveFolderDisplayName(folder, classNamesById);
+                  return (
+                    <FolderCard
+                      key={folder.id}
+                      name={displayName}
+                      {...(!hideFolderSubtitle && folder.className
+                        ? { subtitle: folder.className }
+                        : {})}
+                      {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
+                      onOpen={() =>
+                        onOpenFolder(
+                          displayName === folder.name ? folder : { ...folder, name: displayName },
+                        )
+                      }
+                      actions={renderFolderActions(folder, displayName)}
+                    />
+                  );
+                })}
               </div>
             ) : (
               <div className="space-y-2">
-                {filteredFolders.map((folder) => (
-                  <FolderListItem
-                    key={folder.id}
-                    name={folder.name}
-                    {...(!hideFolderSubtitle && folder.className
-                      ? { subtitle: folder.className }
-                      : {})}
-                    {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
-                    onOpen={() => onOpenFolder(folder)}
-                    actions={renderFolderActions(folder)}
-                  />
-                ))}
+                {filteredFolders.map((folder) => {
+                  const displayName = resolveFolderDisplayName(folder, classNamesById);
+                  return (
+                    <FolderListItem
+                      key={folder.id}
+                      name={displayName}
+                      {...(!hideFolderSubtitle && folder.className
+                        ? { subtitle: folder.className }
+                        : {})}
+                      {...(folder.itemCount !== null ? { itemCount: folder.itemCount } : {})}
+                      onOpen={() =>
+                        onOpenFolder(
+                          displayName === folder.name ? folder : { ...folder, name: displayName },
+                        )
+                      }
+                      actions={renderFolderActions(folder, displayName)}
+                    />
+                  );
+                })}
               </div>
             )
           ) : null}
@@ -398,7 +472,9 @@ export function FolderExplorer({
       <Dialog
         open={Boolean(detailsFolder)}
         onClose={() => setDetailsFolder(null)}
-        title={detailsFolder ? detailsFolder.name : 'Folder Details'}
+        title={
+          detailsFolder ? resolveFolderDisplayName(detailsFolder, classNamesById) : 'Folder Details'
+        }
         description="Read-only folder metadata."
         footer={
           <Button type="button" variant="outline" onClick={() => setDetailsFolder(null)}>

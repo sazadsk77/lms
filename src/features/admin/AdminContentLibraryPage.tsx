@@ -168,6 +168,7 @@ export function AdminContentLibraryPage() {
             owner={selectedOwner === 'Superadmin' ? 'Superadmin' : null}
             capabilities={capabilities}
             onManageFolderAccess={(folder) => navigate(`/admin/enrollments?folder_id=${folder.id}`)}
+            hideFolderSubtitle
           />
         </TabsContent>
 
