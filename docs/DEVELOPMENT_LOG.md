@@ -494,3 +494,9 @@
 - Added `AdminSectionsRedirect` in `src/features/admin/AdminRoutes.tsx` to preserve `/admin/sections` and `/admin/sections?class_id=...` deep links, updated `src/features/admin/AdminTimetablePage.tsx`, and added URL query filter initialization/sync in `src/features/admin/students/StudentManagementPage.tsx`.
 - Updated unit tests in `tests/unit/academicsPhase09.test.tsx` and E2E tests in `tests/e2e/smoke.spec.ts` (including Light/Dark and mobile `390x844` checks).
 - Verified: `format:check` (0), `typecheck` (0), `lint` (0 warnings), `vitest` (23/23 files, 129/129 tests), `build` (6.89s), `playwright` (43/43, 37.4s).
+
+## 2026-12-18 — CLASS-ACCESS-001 Audit & Backend Requirements (`GAP-014` — BLOCKED)
+- Audited `docs/api/openapi.json` (`3.0.3`, `63` operations) and frontend contracts (`enrollments.ts`, `access.ts`, `catalog.ts`) for `Student_access`, `folder_access.php`, `student_login`, `get_tree`, `ac.php`, `student_manage.php`, and teacher class assignments (`GAP-013`).
+- Confirmed the PHP backend lacks persistent `class_folder_access` mappings, automatic student/teacher inheritance, and access revocation endpoints.
+- Preserved all existing working `AdminEnrollmentsPage` functionality without simulating class access or adding nonfunctional UI controls.
+- Created `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` and recorded `GAP-014` in `docs/API_GAP_REPORT.md`; stopped at the Backend Approval Gate.

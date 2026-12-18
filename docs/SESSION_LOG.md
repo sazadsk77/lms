@@ -209,3 +209,7 @@
 - Unified School Admin Classes & Sections into `/admin/classes` -> `/admin/classes/:classId`, removed standalone Sections nav item, preserved `/admin/sections` deep links via redirect, wired `View Students` filters into `StudentManagementPage.tsx`, and added unit + Playwright regression tests.
 - Verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (129/129), `build` (6.89s), and `playwright` (43/43).
 - Created local Git checkpoint; no GitHub push or deployment performed.
+
+## 2026-12-18 — Session: CLASS-ACCESS-001 Audit & Backend Approval Gate
+- Audited existing OpenAPI and frontend access contracts, confirmed class-folder access is unsupported (`GAP-014`), authored `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md`, updated `docs/API_GAP_REPORT.md` and project state docs, and stopped at the Backend Approval Gate with existing LMS functionality untouched.
+- Created local Git checkpoint; no GitHub push or deployment performed.

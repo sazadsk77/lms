@@ -208,3 +208,8 @@ All notable project milestones and changes will be documented in this file.
 - Unified School Admin Classes and Sections management into a hierarchical flow (`/admin/classes` clickable class cards -> `/admin/classes/:classId` class details & sections).
 - Removed the standalone `Sections` sidebar item while preserving `/admin/sections` deep links via redirect.
 - Added preselected `Add Section`, `View Students` deep-link filtering on `/admin/students`, breadcrumb + `Back to Classes` navigation, and preserved occupied-section deletion protection.
+
+## [Unreleased] — CLASS-ACCESS-001 (2026-12-18)
+### Audited & Documented (`BLOCKED` at Backend Approval Gate)
+- Audited `Student_access`, `folder_access.php`, `student_login`, `get_tree`, `ac.php`, `student_manage.php`, and teacher class assignments against `docs/api/openapi.json`.
+- Documented `GAP-014` in `docs/API_GAP_REPORT.md` and created `docs/CLASS_FOLDER_ACCESS_API_REQUIREMENTS.md` specifying the proposed `class_folder_access` schema, API operations, inheritance/revocation rules, security enforcement, and regression scenarios.
