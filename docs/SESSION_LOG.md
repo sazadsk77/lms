@@ -204,3 +204,8 @@
 - Reused `hideFolderSubtitle` in `AdminContentLibraryPage.tsx`, added metadata-backed fallback title resolution in `FolderExplorer.tsx`, vertically centered `FolderCard` items when subtitles are hidden in `CatalogComponents.tsx`, and added unit + Playwright regression tests.
 - Verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (128/128), `build` (6.83s), and `playwright` (43/43).
 - Created local Git checkpoint; no GitHub push or deployment performed.
+
+## 2026-12-18 — Session: ADMIN-UI-002 Unified Classes & Sections Management
+- Unified School Admin Classes & Sections into `/admin/classes` -> `/admin/classes/:classId`, removed standalone Sections nav item, preserved `/admin/sections` deep links via redirect, wired `View Students` filters into `StudentManagementPage.tsx`, and added unit + Playwright regression tests.
+- Verified `format:check` (0), `typecheck` (0), `lint` (0), `vitest` (129/129), `build` (6.89s), and `playwright` (43/43).
+- Created local Git checkpoint; no GitHub push or deployment performed.

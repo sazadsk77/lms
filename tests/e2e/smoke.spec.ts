@@ -1069,7 +1069,11 @@ test.describe('Phase 09 Classes and Sections Management', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ students: [] }),
+        body: JSON.stringify({
+          students: [],
+          classes,
+          sections,
+        }),
       });
     });
     await page.route('**/lms_v3/onboard_teacher.php*', async (route) => {
@@ -1101,9 +1105,14 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     await page.getByRole('button', { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/admin\/dashboard$/);
 
+    // Standalone Sections nav item is removed from School Admin sidebar
+    await expect(page.getByRole('link', { name: 'Sections' })).toHaveCount(0);
+
     await page.getByRole('link', { name: 'Classes' }).click();
     await expect(page).toHaveURL(/\/admin\/classes$/);
     await expect(page.getByText('Grade 6', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 sections', { exact: true })).toBeVisible();
+    await expect(page.getByText('30 students', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /add class/i }).click();
     const classDialog = page.getByRole('dialog');
@@ -1112,12 +1121,19 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     await classDialog.getByRole('button', { name: /^create class$/i }).click();
     await expect(page.getByText('Grade 7', { exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: /view sections for grade 6/i }).click();
-    await expect(page).toHaveURL(/\/admin\/sections\?class_id=1$/);
+    // Click class card -> dedicated ClassDetailsPage with breadcrumb and Back to Classes
+    await page.getByRole('button', { name: 'Open Grade 6' }).click();
+    await expect(page).toHaveURL(/\/admin\/classes\/1$/);
+    await expect(page.getByRole('navigation', { name: 'Class breadcrumb' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /back to classes/i })).toBeVisible();
     await expect(page.getByText('B', { exact: true })).toBeVisible();
 
+    // Add Section inside class automatically preselects current class
     await page.getByRole('button', { name: /add section/i }).click();
     const sectionDialog = page.getByRole('dialog');
+    await expect(sectionDialog.getByRole('combobox', { name: /^class(?! teacher)/i })).toHaveValue(
+      '1',
+    );
     await sectionDialog.getByLabel(/section name/i).fill('C');
     await sectionDialog.getByRole('button', { name: /^create section$/i }).click();
     await expect(page.getByText('C', { exact: true })).toBeVisible();
@@ -1129,6 +1145,36 @@ test.describe('Phase 09 Classes and Sections Management', () => {
       .getByRole('button', { name: /confirm delete section/i })
       .click();
     await expect(page.getByText('B', { exact: true })).toHaveCount(0);
+
+    // Occupied section A disables confirm delete
+    await page.getByRole('button', { name: /delete section a/i }).click();
+    const occupiedDialog = page.getByRole('dialog');
+    await expect(
+      occupiedDialog.getByRole('button', { name: /confirm delete section/i }),
+    ).toBeDisabled();
+    await occupiedDialog.getByRole('button', { name: /cancel/i }).click();
+
+    // View Students opens Student Management with class & section filters
+    await page.getByRole('button', { name: /view students in section a/i }).click();
+    await expect(page).toHaveURL(/\/admin\/students\?class_id=1&section_id=11$/);
+    await expect(page.getByLabel(/filter by class/i)).toHaveValue('1');
+    await expect(page.getByLabel(/filter by section/i)).toHaveValue('11');
+
+    // Deep link /admin/sections?class_id=1 redirects cleanly to /admin/classes/1
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/admin/sections?class_id=1');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page).toHaveURL(/\/admin\/classes\/1$/);
+
+    // Dark mode and mobile responsiveness on ClassDetailsPage
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
   });
 });
 

@@ -486,3 +486,11 @@
 - Updated `FolderCard` in `src/components/learning/CatalogComponents.tsx` to vertically center the folder icon, title, and action icons (`items-center`) when subtitles are hidden, preserving View, Manage Access, Rename, Move, and Delete actions as well as Light/Dark modes, IDs, relationships, API contracts, and authorization checks.
 - Added unit regression tests in `tests/unit/catalogPhase10.test.tsx` and E2E regression test (`ADMIN-UI-001`) in `tests/e2e/smoke.spec.ts`.
 - Verified: `format:check` (0), `typecheck` (0), `lint` (0 warnings), `vitest` (23/23 files, 128/128 tests), `build` (6.83s), `playwright` (43/43, 37.9s).
+
+## 2026-12-18 — ADMIN-UI-002: Unified School Admin Classes & Sections Management
+- Removed the standalone `Sections` sidebar item from `PORTAL_NAVIGATION.admin` in `src/app/config/navigation.ts`, keeping `Classes` (`/admin/classes`) as the primary academic entry point.
+- Redesigned `src/features/admin/academics/ClassesManagementPage.tsx` to render clickable, responsive class cards displaying actual class names, medium badges, section counts, and student strength.
+- Added `src/features/admin/academics/ClassDetailsPage.tsx` (`/admin/classes/:classId`) with `Class breadcrumb`, `Back to Classes`, strictly class-filtered section cards, `Add Section` with preselected class, read-only section details, `View Students` linking to `/admin/students?class_id=...&section_id=...`, and occupied-section deletion protection (`SectionDeleteDialog`).
+- Added `AdminSectionsRedirect` in `src/features/admin/AdminRoutes.tsx` to preserve `/admin/sections` and `/admin/sections?class_id=...` deep links, updated `src/features/admin/AdminTimetablePage.tsx`, and added URL query filter initialization/sync in `src/features/admin/students/StudentManagementPage.tsx`.
+- Updated unit tests in `tests/unit/academicsPhase09.test.tsx` and E2E tests in `tests/e2e/smoke.spec.ts` (including Light/Dark and mobile `390x844` checks).
+- Verified: `format:check` (0), `typecheck` (0), `lint` (0 warnings), `vitest` (23/23 files, 129/129 tests), `build` (6.89s), `playwright` (43/43, 37.4s).

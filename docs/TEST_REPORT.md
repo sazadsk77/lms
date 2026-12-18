@@ -425,3 +425,11 @@
 - `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASS** — `23/23` files, `128/128` tests
 - `npm run build`: **PASS** (`6.83s`)
 - `npx playwright test --workers=2`: **PASS** — `43/43` tests (`37.9s`), including `ADMIN-UI-001` across Grid/List, root/nested, School Content/Shared Library, and Light/Dark modes
+
+## 2026-12-18 — ADMIN-UI-002 Automated Verification
+- `npm run format:check`: **PASS** (0 issues)
+- `npm run typecheck`: **PASS** (0 errors)
+- `npm run lint`: **PASS** (0 errors, 0 warnings)
+- `npx vitest run --testTimeout=20000 --maxWorkers=4`: **PASS** — `23/23` files, `129/129` tests
+- `npm run build`: **PASS** (`6.89s`)
+- `npx playwright test --workers=2`: **PASS** — `43/43` tests (`37.4s`), including unified Classes -> ClassDetailsPage -> Add Section (preselected) -> View Students (`/admin/students?class_id=...&section_id=...`), `/admin/sections?class_id=1` redirect, occupied-section deletion protection, Dark mode, and mobile (`390x844`) zero-overflow verification

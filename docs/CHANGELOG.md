@@ -202,3 +202,9 @@ All notable project milestones and changes will be documented in this file.
 - Removed redundant numeric folder subtitles (`1`, `2`, ..., `10`, `#12`) in School Admin Content Library (`/admin/content`) across Grid View, List View, root folders, nested folders, School Content, and Shared Library via `hideFolderSubtitle`.
 - Resolved generated fallback folder titles like `Class #12` using available backend metadata without inventing class names, while preserving real folder names (`Class 1`, `Class 2`, `Mathematics`, `Python`).
 - Vertically centered folder card title and icons when subtitles are hidden, preserving all folder actions and Light/Dark theme consistency.
+
+## [Unreleased] — ADMIN-UI-002 (2026-12-18)
+### Changed & Improved
+- Unified School Admin Classes and Sections management into a hierarchical flow (`/admin/classes` clickable class cards -> `/admin/classes/:classId` class details & sections).
+- Removed the standalone `Sections` sidebar item while preserving `/admin/sections` deep links via redirect.
+- Added preselected `Add Section`, `View Students` deep-link filtering on `/admin/students`, breadcrumb + `Back to Classes` navigation, and preserved occupied-section deletion protection.

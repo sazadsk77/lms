@@ -2,7 +2,6 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
-  FolderKanban,
   GraduationCap,
   Layers,
   LayoutDashboard,
@@ -74,13 +73,6 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       label: 'Classes',
       to: '/admin/classes',
       icon: Layers,
-      implemented: true,
-    },
-    {
-      id: 'admin-sections',
-      label: 'Sections',
-      to: '/admin/sections',
-      icon: FolderKanban,
       implemented: true,
     },
     {

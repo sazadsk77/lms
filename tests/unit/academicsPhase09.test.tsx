@@ -1,19 +1,20 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/client/errorNormalizer';
 import {
   parseAcademicClassesResponse,
   parseAcademicSectionsResponse,
 } from '@/api/contracts/academics';
+import { PORTAL_NAVIGATION } from '@/app/config/navigation';
 import { createAppQueryClient } from '@/app/config/queryClient';
 import { AuthProvider } from '@/app/providers/AuthContext';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/ui/Feedback';
+import { ClassDetailsPage } from '@/features/admin/academics/ClassDetailsPage';
 import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
-import { SectionsManagementPage } from '@/features/admin/academics/SectionsManagementPage';
 
 const mockGetClasses = vi.fn();
 const mockCreateClass = vi.fn();
@@ -31,14 +32,26 @@ vi.mock('@/api/services/academicService', () => ({
   },
 }));
 
-function renderWithAdmin(ui: React.ReactElement, schoolId: number | null = 2) {
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location-probe">{`${location.pathname}${location.search}`}</div>;
+}
+
+function renderWithAdmin(
+  ui: React.ReactElement,
+  schoolId: number | null = 2,
+  initialEntries: string[] = ['/admin/classes'],
+) {
   const qc = createAppQueryClient();
   return render(
     <ThemeProvider>
       <ToastProvider>
         <QueryClientProvider client={qc}>
           <AuthProvider value={{ isAuthenticated: true, role: 'admin', userId: 10, schoolId }}>
-            <MemoryRouter>{ui}</MemoryRouter>
+            <MemoryRouter initialEntries={initialEntries}>
+              {ui}
+              <LocationProbe />
+            </MemoryRouter>
           </AuthProvider>
         </QueryClientProvider>
       </ToastProvider>
@@ -186,7 +199,28 @@ describe('Phase 09 Classes & Sections UI', () => {
     expect(mockCreateSection).not.toHaveBeenCalled();
   });
 
-  it('creates a section, blocks deletion of occupied sections, and deletes unused sections', async () => {
+  it('ADMIN-UI-002: removes standalone Sections from School Admin sidebar and renders clickable class cards', async () => {
+    const user = userEvent.setup();
+    expect(PORTAL_NAVIGATION.admin.some((item) => item.to === '/admin/sections')).toBe(false);
+    expect(PORTAL_NAVIGATION.admin.some((item) => item.to === '/admin/classes')).toBe(true);
+
+    renderWithAdmin(
+      <Routes>
+        <Route path="/admin/classes" element={<ClassesManagementPage />} />
+        <Route path="/admin/classes/:classId" element={<ClassDetailsPage />} />
+      </Routes>,
+    );
+
+    expect(await screen.findByText('Grade 6')).toBeInTheDocument();
+    expect(screen.getByText('2 sections')).toBeInTheDocument();
+    expect(screen.getByText('30 students')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Open Grade 6' }));
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1');
+    expect(await screen.findByRole('button', { name: /back to classes/i })).toBeInTheDocument();
+  });
+
+  it('ADMIN-UI-002: filters sections to selected class, preselects class on Add Section, navigates to View Students, and protects occupied sections', async () => {
     const user = userEvent.setup();
     mockCreateSection.mockResolvedValue({ success: true });
     mockDeleteSection.mockRejectedValueOnce(
@@ -194,16 +228,73 @@ describe('Phase 09 Classes & Sections UI', () => {
     );
     mockDeleteSection.mockResolvedValueOnce({ success: true });
 
-    renderWithAdmin(<SectionsManagementPage />);
-    await screen.findByText('Prof. Iyer');
+    mockGetSections.mockResolvedValue({
+      sections: [
+        {
+          id: 11,
+          name: 'A',
+          classId: 1,
+          className: 'Grade 6',
+          medium: 'english',
+          teacherId: 'SCT01',
+          teacherName: 'Prof. Iyer',
+          studentStrength: 30,
+        },
+        {
+          id: 12,
+          name: 'B',
+          classId: 1,
+          className: 'Grade 6',
+          medium: 'english',
+          teacherId: null,
+          teacherName: null,
+          studentStrength: 0,
+        },
+        {
+          id: 99,
+          name: 'Z-OtherClass',
+          classId: 2,
+          className: 'Grade 7',
+          medium: 'english',
+          teacherId: null,
+          teacherName: null,
+          studentStrength: 10,
+        },
+      ],
+      classes: [
+        {
+          id: 1,
+          className: 'Grade 6',
+          medium: 'english',
+          sectionCount: 2,
+          studentStrength: 30,
+          sections: [],
+        },
+      ],
+      teachers: [{ sctId: 'SCT01', name: 'Prof. Iyer' }],
+      totalSections: 3,
+    });
 
-    // Create section
+    renderWithAdmin(
+      <Routes>
+        <Route path="/admin/classes/:classId" element={<ClassDetailsPage />} />
+        <Route path="/admin/students" element={<div>Students Target</div>} />
+      </Routes>,
+      2,
+      ['/admin/classes/1'],
+    );
+
+    expect(await screen.findByText(/Prof\. Iyer/)).toBeInTheDocument();
+    expect(screen.getByText('A')).toBeInTheDocument();
+    expect(screen.getByText('B')).toBeInTheDocument();
+    // Section belonging to another class must be excluded
+    expect(screen.queryByText('Z-OtherClass')).not.toBeInTheDocument();
+
+    // Create section with current class automatically preselected
     await user.click(screen.getByRole('button', { name: /add section/i }));
     const createDialog = within(await screen.findByRole('dialog'));
-    await user.selectOptions(
-      createDialog.getByRole('combobox', { name: /^class(?! teacher)/i }),
-      '1',
-    );
+    const classSelect = createDialog.getByRole('combobox', { name: /^class(?! teacher)/i });
+    expect(classSelect).toHaveValue('1');
     await user.type(createDialog.getByLabelText(/section name/i), 'C');
     await user.selectOptions(createDialog.getByLabelText(/class teacher/i), 'SCT01');
     await user.click(createDialog.getByRole('button', { name: /^create section$/i }));
@@ -234,5 +325,11 @@ describe('Phase 09 Classes & Sections UI', () => {
     await waitFor(() => {
       expect(mockDeleteSection).toHaveBeenLastCalledWith(12);
     });
+
+    // View Students navigates with class_id and section_id query filters
+    await user.click(screen.getByRole('button', { name: /view students in section a/i }));
+    expect(screen.getByTestId('location-probe')).toHaveTextContent(
+      '/admin/students?class_id=1&section_id=11',
+    );
   });
 });

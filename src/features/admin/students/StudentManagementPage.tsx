@@ -9,7 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
 import type { StudentRecord } from '@/api/contracts/students';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
@@ -30,8 +30,17 @@ import { useStudentManagementQueries } from '@/features/admin/students/useStuden
 
 export function StudentManagementPage() {
   const navigate = useNavigate();
-  const [classFilter, setClassFilter] = useState<string>('');
-  const [sectionFilter, setSectionFilter] = useState<string>('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialClassParam = Number(searchParams.get('class_id') ?? '');
+  const initialSectionParam = Number(searchParams.get('section_id') ?? '');
+  const [classFilter, setClassFilter] = useState<string>(
+    Number.isInteger(initialClassParam) && initialClassParam > 0 ? String(initialClassParam) : '',
+  );
+  const [sectionFilter, setSectionFilter] = useState<string>(
+    Number.isInteger(initialSectionParam) && initialSectionParam > 0
+      ? String(initialSectionParam)
+      : '',
+  );
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [onboardOpen, setOnboardOpen] = useState(false);
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
@@ -65,11 +74,18 @@ export function StudentManagementPage() {
   }, [classFilter, sectionFilter, students]);
 
   useEffect(() => {
-    if (!sectionFilter) return;
+    if (!sectionFilter || allSections.length === 0) return;
     if (!filteredSections.some((s) => String(s.id) === sectionFilter)) {
       setSectionFilter('');
     }
-  }, [filteredSections, sectionFilter]);
+  }, [allSections.length, filteredSections, sectionFilter]);
+
+  const updateFilterParams = (nextClass: string, nextSection: string) => {
+    const next = new URLSearchParams();
+    if (nextClass) next.set('class_id', nextClass);
+    if (nextSection) next.set('section_id', nextSection);
+    setSearchParams(next, { replace: true });
+  };
 
   const selectedStudents = useMemo(() => {
     const idSet = new Set(selectedIds);
@@ -187,7 +203,12 @@ export function StudentManagementPage() {
               <Select
                 id="student-filter-class"
                 value={classFilter}
-                onChange={(e) => setClassFilter(e.target.value)}
+                onChange={(e) => {
+                  const nextClass = e.target.value;
+                  setClassFilter(nextClass);
+                  setSectionFilter('');
+                  updateFilterParams(nextClass, '');
+                }}
               >
                 <option value="">All classes</option>
                 {classes.map((cls) => (
@@ -207,7 +228,11 @@ export function StudentManagementPage() {
               <Select
                 id="student-filter-section"
                 value={sectionFilter}
-                onChange={(e) => setSectionFilter(e.target.value)}
+                onChange={(e) => {
+                  const nextSection = e.target.value;
+                  setSectionFilter(nextSection);
+                  updateFilterParams(classFilter, nextSection);
+                }}
                 disabled={filteredSections.length === 0}
               >
                 <option value="">All sections</option>
