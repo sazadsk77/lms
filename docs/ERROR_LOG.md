@@ -110,3 +110,19 @@
 - **Issue 1**: `BulkTeacherImportDialog.tsx` destructured `onboardMutation` instead of `onboardTeacherMutation` from `useTeacherMutations()`, and passed unsupported `size="lg"` to `Dialog` (caught by `tsc -b`).
 - **Issue 2**: `tests/unit/teacherBulkAndExport.test.tsx` asserted `URL.revokeObjectURL` immediately after `triggerFileDownload`, before the `1000ms` cleanup timer fired.
 - **Resolution**: Switched to `onboardTeacherMutation`, used `className="max-w-3xl"` on `Dialog`, and added `vi.useFakeTimers()` + `vi.runAllTimers()` in `teacherBulkAndExport.test.tsx`. Re-verified `135/135` Vitest tests, `build` (`7.59s`), and `43/43` Playwright tests passing.
+
+
+---
+
+### `BUG-004` (`2026-12-18`) — School Admin → Enrollments → Folder Access `"Unable to load data. Unable to reach the server..."`
+- **Root Cause**:
+  1. `enrollmentService.getFolderAccess` sent `GET /folder_access.php?school_id=...` **without** the documented `action=list_students` query parameter (`docs/api/openapi.json` documents `GET /folder_access.php?action=list_students&school_id=...`).
+  2. `useEnrollmentQueries` previously enabled `studentsQuery`, `enrollmentsQuery`, and `folderAccessQuery` simultaneously regardless of the active tab.
+  3. `parseFolderAccessResponse` / `extractArray` did not unwrap nested `data` envelopes or string boolean flags (`'1'`/`'0'`/`'true'`/`'false'`), and `errorNormalizer.ts` lacked specific fallback messages for `401`, `403`, `5xx`, and non-JSON responses.
+  4. `AdminEnrollmentsPage` rendered `Unavailable` badges instead of enriching the `folder_access.php` student directory with actual enrollment records from `list_enrollments`.
+- **Resolution**:
+  - Updated `enrollmentService.getFolderAccess` to pass `action: 'list_students'`.
+  - Updated `enrollments.ts` (`extractArray`, `computeTotal`, `parseFolderAccessResponse`) and `errorNormalizer.ts`.
+  - Scoped `useEnrollmentQueries` and `useClassContentQueries` to the active tab, made **Class Content** the default tab, renamed `Folder ID Filter` to `Filter by Folder`, hid irrelevant filters per tab, isolated Refresh/Retry per tab, and enriched `Folder Access` with actual `enrollments` records.
+  - Note: `.env.audit.local` contains only empty credential placeholders, so live authenticated verification against `https://lms.childinfo.in/lms_v3` remains `BLOCKED`.
+- **Verification**: `25/25` Vitest files (`138/138` tests, `72.92%` stmts / `75.58%` lines), `43/43` Playwright (`38.0s`), `npm run build` (`7.04s`), `npm audit` (`0` vulns).

@@ -495,3 +495,15 @@
 - `npm run build`: **PASSED** (`✓ built in 5.54s`)
 - `npx playwright test --workers=2`: **PASSED** (`43/43` tests in `32.4s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+
+---
+
+## `2026-12-18` — `BUG-004` Folder Access Fix & Tab Isolation Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`25/25` test files, `138/138` tests in `35.43s`; Statements `72.92%`, Branches `60.18%`, Functions `65.59%`, Lines `75.58%`)
+- `npm run build`: **PASSED** (`✓ built in 7.04s`)
+- `npx playwright test --workers=2`: **PASSED** (`43/43` tests in `38.0s`, fail-closed API mocks)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

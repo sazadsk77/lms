@@ -1,14 +1,14 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `CLASS-ACCESS-002` (Class-Based Content Assignment via `class.folder_id` & `lms_folders.class_id`)
+- **Latest Verified Task**: `BUG-004` (Folder Access Query Fix, Error Normalization & Enrollment Tab Isolation)
 - **Verification Baseline**:
   - `npm run format:check`: `0`
   - `npm run typecheck`: `0`
   - `npm run lint`: `0` errors, `0` warnings
-  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `25/25` files, `137/137` tests passed (`72.58%` statements, `59.66%` branches, `64.91%` functions, `75.27%` lines)
-  - `npm run build`: passed in `5.54s`
-  - `npx playwright test --workers=2`: `43/43` passed (`32.4s`, fail-closed API mocks)
+  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `25/25` files, `138/138` tests passed (`72.92%` statements, `60.18%` branches, `65.59%` functions, `75.58%` lines)
+  - `npm run build`: passed in `7.04s`
+  - `npx playwright test --workers=2`: `43/43` passed (`38.0s`, fail-closed API mocks)
   - `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
 
 ## Key Reference Documents

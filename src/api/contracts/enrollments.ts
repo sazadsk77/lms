@@ -78,6 +78,14 @@ function extractArray(raw: unknown, keys: readonly string[]): unknown[] | null {
       return obj.data[key] as unknown[];
     }
   }
+  const nested = RecordSchema.safeParse(obj.data.data);
+  if (nested.success) {
+    for (const key of keys) {
+      if (Array.isArray(nested.data[key])) {
+        return nested.data[key] as unknown[];
+      }
+    }
+  }
   return null;
 }
 
@@ -87,17 +95,23 @@ function computeTotal(
   totalKeys: readonly string[],
 ): { total: number | null; isIncomplete: boolean } {
   const root = RecordSchema.safeParse(raw);
+  const candidates = [root.success ? root.data : null];
   if (root.success) {
+    const nested = RecordSchema.safeParse(root.data.data);
+    if (nested.success) candidates.push(nested.data);
+  }
+  for (const candidate of candidates) {
+    if (!candidate) continue;
     for (const k of totalKeys) {
-      const explicit = toIntOrNull(root.data[k]);
+      const explicit = toIntOrNull(candidate[k]);
       if (explicit !== null) {
         return {
           total: explicit,
-          isIncomplete: Boolean(root.data.next_page || root.data.has_more || root.data.pagination),
+          isIncomplete: Boolean(candidate.next_page || candidate.has_more || candidate.pagination),
         };
       }
     }
-    if (root.data.next_page || root.data.has_more || root.data.pagination) {
+    if (candidate.next_page || candidate.has_more || candidate.pagination) {
       return { total: null, isIncomplete: true };
     }
   }
@@ -179,8 +193,27 @@ export function parseFolderAccessResponse(raw: unknown): FolderAccessResult {
 
     let hasAccess: boolean | null = null;
     if (typeof r.has_access === 'boolean') hasAccess = r.has_access;
-    else if (r.has_access === 1 || r.assigned === 1 || r.assigned === true) hasAccess = true;
-    else if (r.has_access === 0 || r.assigned === 0 || r.assigned === false) hasAccess = false;
+    else if (
+      r.has_access === 1 ||
+      r.has_access === '1' ||
+      r.has_access === 'true' ||
+      r.assigned === 1 ||
+      r.assigned === '1' ||
+      r.assigned === true ||
+      r.assigned === 'true'
+    ) {
+      hasAccess = true;
+    } else if (
+      r.has_access === 0 ||
+      r.has_access === '0' ||
+      r.has_access === 'false' ||
+      r.assigned === 0 ||
+      r.assigned === '0' ||
+      r.assigned === false ||
+      r.assigned === 'false'
+    ) {
+      hasAccess = false;
+    }
 
     const rawType = toStringOrNull(r.access_type ?? r.access_source)?.toLowerCase();
     const accessSource: FolderAccessItem['accessSource'] =

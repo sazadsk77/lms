@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Eye, FolderKey, Layers, Plus, RefreshCw, UserCheck, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -7,6 +8,7 @@ import type {
   EnrollmentStudentItem,
   FolderAccessItem,
 } from '@/api/contracts/enrollments';
+import { queryKeys } from '@/app/config/queryKeys';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card, CardContent } from '@/components/ui/DataDisplay';
@@ -17,18 +19,29 @@ import { Select } from '@/components/ui/SelectionControls';
 import { PageTitle } from '@/components/ui/Typography';
 import { AssignAccessDialog } from '@/features/enrollments/components/AssignAccessDialog';
 import { ClassContentAssignmentPanel } from '@/features/enrollments/components/ClassContentAssignmentPanel';
-import { useEnrollmentQueries } from '@/features/enrollments/hooks/useEnrollmentQueries';
+import {
+  useEnrollmentQueries,
+  type EnrollmentPortalTab,
+} from '@/features/enrollments/hooks/useEnrollmentQueries';
 
 export function AdminEnrollmentsPage() {
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const rawStudentParam = Number(searchParams.get('student_id') ?? '');
   const rawFolderParam = Number(searchParams.get('folder_id') ?? '');
   const rawClassParam = Number(searchParams.get('class_id') ?? '');
   const initialClassId =
     Number.isInteger(rawClassParam) && rawClassParam > 0 ? rawClassParam : null;
+  const hasExplicitFilterParams =
+    (Number.isInteger(rawStudentParam) && rawStudentParam > 0) ||
+    (Number.isInteger(rawFolderParam) && rawFolderParam > 0);
 
-  const [activeTab, setActiveTab] = useState<string>(
-    initialClassId !== null ? 'class-content' : 'enrollments',
+  const [activeTab, setActiveTab] = useState<EnrollmentPortalTab>(
+    initialClassId !== null
+      ? 'class-content'
+      : hasExplicitFilterParams
+        ? 'enrollments'
+        : 'class-content',
   );
   const [studentFilter, setStudentFilter] = useState<string>(
     Number.isInteger(rawStudentParam) && rawStudentParam > 0 ? String(rawStudentParam) : '',
@@ -41,7 +54,8 @@ export function AdminEnrollmentsPage() {
   const [assignDefaultFolderId, setAssignDefaultFolderId] = useState<number | null>(null);
   const [detailsEnrollment, setDetailsEnrollment] = useState<EnrollmentRecord | null>(null);
 
-  const { schoolId, studentsQuery, enrollmentsQuery, folderAccessQuery } = useEnrollmentQueries();
+  const { schoolId, scope, studentsQuery, enrollmentsQuery, folderAccessQuery } =
+    useEnrollmentQueries(undefined, { activeTab, assignOpen });
 
   const students = useMemo(
     () => studentsQuery.data?.students ?? [],
@@ -111,6 +125,26 @@ export function AdminEnrollmentsPage() {
     },
   ];
 
+  const enrollmentsByStudentId = useMemo(() => {
+    const map = new Map<number, EnrollmentRecord[]>();
+    for (const enr of enrollments) {
+      if (enr.studentId === null) continue;
+      const list = map.get(enr.studentId) ?? [];
+      list.push(enr);
+      map.set(enr.studentId, list);
+    }
+    return map;
+  }, [enrollments]);
+
+  const filteredFolderAccessItems = useMemo(() => {
+    if (!folderFilter) return folderAccessItems;
+    return folderAccessItems.filter((item) => {
+      if (String(item.folderId ?? '') === folderFilter) return true;
+      const matched = enrollmentsByStudentId.get(item.studentId) ?? [];
+      return matched.some((e) => String(e.folderId ?? '') === folderFilter);
+    });
+  }, [folderAccessItems, folderFilter, enrollmentsByStudentId]);
+
   const accessColumns: readonly DataTableColumn<FolderAccessItem>[] = [
     {
       key: 'studentName',
@@ -131,21 +165,48 @@ export function AdminEnrollmentsPage() {
         row.className ? `${row.className}${row.sectionName ? ` / ${row.sectionName}` : ''}` : '—',
     },
     {
+      key: 'explicitFolders',
+      header: 'Explicit Folder Grants',
+      render: (row) => {
+        const matched = enrollmentsByStudentId.get(row.studentId) ?? [];
+        if (matched.length > 0) {
+          return (
+            <span className="text-xs text-foreground">
+              {matched
+                .map(
+                  (m) => m.folderName ?? (m.folderId !== null ? `Folder #${m.folderId}` : 'Folder'),
+                )
+                .join(', ')}
+            </span>
+          );
+        }
+        return row.folderName ? (
+          <span className="text-xs text-foreground">{row.folderName}</span>
+        ) : (
+          <span className="text-xs text-muted-foreground">Class folder only</span>
+        );
+      },
+    },
+    {
       key: 'accessSource',
       header: 'Access Status',
-      render: (row) => (
-        <Badge variant={row.hasAccess ? 'success' : 'outline'} className="capitalize">
-          {row.accessSource === 'explicit'
-            ? 'Explicit'
-            : row.accessSource === 'implicit'
-              ? 'Implicit Class'
-              : row.hasAccess === true
-                ? 'Assigned'
-                : row.hasAccess === false
-                  ? 'Not Assigned'
-                  : 'Unavailable'}
-        </Badge>
-      ),
+      render: (row) => {
+        const matched = enrollmentsByStudentId.get(row.studentId) ?? [];
+        if (row.accessSource === 'explicit' || row.hasAccess === true || matched.length > 0) {
+          return (
+            <Badge variant="success" className="capitalize">
+              {row.accessSource === 'explicit' ? 'Explicit' : `Assigned (${matched.length || 1})`}
+            </Badge>
+          );
+        }
+        if (row.accessSource === 'implicit') {
+          return <Badge variant="outline">Implicit Class</Badge>;
+        }
+        if (row.hasAccess === false) {
+          return <Badge variant="outline">Not Assigned</Badge>;
+        }
+        return <Badge variant="outline">No Explicit Grant</Badge>;
+      },
     },
   ];
 
@@ -207,9 +268,33 @@ export function AdminEnrollmentsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              void enrollmentsQuery.refetch();
-              void folderAccessQuery.refetch();
-              void studentsQuery.refetch();
+              if (activeTab === 'class-content') {
+                void Promise.all([
+                  queryClient.invalidateQueries({
+                    queryKey: queryKeys.scoped(scope, 'class-content-classes').slice(0, 5),
+                  }),
+                  queryClient.invalidateQueries({
+                    queryKey: queryKeys.scoped(scope, 'class-content-sections').slice(0, 5),
+                  }),
+                  queryClient.invalidateQueries({
+                    queryKey: queryKeys.scoped(scope, 'class-content-catalog-classes').slice(0, 5),
+                  }),
+                  queryClient.invalidateQueries({
+                    queryKey: queryKeys.scoped(scope, 'class-content-tree').slice(0, 5),
+                  }),
+                  queryClient.invalidateQueries({
+                    queryKey: queryKeys.scoped(scope, 'class-content-all-folders').slice(0, 5),
+                  }),
+                ]);
+              } else if (activeTab === 'enrollments') {
+                void enrollmentsQuery.refetch();
+                void studentsQuery.refetch();
+              } else if (activeTab === 'folder-access') {
+                void folderAccessQuery.refetch();
+                void enrollmentsQuery.refetch();
+              } else {
+                void studentsQuery.refetch();
+              }
             }}
             leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
           >
@@ -230,61 +315,69 @@ export function AdminEnrollmentsPage() {
         </div>
       </div>
 
-      <Card>
-        <CardContent className="pt-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
-            <div>
-              <label
-                htmlFor="enrollments-filter-student"
-                className="mb-1 block text-xs font-medium text-muted-foreground"
-              >
-                Filter by Student
-              </label>
-              <Select
-                id="enrollments-filter-student"
-                value={studentFilter}
-                onChange={(e) => setStudentFilter(e.target.value)}
-              >
-                <option value="">All students</option>
-                {students.map((s) => (
-                  <option key={s.id} value={String(s.id)}>
-                    {s.name}
-                    {s.admId ? ` (${s.admId})` : ''}
-                  </option>
-                ))}
-              </Select>
+      {activeTab === 'enrollments' || activeTab === 'folder-access' ? (
+        <Card>
+          <CardContent className="pt-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
+              {activeTab === 'enrollments' ? (
+                <div>
+                  <label
+                    htmlFor="enrollments-filter-student"
+                    className="mb-1 block text-xs font-medium text-muted-foreground"
+                  >
+                    Filter by Student
+                  </label>
+                  <Select
+                    id="enrollments-filter-student"
+                    value={studentFilter}
+                    onChange={(e) => setStudentFilter(e.target.value)}
+                  >
+                    <option value="">All students</option>
+                    {students.map((s) => (
+                      <option key={s.id} value={String(s.id)}>
+                        {s.name}
+                        {s.admId ? ` (${s.admId})` : ''}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : null}
+              <div>
+                <label
+                  htmlFor="enrollments-filter-folder"
+                  className="mb-1 block text-xs font-medium text-muted-foreground"
+                >
+                  Filter by Folder
+                </label>
+                <Select
+                  id="enrollments-filter-folder"
+                  value={folderFilter}
+                  onChange={(e) => setFolderFilter(e.target.value)}
+                >
+                  <option value="">All folders</option>
+                  {Array.from(
+                    new Map(
+                      enrollments
+                        .filter((e) => e.folderId !== null)
+                        .map((e) => [e.folderId!, e.folderName ?? `Folder #${e.folderId}`]),
+                    ).entries(),
+                  ).map(([fid, fname]) => (
+                    <option key={fid} value={String(fid)}>
+                      {fname}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </div>
-            <div>
-              <label
-                htmlFor="enrollments-filter-folder"
-                className="mb-1 block text-xs font-medium text-muted-foreground"
-              >
-                Folder ID Filter
-              </label>
-              <Select
-                id="enrollments-filter-folder"
-                value={folderFilter}
-                onChange={(e) => setFolderFilter(e.target.value)}
-              >
-                <option value="">All folders</option>
-                {Array.from(
-                  new Map(
-                    enrollments
-                      .filter((e) => e.folderId !== null)
-                      .map((e) => [e.folderId!, e.folderName ?? `Folder #${e.folderId}`]),
-                  ).entries(),
-                ).map(([fid, fname]) => (
-                  <option key={fid} value={String(fid)}>
-                    {fname}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : null}
 
-      <Tabs defaultValue="enrollments" value={activeTab} onValueChange={setActiveTab}>
+      <Tabs
+        defaultValue="class-content"
+        value={activeTab}
+        onValueChange={(next) => setActiveTab(next as EnrollmentPortalTab)}
+      >
         <TabsList>
           <TabsTrigger value="class-content">
             <span className="inline-flex items-center gap-1.5">
@@ -355,65 +448,83 @@ export function AdminEnrollmentsPage() {
         </TabsContent>
 
         <TabsContent value="folder-access">
-          <DataTable
-            columns={accessColumns}
-            data={folderAccessItems}
-            getRowId={(row) => `${row.studentId}-${row.folderId ?? 'none'}`}
-            isLoading={folderAccessQuery.isLoading}
-            errorMessage={
-              folderAccessQuery.isError ? normalizeApiError(folderAccessQuery.error).message : null
-            }
-            onRetry={() => void folderAccessQuery.refetch()}
-            emptyTitle="No folder access records"
-            emptyDescription="No folder access entries were returned for your school."
-            searchable
-            searchPlaceholder="Search by student or admission ID..."
-            filterRow={(row, q) =>
-              row.studentName.toLowerCase().includes(q) ||
-              (row.admId ?? '').toLowerCase().includes(q)
-            }
-            pageSize={10}
-            caption="Folder access directory"
-          />
+          <div className="space-y-4">
+            <Alert variant="info" title="Folder Access Student Directory">
+              Displays school students returned by{' '}
+              <code>GET /folder_access.php?action=list_students</code> enriched with actual explicit
+              folder enrollments. Implicit class-wide content is managed under the{' '}
+              <strong>Class Content</strong> tab.
+            </Alert>
+            <DataTable
+              columns={accessColumns}
+              data={filteredFolderAccessItems}
+              getRowId={(row) => `${row.studentId}-${row.folderId ?? 'none'}`}
+              isLoading={folderAccessQuery.isLoading}
+              errorMessage={
+                folderAccessQuery.isError
+                  ? normalizeApiError(folderAccessQuery.error).message
+                  : null
+              }
+              onRetry={() => void folderAccessQuery.refetch()}
+              emptyTitle="No folder access records"
+              emptyDescription="No student records were returned for your school."
+              searchable
+              searchPlaceholder="Search by student or admission ID..."
+              filterRow={(row, q) =>
+                row.studentName.toLowerCase().includes(q) ||
+                (row.admId ?? '').toLowerCase().includes(q)
+              }
+              pageSize={10}
+              caption="Folder access directory"
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="students">
-          <DataTable
-            columns={studentColumns}
-            data={students}
-            getRowId={(row) => row.id}
-            isLoading={studentsQuery.isLoading}
-            errorMessage={
-              studentsQuery.isError ? normalizeApiError(studentsQuery.error).message : null
-            }
-            onRetry={() => void studentsQuery.refetch()}
-            emptyTitle="No students found"
-            emptyDescription="No students were returned for enrollment assignment."
-            searchable
-            searchPlaceholder="Search by student name or admission ID..."
-            filterRow={(row, q) =>
-              row.name.toLowerCase().includes(q) ||
-              (row.admId ?? '').toLowerCase().includes(q) ||
-              (row.admNumber ?? '').toLowerCase().includes(q)
-            }
-            pageSize={10}
-            caption="Eligible school students"
-            renderRowActions={(row) => (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setAssignDefaultStudentId(row.id);
-                  setAssignDefaultFolderId(folderFilter ? Number(folderFilter) : null);
-                  setAssignOpen(true);
-                }}
-                aria-label={`Assign folder access to ${row.name}`}
-              >
-                Assign Folder
-              </Button>
-            )}
-          />
+          <div className="space-y-4">
+            {studentsQuery.data?.isIncomplete ? (
+              <Alert variant="warning" title="Partial student list loaded">
+                The backend returned a paginated student slice. Use Student Management for full
+                class-by-class browsing if a student is not listed here.
+              </Alert>
+            ) : null}
+            <DataTable
+              columns={studentColumns}
+              data={students}
+              getRowId={(row) => row.id}
+              isLoading={studentsQuery.isLoading}
+              errorMessage={
+                studentsQuery.isError ? normalizeApiError(studentsQuery.error).message : null
+              }
+              onRetry={() => void studentsQuery.refetch()}
+              emptyTitle="No students found"
+              emptyDescription="No students were returned for enrollment assignment."
+              searchable
+              searchPlaceholder="Search by student name or admission ID..."
+              filterRow={(row, q) =>
+                row.name.toLowerCase().includes(q) ||
+                (row.admId ?? '').toLowerCase().includes(q) ||
+                (row.admNumber ?? '').toLowerCase().includes(q)
+              }
+              pageSize={10}
+              caption="Eligible school students"
+              renderRowActions={(row) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setAssignDefaultStudentId(row.id);
+                    setAssignDefaultFolderId(folderFilter ? Number(folderFilter) : null);
+                    setAssignOpen(true);
+                  }}
+                  aria-label={`Assign folder access to ${row.name}`}
+                >
+                  Assign Folder
+                </Button>
+              )}
+            />
+          </div>
         </TabsContent>
       </Tabs>
 

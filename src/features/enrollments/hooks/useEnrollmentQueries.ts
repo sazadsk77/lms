@@ -8,9 +8,21 @@ import { enrollmentService } from '@/api/services/enrollmentService';
 import { queryKeys } from '@/app/config/queryKeys';
 import { useAuth } from '@/app/providers/AuthContext';
 
-export function useEnrollmentQueries(service = enrollmentService) {
+export type EnrollmentPortalTab = 'class-content' | 'enrollments' | 'folder-access' | 'students';
+
+export interface UseEnrollmentQueriesOptions {
+  activeTab?: EnrollmentPortalTab;
+  assignOpen?: boolean;
+}
+
+export function useEnrollmentQueries(
+  service = enrollmentService,
+  options: UseEnrollmentQueriesOptions = {},
+) {
   const { isAuthenticated, role, userId, schoolId } = useAuth();
-  const enabled = isAuthenticated && role === 'admin' && schoolId !== null;
+  const baseEnabled = isAuthenticated && role === 'admin' && schoolId !== null;
+  const activeTab = options.activeTab;
+  const assignOpen = options.assignOpen ?? false;
   const scope = {
     role: role ?? 'admin',
     userId,
@@ -20,19 +32,29 @@ export function useEnrollmentQueries(service = enrollmentService) {
   const studentsQuery = useQuery({
     queryKey: queryKeys.scoped(scope, 'enrollment-students'),
     queryFn: ({ signal }) => service.listStudents(schoolId, signal),
-    enabled,
+    enabled:
+      baseEnabled &&
+      (activeTab === undefined ||
+        activeTab === 'enrollments' ||
+        activeTab === 'students' ||
+        assignOpen),
   });
 
   const enrollmentsQuery = useQuery({
     queryKey: queryKeys.scoped(scope, 'enrollments-list'),
     queryFn: ({ signal }) => service.listEnrollments(schoolId, signal),
-    enabled,
+    enabled:
+      baseEnabled &&
+      (activeTab === undefined ||
+        activeTab === 'enrollments' ||
+        activeTab === 'folder-access' ||
+        assignOpen),
   });
 
   const folderAccessQuery = useQuery({
     queryKey: queryKeys.scoped(scope, 'folder-access-list'),
     queryFn: ({ signal }) => service.getFolderAccess(schoolId, signal),
-    enabled,
+    enabled: baseEnabled && (activeTab === undefined || activeTab === 'folder-access'),
   });
 
   return {
@@ -106,9 +128,9 @@ export function useAccessMutations(service = accessService) {
   };
 }
 
-export function useClassContentQueries(selectedClassFolderId: number | null) {
+export function useClassContentQueries(selectedClassFolderId: number | null, active = true) {
   const { isAuthenticated, role, userId, schoolId } = useAuth();
-  const enabled = isAuthenticated && role === 'admin' && schoolId !== null;
+  const enabled = active && isAuthenticated && role === 'admin' && schoolId !== null;
   const scope = {
     role: role ?? 'admin',
     userId,

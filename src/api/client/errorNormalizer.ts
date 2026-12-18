@@ -109,15 +109,28 @@ export function normalizeApiError(error: unknown): ApiError {
 
     if (typeof data === 'string') {
       return new ApiError(
-        status >= 500
-          ? 'Server returned an unexpected response.'
-          : `Request failed with status ${status}.`,
-        status >= 500 ? code : 'INVALID_RESPONSE',
+        status === 401
+          ? 'Your session has expired or is unauthorized. Please sign in again.'
+          : status === 403
+            ? 'Access denied. You do not have permission to view this resource.'
+            : status >= 500
+              ? 'Server returned an unexpected response.'
+              : 'Received an unexpected response format from the server.',
+        status >= 500 || status === 401 || status === 403 ? code : 'INVALID_RESPONSE',
         status,
       );
     }
 
-    const message = extractMessageFromPayload(data) ?? `Request failed with status ${status}.`;
+    const fallbackMessage =
+      status === 401
+        ? 'Your session has expired or is unauthorized. Please sign in again.'
+        : status === 403
+          ? 'Access denied. You do not have permission to view this resource.'
+          : status >= 500
+            ? `Server error (${status}). Please try again later.`
+            : `Request failed with status ${status}.`;
+
+    const message = extractMessageFromPayload(data) ?? fallbackMessage;
     return new ApiError(message, code, status, data);
   }
 

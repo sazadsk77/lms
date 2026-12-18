@@ -41,7 +41,7 @@ export function createEnrollmentService(client: AxiosInstance = apiClient) {
     schoolId?: number | null,
     signal?: AbortSignal,
   ): Promise<FolderAccessResult> {
-    const params: Record<string, number> = {};
+    const params: Record<string, string | number> = { action: 'list_students' };
     if (schoolId !== null && schoolId !== undefined) params.school_id = schoolId;
     const response = await client.get<unknown>(API_ENDPOINTS.videosAndAccess.folderAccess, {
       params,

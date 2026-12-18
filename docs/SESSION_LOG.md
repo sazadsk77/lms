@@ -230,3 +230,6 @@
 
 
 - **2026-12-18 (`CLASS-ACCESS-002` Class-Based Content Assignment)**: Implemented class-level content assignment using `class.folder_id`, `lms_folders.class_id`, `GET /index.php?action=list_classes`, and `PUT /index.php?action=move_folder` (`ClassContentAssignmentPanel.tsx`, `classFolderUtils.ts`, `ClassDetailsPage.tsx`, `AdminEnrollmentsPage.tsx`). Preserved Shared Superadmin read-only restrictions, kept individual enrollment as an optional exception, avoided `Student_access` loops, and verified `137/137` Vitest, `43/43` Playwright, `5.54s` build, and `0` audit vulnerabilities.
+
+
+- **2026-12-18 (`BUG-004` Folder Access Fix & Tab Isolation)**: Added `action: 'list_students'` to `enrollmentService.getFolderAccess`, unwrapped nested `data` envelopes and string flags in `enrollments.ts`, improved `errorNormalizer.ts` HTTP/format messages, isolated per-tab queries/filters/refresh in `useEnrollmentQueries.ts` and `AdminEnrollmentsPage.tsx` (`Class Content` default), and verified `138/138` Vitest, `43/43` Playwright, `7.04s` build, and `0` audit vulns.

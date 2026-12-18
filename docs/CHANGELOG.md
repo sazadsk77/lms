@@ -237,3 +237,8 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-18` — `CLASS-ACCESS-002` Class-Based Content Assignment
 - **Added**: `CatalogClassRecord` / `parseCatalogClassesResponse` (`catalog.ts`), `catalogService.listClasses`, `src/features/enrollments/classFolderUtils.ts`, `src/features/enrollments/components/ClassContentAssignmentPanel.tsx`, and `tests/unit/classContentAssignment.test.tsx`.
 - **Updated**: `AcademicClassSummary.folderId` (`academics.ts`), `ClassDetailsPage.tsx` (Assigned Content Folders & verified section teachers), and `AdminEnrollmentsPage.tsx` (`Class Content` tab with `?class_id=` support and `Individual Access (Exception)` tab).
+
+
+### `2026-12-18` — `BUG-004` Folder Access Fix & Enrollment Tab Isolation
+- **Fixed**: `enrollmentService.getFolderAccess` now sends `GET /folder_access.php?action=list_students&school_id=...`; `enrollments.ts` unwraps nested `data` envelopes and string boolean flags; `errorNormalizer.ts` provides distinct messages for `401`, `403`, `5xx`, and non-JSON responses.
+- **Improved**: `AdminEnrollmentsPage.tsx` & `useEnrollmentQueries.ts` isolate queries, filters, and Refresh/Retry per active tab, default to `Class Content`, rename `Folder ID Filter` to `Filter by Folder`, and enrich `Folder Access` with actual `enrollments` records.

@@ -2,7 +2,7 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "CLASS-ACCESS-002",
+  "current_task": "BUG-004",
   "current_status": "VERIFIED",
   "completed_phases": [
     "Phase 00",
@@ -27,7 +27,7 @@
     "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "CLASS-ACCESS-002 Implemented class-based content assignment via class.folder_id, lms_folders.class_id, list_classes, and move_folder (ClassContentAssignmentPanel.tsx, classFolderUtils.ts, ClassDetailsPage.tsx, AdminEnrollmentsPage.tsx) while preserving Shared Superadmin read-only restrictions and individual enrollment as an optional exception",
+  "last_completed_action": "BUG-004 Fixed Folder Access missing action=list_students parameter, added nested envelope/string-flag normalization, improved errorNormalizer HTTP/format messages, isolated enrollment tab queries/filters/refresh with Class Content as default, and verified 138/138 Vitest, 43/43 Playwright, 7.04s build, 0 audit vulns",
   "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student credentials in .env.audit.local to run LIVE-AUDIT-001 Phases 4-9, and review docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md",
   "last_modified_files": [
     "src/features/admin/shared/directoryExport.ts",
@@ -47,8 +47,8 @@
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "CLASS-ACCESS-002 Verified Locally at C:\\Projects\\lms (class-based content assignment via class.folder_id/move_folder complete; arbitrary/shared many-to-many class_folder_access remains GAP-014 BLOCKED)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (25/25 files, 137/137 vitest, 72.58% stmts / 75.27% lines, 43/43 fail-closed playwright, lint 0 warnings, build 5.54s, npm audit 0); live backend & GAP-009..015 BLOCKED",
-  "git_commit": "feat: implement class-based content assignment via class folder tree",
-  "updated_at": "2026-12-18T23:25:00+05:30"
+  "last_verified_checkpoint": "BUG-004 Verified Locally at C:\\Projects\\lms (Folder Access action=list_students fix, tab isolation, and Class Content default tab verified; live authenticated audit remains BLOCKED pending credentials)",
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (25/25 files, 138/138 vitest, 72.92% stmts / 75.58% lines, 43/43 fail-closed playwright, lint 0 warnings, build 7.04s, npm audit 0); live backend & GAP-009..015 BLOCKED",
+  "git_commit": "fix: resolve Folder Access query parameter, tab isolation, and error normalization (BUG-004)",
+  "updated_at": "2026-12-18T23:40:00+05:30"
 }

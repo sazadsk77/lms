@@ -1860,7 +1860,9 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
       });
     });
 
+    let folderAccessQueryUrl = '';
     await page.route('**/lms_v3/folder_access.php*', async (route) => {
+      folderAccessQueryUrl = route.request().url();
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -1875,6 +1877,22 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
             },
           ],
         }),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=list_classes*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([]),
+      });
+    });
+
+    await page.route('**/lms_v3/index.php?action=get_tree*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ folders: [], videos: [] }),
       });
     });
 
@@ -1980,6 +1998,7 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
 
     await page.getByRole('link', { name: 'Enrollments' }).click();
     await expect(page).toHaveURL(/\/admin\/enrollments$/);
+    await page.getByRole('tab', { name: /individual access/i }).click();
     await expect(page.getByRole('cell', { name: 'Extra Math' })).toBeVisible();
 
     await page.getByRole('button', { name: /assign access/i }).click();
@@ -1992,6 +2011,7 @@ test.describe('Phase 12 Student Access and Enrollments', () => {
 
     await page.getByRole('tab', { name: /folder access/i }).click();
     await expect(page.getByRole('cell', { name: 'Aarav Sharma' })).toBeVisible();
+    expect(folderAccessQueryUrl).toContain('action=list_students');
   });
 });
 

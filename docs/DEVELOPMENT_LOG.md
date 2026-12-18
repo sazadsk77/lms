@@ -556,3 +556,11 @@
   - Created `src/features/enrollments/classFolderUtils.ts` and `src/features/enrollments/components/ClassContentAssignmentPanel.tsx`, integrated into `AdminEnrollmentsPage.tsx` (with `?class_id=` deep-link support and Individual Access retained as an optional exception) and `ClassDetailsPage.tsx` (**Assigned Content Folders** card + verified section teachers).
   - Kept Shared Superadmin folders read-only and documented the limitation that assigning arbitrary/shared folders to multiple classes without moving school-owned folders remains blocked on `GAP-014` (`class_folder_access`). Never simulates class access via `Student_access` loops.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`25/25` files, `137/137` tests in `24.21s`; `72.58%` stmts, `59.66%` branches, `64.91%` funcs, `75.27%` lines), `vite build` (`5.54s`), `playwright` (`43/43` passed in `32.4s`), `npm audit` & `npm audit --omit=dev` (`0`).
+
+
+---
+
+### `2026-12-18` — `BUG-004` Fix Folder Access Query, Error Normalization & Per-Tab Isolation (`C:\Projects\lms`)
+- **Root Cause**: `enrollmentService.getFolderAccess` omitted `action=list_students` on `GET /folder_access.php`, all enrollment tab queries ran simultaneously, nested `data` envelopes / string booleans were not unwrapped in `enrollments.ts`, and `errorNormalizer.ts` lacked tailored `401`/`403`/`5xx`/non-JSON fallbacks.
+- **Changes**: Fixed `enrollmentService.ts`, `enrollments.ts`, `errorNormalizer.ts`, `useEnrollmentQueries.ts`, and `AdminEnrollmentsPage.tsx` (default `Class Content` tab, tab-scoped queries/filters/refresh, `Filter by Folder` label, `Folder Access` enriched with actual `enrollments` records, `isIncomplete` warning); added regression tests in `tests/unit/enrollmentsPhase12.test.tsx` and `tests/e2e/smoke.spec.ts`.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`25/25` files, `138/138` tests in `35.43s`; `72.92%` stmts / `75.58%` lines), `vite build` (`7.04s`), `playwright` (`43/43` in `38.0s`), `npm audit` (`0` vulns).

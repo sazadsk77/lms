@@ -1,9 +1,9 @@
 # Current Task — LMS v3
 
-- **Task ID**: `CLASS-ACCESS-002` (Class-Based Content Assignment via `class.folder_id` & `lms_folders.class_id`)
-- **Status**: `VERIFIED` (Supported Class-Folder Assignment Implemented; Arbitrary/Shared Many-to-Many `class_folder_access` Remains `GAP-014` Backend-Blocked)
+- **Task ID**: `BUG-004` (Folder Access Query Fix, Error Normalization & Enrollment Tab Isolation)
+- **Status**: `VERIFIED` (Automated Suite Passing; Live Backend Verification Pending Credentials)
 - **Workspace**: `C:\Projects\lms`
-- **Previous Commit**: `401ae4d`
+- **Previous Commit**: `036b03f`
 
 ## Completed Scope
 1. **Audit & Classification**: Audited all 4 portals (`Superadmin`, `School Admin`, `Teacher`, `Student`) against `docs/api/openapi.json` (`46` paths, `63` operations) and `GET https://lms.childinfo.in/lms_v3/openapi.json` (`0` drift).

@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '@/api/client/errorNormalizer';
+import { ApiError, normalizeApiError } from '@/api/client/errorNormalizer';
 import { parseAccessValidationResponse } from '@/api/contracts/access';
 import {
   parseFolderAccessResponse,
@@ -11,6 +11,7 @@ import {
   parseListStudentsResponse,
 } from '@/api/contracts/enrollments';
 import { createAccessService } from '@/api/services/accessService';
+import { createEnrollmentService } from '@/api/services/enrollmentService';
 import { createAppQueryClient } from '@/app/config/queryClient';
 import { AuthProvider } from '@/app/providers/AuthContext';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
@@ -25,13 +26,17 @@ const mockAssignFolderAccess = vi.fn();
 const mockListAllFolders = vi.fn();
 const mockGetCreateFolderMeta = vi.fn();
 
-vi.mock('@/api/services/enrollmentService', () => ({
-  enrollmentService: {
-    listStudents: (...args: unknown[]) => mockListStudents(...args),
-    listEnrollments: (...args: unknown[]) => mockListEnrollments(...args),
-    getFolderAccess: (...args: unknown[]) => mockGetFolderAccess(...args),
-  },
-}));
+vi.mock('@/api/services/enrollmentService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/services/enrollmentService')>();
+  return {
+    ...actual,
+    enrollmentService: {
+      listStudents: (...args: unknown[]) => mockListStudents(...args),
+      listEnrollments: (...args: unknown[]) => mockListEnrollments(...args),
+      getFolderAccess: (...args: unknown[]) => mockGetFolderAccess(...args),
+    },
+  };
+});
 
 vi.mock('@/api/services/accessService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/services/accessService')>();
@@ -46,10 +51,27 @@ vi.mock('@/api/services/accessService', async (importOriginal) => {
   };
 });
 
+vi.mock('@/api/services/academicService', () => ({
+  academicService: {
+    getClasses: vi.fn().mockResolvedValue({ classes: [], totalClasses: 0 }),
+    getSections: vi
+      .fn()
+      .mockResolvedValue({ sections: [], classes: [], teachers: [], totalSections: 0 }),
+  },
+}));
+
 vi.mock('@/api/services/catalogService', () => ({
   catalogService: {
     listAllFolders: (...args: unknown[]) => mockListAllFolders(...args),
     getCreateFolderMeta: (...args: unknown[]) => mockGetCreateFolderMeta(...args),
+    listClasses: vi.fn().mockResolvedValue([]),
+    getTree: vi.fn().mockResolvedValue({
+      folderId: 0,
+      folders: [],
+      videos: [],
+      breadcrumbs: [],
+      malformedError: null,
+    }),
   },
 }));
 
@@ -274,6 +296,7 @@ describe('Phase 12 AdminEnrollmentsPage UI', () => {
     mockGrantStudentAccess.mockResolvedValueOnce({ success: true });
 
     renderEnrollments(2);
+    await user.click(screen.getByRole('tab', { name: /individual access/i }));
     await screen.findByRole('cell', { name: 'Extra Math' });
 
     await user.click(screen.getByRole('button', { name: /assign access/i }));
@@ -300,5 +323,87 @@ describe('Phase 12 AdminEnrollmentsPage UI', () => {
     await waitFor(() => {
       expect(mockGrantStudentAccess).toHaveBeenLastCalledWith({ student_id: 102, folder_id: 10 });
     });
+  });
+
+  it('sends action=list_students on getFolderAccess, unwraps nested envelopes, and isolates tab failures', async () => {
+    const fakeGet = vi.fn().mockResolvedValue({
+      data: {
+        Success: true,
+        data: {
+          students: [
+            { student_id: '101', name: 'Aarav', has_access: '1', access_type: 'explicit' },
+            { student_id: '102', name: 'Diya', has_access: '0' },
+          ],
+        },
+      },
+    });
+    const svc = createEnrollmentService({ get: fakeGet } as never);
+    const parsed = await svc.getFolderAccess(2);
+    expect(fakeGet).toHaveBeenCalledWith(
+      '/folder_access.php',
+      expect.objectContaining({ params: { action: 'list_students', school_id: 2 } }),
+    );
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0]?.hasAccess).toBe(true);
+    expect(parsed.items[1]?.hasAccess).toBe(false);
+
+    expect(
+      normalizeApiError({
+        isAxiosError: true,
+        message: '403',
+        response: { status: 403, data: {} },
+      }).message,
+    ).toMatch(/access denied/i);
+
+    const user = userEvent.setup();
+    mockGetFolderAccess.mockRejectedValue(
+      new ApiError(
+        'Unable to reach the server. Please check your network connection.',
+        'NETWORK_ERROR',
+      ),
+    );
+
+    renderEnrollments(2);
+    // Class Content is default; Folder Access & Individual Access queries should not run yet
+    expect(mockGetFolderAccess).not.toHaveBeenCalled();
+    expect(mockListEnrollments).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(/filter by folder/i)).not.toBeInTheDocument();
+
+    // Switch to Folder Access -> fails independently
+    await user.click(screen.getByRole('tab', { name: /folder access/i }));
+    expect(
+      await screen.findByText(/unable to reach the server/i, {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/filter by folder/i)).toBeInTheDocument();
+
+    // Switch to Individual Access -> still works despite Folder Access failure
+    await user.click(screen.getByRole('tab', { name: /individual access/i }));
+    expect(await screen.findByRole('cell', { name: 'Extra Math' })).toBeInTheDocument();
+
+    // Switch back to Folder Access (still failing) -> click Try again -> succeeds
+    await user.click(screen.getByRole('tab', { name: /folder access/i }));
+    const retryBtn = await screen.findByRole(
+      'button',
+      { name: /retry|try again/i },
+      { timeout: 4000 },
+    );
+    mockGetFolderAccess.mockResolvedValue({
+      items: [
+        {
+          studentId: 101,
+          studentName: 'Aarav Sharma',
+          admId: '00123',
+          className: 'Grade 6',
+          sectionName: 'A',
+          folderId: 10,
+          folderName: 'Extra Math',
+          hasAccess: true,
+          accessSource: 'explicit',
+        },
+      ],
+      totalItems: 1,
+    });
+    await user.click(retryBtn);
+    expect(await screen.findByRole('cell', { name: 'Aarav Sharma' })).toBeInTheDocument();
   });
 });
