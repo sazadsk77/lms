@@ -298,7 +298,7 @@ export function ClassDetailsPage() {
           {filteredSections.map((sec) => (
             <Card
               key={sec.id}
-              className="transition-shadow hover:border-border-interactive hover:shadow-md"
+              className="group transition-all hover:border-border-interactive hover:shadow-md"
             >
               <CardContent className="flex h-full flex-col justify-between gap-4 pt-5">
                 <div className="flex items-start justify-between gap-3">
@@ -339,40 +339,32 @@ export function ClassDetailsPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/admin/classes/${classIdNum}/sections/${sec.id}`)}
-                  className="w-full cursor-pointer space-y-1.5 rounded-lg text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex w-full cursor-pointer items-end justify-between gap-3 rounded-lg border-t border-border pt-3 text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <div className="flex items-center gap-1.5">
-                    <UserCheck
-                      className="h-3.5 w-3.5 shrink-0 text-primary/80"
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">
-                      Class Teacher: {sec.teacherName ?? sec.teacherId ?? 'Unassigned'}
-                    </span>
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <UserCheck
+                        className="h-3.5 w-3.5 shrink-0 text-primary/80"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        Class Teacher: {sec.teacherName ?? sec.teacherId ?? 'Unassigned'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden="true" />
+                      <span>
+                        {sec.studentStrength !== null
+                          ? `${sec.studentStrength} ${sec.studentStrength === 1 ? 'student' : 'students'}`
+                          : 'Strength unavailable'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden="true" />
-                    <span>
-                      {sec.studentStrength !== null
-                        ? `${sec.studentStrength} ${sec.studentStrength === 1 ? 'student' : 'students'}`
-                        : 'Strength unavailable'}
-                    </span>
-                  </div>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
                 </button>
-
-                <div className="border-t border-border pt-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => navigate(`/admin/classes/${classIdNum}/sections/${sec.id}`)}
-                    aria-label={`View students in section ${sec.name}`}
-                    leftIcon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
-                  >
-                    View Students
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           ))}

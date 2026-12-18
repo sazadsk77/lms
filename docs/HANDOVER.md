@@ -8,4 +8,4 @@
 
 ## Summary
 - All local release artifacts, deployment/rollback/user/API guides, and `docs/FINAL_HANDOVER.md` are complete and verified (`96/96` unit tests, `26/26` Playwright preview tests, `6.24s` build, `0` vulnerabilities).
-- **Exact Next Action**: `LIVE-AUDIT-001` Phases 1–2 are committed locally in `C:\Projects\lms` (live `openapi.json` matches local `docs/api/openapi.json` with 0 drift). Provide authorized non-production Superadmin, School Admin, Teacher, and Student test accounts and confirm staging/read-only scope before running Phases 4–10.
+- **Exact Next Action**: `ADMIN-UI-005` (direct section-card click -> `SectionDetailsPage` student list) is committed locally in `C:\Projects\lms` (`132/132` Vitest, `43/43` Playwright, `dist/` rebuilt). Populate `.env.audit.local` when ready for read-only `LIVE-AUDIT-001` Phases 4–9. Do not push to GitHub or deploy without explicit authorization.

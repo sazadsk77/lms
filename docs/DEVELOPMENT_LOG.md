@@ -520,3 +520,9 @@
 - **Phase 1**: Verified `git fsck --full` (`0`), clean tree at `1e062ad`, created pre-audit backup bundle `C:\Projects\lms-pre-live-audit-20261218-1957.bundle`.
 - **Phase 2**: Retrieved live `GET https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`); confirmed `0` added, `0` removed, `0` modified operations, and `SCHEMAS_MATCH=true` across `46` paths / `63` operations (`3.0.0`).
 - **Phase 3 Gate**: Created `docs/LIVE_API_VERIFICATION_REPORT.md` and `docs/LIVE_API_COMPATIBILITY_MATRIX.md`. Stopped before authenticated/mutation testing pending non-production test accounts and explicit environment/mutation approval.
+
+---
+
+### `2026-12-18` — `ADMIN-UI-005` Direct Section Card Navigation (`Classes -> Class -> Section -> Immediate Students`)
+- **Action**: Removed the separate `View Students` button from section cards in `ClassDetailsPage.tsx` so clicking any section card directly opens `SectionDetailsPage.tsx` (`/admin/classes/:classId/sections/:sectionId`) and immediately fetches and renders that section's students (`school_id`, `class_id`, `section_id`). Updated `tests/unit/academicsPhase09.test.tsx` and `tests/e2e/smoke.spec.ts`.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`23/23` files, `132/132` tests), `vite build` (`0`, `dist/` rebuilt), `playwright` (`43/43` passed in `58.5s` with `--workers=1`).

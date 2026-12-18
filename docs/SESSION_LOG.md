@@ -219,3 +219,5 @@
 - **2026-12-18 (`ADMIN-UI-004` Section Students Hierarchy)**: Implemented `SectionDetailsPage.tsx` (`/admin/classes/:classId/sections/:sectionId`), clickable section cards in `ClassDetailsPage.tsx`, and class/section preselection in `StudentOnboardingDialog.tsx`. Verified `132/132` Vitest, `43/43` Playwright, `0` ESLint warnings, and production build (`dist/` rebuilt).
 
 - **2026-12-18 (`LIVE-AUDIT-001` Live API Audit Gate)**: Verified live `GET https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`) matches `docs/api/openapi.json` (`46` paths, `63` operations, `0` drift). Created `docs/LIVE_API_VERIFICATION_REPORT.md` and `docs/LIVE_API_COMPATIBILITY_MATRIX.md`; stopped at Phase 3 pending non-production test accounts and explicit mutation approval.
+
+- **2026-12-18 (`ADMIN-UI-005` Direct Section Card Navigation)**: Removed the separate `View Students` button from section cards in `ClassDetailsPage.tsx` so clicking a section card directly opens `SectionDetailsPage.tsx` and immediately displays section students. Verified `132/132` Vitest, `43/43` Playwright, `0` ESLint warnings, and rebuilt `dist/`.

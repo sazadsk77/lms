@@ -342,8 +342,9 @@ describe('Phase 09 Classes & Sections UI', () => {
       expect(mockDeleteSection).toHaveBeenLastCalledWith(12);
     });
 
-    // View Students navigates directly to the dedicated SectionDetailsPage
-    await user.click(screen.getByRole('button', { name: /view students in section a/i }));
+    // Section cards have no separate View Students button; clicking the card opens SectionDetailsPage directly
+    expect(screen.queryByRole('button', { name: /view students/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Open section A' }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1/sections/11');
   });
 

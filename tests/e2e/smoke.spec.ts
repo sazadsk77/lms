@@ -1160,8 +1160,9 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     ).toBeDisabled();
     await occupiedDialog.getByRole('button', { name: /cancel/i }).click();
 
-    // Clicking section card / View Students opens dedicated SectionDetailsPage directly
-    await page.getByRole('button', { name: /view students in section a/i }).click();
+    // Clicking section card directly opens SectionDetailsPage and displays section students immediately
+    await expect(page.getByRole('button', { name: /view students/i })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open section A' }).click();
     await expect(page).toHaveURL(/\/admin\/classes\/1\/sections\/11$/);
     await expect(page.getByRole('navigation', { name: 'Section breadcrumb' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Section A' })).toBeVisible();

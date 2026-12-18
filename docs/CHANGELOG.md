@@ -220,3 +220,6 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-18` — `ADMIN-UI-004` Classes → Class → Section → Students Hierarchy
 - **Added**: `SectionDetailsPage.tsx` at `/admin/classes/:classId/sections/:sectionId` displaying section metadata, class teacher, actual student count, `DataTable` of section students (`GET /student_manage.php` scoped by `school_id`, `class_id`, `section_id`), student actions, breadcrumbs, and `Back to Sections`.
 - **Updated**: Made section cards clickable in `ClassDetailsPage.tsx` and added `initialClassId` / `initialSectionId` preselection to `StudentOnboardingDialog.tsx`.
+
+### `2026-12-18` — `ADMIN-UI-005` Direct Section Card Navigation
+- **Changed**: Removed the separate `View Students` button from section cards in `ClassDetailsPage.tsx` and added a subtle navigation chevron; clicking any section card directly opens `SectionDetailsPage.tsx` and immediately renders the section's student directory.
