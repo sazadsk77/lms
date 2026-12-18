@@ -300,7 +300,7 @@ describe('Phase 09 Classes & Sections UI', () => {
       ['/admin/classes/1'],
     );
 
-    expect(await screen.findByText(/Prof\. Iyer/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Prof\. Iyer/)).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('A')).toBeInTheDocument();
     expect(screen.getByText('B')).toBeInTheDocument();
     // Section belonging to another class must be excluded

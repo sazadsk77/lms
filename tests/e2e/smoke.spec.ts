@@ -960,6 +960,46 @@ test.describe('Phase 09 Classes and Sections Management', () => {
       },
     ];
 
+    await page.route('**/lms_v3/index.php*', async (route) => {
+      const url = route.request().url();
+      if (url.includes('action=list_classes')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([{ id: 1, class: 'Grade 6', folder_id: 100, School_id: 2 }]),
+        });
+        return;
+      }
+      if (url.includes('action=get_tree')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            folders: url.includes('folder_id=0')
+              ? [{ folder_id: 100, folder_name: 'Grade 6 Content', class_id: 1, school_id: 2 }]
+              : [
+                  {
+                    folder_id: 101,
+                    folder_name: 'Mathematics',
+                    parent_folder_id: 100,
+                    class_id: 1,
+                  },
+                ],
+            videos: [],
+          }),
+        });
+        return;
+      }
+      if (url.includes('action=list_all_folders')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ folders: [] }),
+        });
+        return;
+      }
+      await route.fallback();
+    });
     await page.route('**/lms_v3/sections.php*', async (route) => {
       await route.fulfill({
         status: 200,

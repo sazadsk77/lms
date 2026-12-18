@@ -1,4 +1,4 @@
-import { Eye, FolderKey, Plus, RefreshCw, UserCheck, Users } from 'lucide-react';
+import { Eye, FolderKey, Layers, Plus, RefreshCw, UserCheck, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { normalizeApiError } from '@/api/client/errorNormalizer';
@@ -16,14 +16,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Naviga
 import { Select } from '@/components/ui/SelectionControls';
 import { PageTitle } from '@/components/ui/Typography';
 import { AssignAccessDialog } from '@/features/enrollments/components/AssignAccessDialog';
+import { ClassContentAssignmentPanel } from '@/features/enrollments/components/ClassContentAssignmentPanel';
 import { useEnrollmentQueries } from '@/features/enrollments/hooks/useEnrollmentQueries';
 
 export function AdminEnrollmentsPage() {
   const [searchParams] = useSearchParams();
   const rawStudentParam = Number(searchParams.get('student_id') ?? '');
   const rawFolderParam = Number(searchParams.get('folder_id') ?? '');
+  const rawClassParam = Number(searchParams.get('class_id') ?? '');
+  const initialClassId =
+    Number.isInteger(rawClassParam) && rawClassParam > 0 ? rawClassParam : null;
 
-  const [activeTab, setActiveTab] = useState<string>('enrollments');
+  const [activeTab, setActiveTab] = useState<string>(
+    initialClassId !== null ? 'class-content' : 'enrollments',
+  );
   const [studentFilter, setStudentFilter] = useState<string>(
     Number.isInteger(rawStudentParam) && rawStudentParam > 0 ? String(rawStudentParam) : '',
   );
@@ -189,10 +195,10 @@ export function AdminEnrollmentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <PageTitle>Student Enrollments &amp; Access</PageTitle>
+          <PageTitle>Content Assignment &amp; Enrollments</PageTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            View explicit folder enrollments, folder access status, and grant explicit folder
-            access. Students also retain implicit access to their assigned class folder.
+            Assign school content folders at the class level via linked class folder trees, or grant
+            individual student folder access as an optional exception.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -280,10 +286,16 @@ export function AdminEnrollmentsPage() {
 
       <Tabs defaultValue="enrollments" value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
+          <TabsTrigger value="class-content">
+            <span className="inline-flex items-center gap-1.5">
+              <Layers className="h-4 w-4" aria-hidden="true" />
+              Class Content
+            </span>
+          </TabsTrigger>
           <TabsTrigger value="enrollments">
             <span className="inline-flex items-center gap-1.5">
               <UserCheck className="h-4 w-4" aria-hidden="true" />
-              Explicit Enrollments
+              Individual Access (Exception)
             </span>
           </TabsTrigger>
           <TabsTrigger value="folder-access">
@@ -299,6 +311,12 @@ export function AdminEnrollmentsPage() {
             </span>
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="class-content">
+          {activeTab === 'class-content' ? (
+            <ClassContentAssignmentPanel initialClassId={initialClassId} />
+          ) : null}
+        </TabsContent>
 
         <TabsContent value="enrollments">
           <DataTable

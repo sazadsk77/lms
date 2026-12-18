@@ -2,10 +2,12 @@ import type { AxiosInstance } from 'axios';
 import { apiClient } from '@/api/client/axiosClient';
 import {
   parseAllFoldersResponse,
+  parseCatalogClassesResponse,
   parseCatalogDeleteRequestsResponse,
   parseCatalogTreeResponse,
   parseCreateFolderMetaResponse,
   type ApproveDeleteFolderPayload,
+  type CatalogClassRecord,
   type CatalogDeleteRequest,
   type CatalogFlatFolder,
   type CatalogTreeResult,
@@ -139,10 +141,24 @@ export function createCatalogService(client: AxiosInstance = apiClient) {
     return response.data;
   }
 
+  async function listClasses(
+    schoolId?: number | null,
+    signal?: AbortSignal,
+  ): Promise<CatalogClassRecord[]> {
+    const params: Record<string, number> = {};
+    if (schoolId !== null && schoolId !== undefined) params.school_id = schoolId;
+    const response = await client.get<unknown>(API_ENDPOINTS.catalog.listClasses, {
+      params,
+      ...(signal ? { signal } : {}),
+    });
+    return parseCatalogClassesResponse(response.data);
+  }
+
   return {
     getContentGroups: superadminService.getContentGroups,
     getTree,
     listAllFolders,
+    listClasses,
     getCreateFolderMeta,
     createFolder,
     updateFolder,

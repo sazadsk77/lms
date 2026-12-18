@@ -1,9 +1,9 @@
 # Current Task — LMS v3
 
-- **Task ID**: `GOVERNANCE-001` (following `LMS-COMPLETION-AUDIT-001`)
-- **Status**: `COMPLETED` (Frontend-Only Governance Enforced)
+- **Task ID**: `CLASS-ACCESS-002` (Class-Based Content Assignment via `class.folder_id` & `lms_folders.class_id`)
+- **Status**: `VERIFIED` (Supported Class-Folder Assignment Implemented; Arbitrary/Shared Many-to-Many `class_folder_access` Remains `GAP-014` Backend-Blocked)
 - **Workspace**: `C:\Projects\lms`
-- **Previous Commit**: `e32881f`
+- **Previous Commit**: `401ae4d`
 
 ## Completed Scope
 1. **Audit & Classification**: Audited all 4 portals (`Superadmin`, `School Admin`, `Teacher`, `Student`) against `docs/api/openapi.json` (`46` paths, `63` operations) and `GET https://lms.childinfo.in/lms_v3/openapi.json` (`0` drift).

@@ -545,3 +545,14 @@
 
 ### `2026-12-18` — `GOVERNANCE-001` Enforce Frontend-Only Development Policy (`C:\Projects\lms`)
 - **Action**: Updated `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, and `docs/DECISION_LOG.md` (`DEC-025`) to explicitly enforce frontend-only development (React, TypeScript, Vite, Tailwind CSS) across the 4 active portals (`Superadmin`, `School Admin`, `Teacher`, `Student`; `Parent` Portal deferred until explicitly requested), strict OpenAPI contract adherence, zero PHP/DB modifications or replacement backends, documenting backend gaps while continuing supported frontend development, and no GitHub push/sync/deploy without explicit authorization.
+
+
+---
+
+### `2026-12-18` — `CLASS-ACCESS-002` Class-Based Content Assignment via Linked Class Folder Tree (`C:\Projects\lms`)
+- **API Audit & Implementation**:
+  - Audited `GET /index.php?action=list_classes` (`class.folder_id`), `GET /onboard_class.php`, `GET /index.php?action=get_tree` (`lms_folders.class_id`), `GET /index.php?action=list_all_folders`, and `PUT /index.php?action=move_folder`.
+  - Added `folderId` to `AcademicClassSummary` (`src/api/contracts/academics.ts`), `CatalogClassRecord` / `parseCatalogClassesResponse` (`src/api/contracts/catalog.ts`), and `catalogService.listClasses` (`src/api/services/catalogService.ts`).
+  - Created `src/features/enrollments/classFolderUtils.ts` and `src/features/enrollments/components/ClassContentAssignmentPanel.tsx`, integrated into `AdminEnrollmentsPage.tsx` (with `?class_id=` deep-link support and Individual Access retained as an optional exception) and `ClassDetailsPage.tsx` (**Assigned Content Folders** card + verified section teachers).
+  - Kept Shared Superadmin folders read-only and documented the limitation that assigning arbitrary/shared folders to multiple classes without moving school-owned folders remains blocked on `GAP-014` (`class_folder_access`). Never simulates class access via `Student_access` loops.
+- **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`25/25` files, `137/137` tests in `24.21s`; `72.58%` stmts, `59.66%` branches, `64.91%` funcs, `75.27%` lines), `vite build` (`5.54s`), `playwright` (`43/43` passed in `32.4s`), `npm audit` & `npm audit --omit=dev` (`0`).

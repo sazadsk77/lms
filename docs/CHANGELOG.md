@@ -232,3 +232,8 @@ All notable project milestones and changes will be documented in this file.
 
 ### `2026-12-18` — `GOVERNANCE-001` Frontend-Only Governance Enforcement
 - **Updated**: `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md` (`DEC-025`), and project state/handover logs to enforce strict frontend-only development (React, TypeScript, Vite, Tailwind CSS), 4 active portals (`Superadmin`, `School Admin`, `Teacher`, `Student`; `Parent` deferred until explicitly requested), zero PHP/database modifications, and local-only Git checkpoints.
+
+
+### `2026-12-18` — `CLASS-ACCESS-002` Class-Based Content Assignment
+- **Added**: `CatalogClassRecord` / `parseCatalogClassesResponse` (`catalog.ts`), `catalogService.listClasses`, `src/features/enrollments/classFolderUtils.ts`, `src/features/enrollments/components/ClassContentAssignmentPanel.tsx`, and `tests/unit/classContentAssignment.test.tsx`.
+- **Updated**: `AcademicClassSummary.folderId` (`academics.ts`), `ClassDetailsPage.tsx` (Assigned Content Folders & verified section teachers), and `AdminEnrollmentsPage.tsx` (`Class Content` tab with `?class_id=` support and `Individual Access (Exception)` tab).

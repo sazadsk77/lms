@@ -28,6 +28,8 @@ import {
   useAcademicClassesQuery,
   useAcademicSectionsQuery,
 } from '@/features/admin/academics/useAcademicQueries';
+import { getClassTeachers, resolveClassFolderId } from '@/features/enrollments/classFolderUtils';
+import { useClassContentQueries } from '@/features/enrollments/hooks/useEnrollmentQueries';
 
 export function ClassDetailsPage() {
   const { classId } = useParams<{ classId: string }>();
@@ -43,6 +45,15 @@ export function ClassDetailsPage() {
 
   const { schoolId, classesQuery } = useAcademicClassesQuery();
   const { sectionsQuery } = useAcademicSectionsQuery(classIdNum);
+  const initialContentQueries = useClassContentQueries(null);
+  const catalogClasses = useMemo(
+    () => initialContentQueries.catalogClassesQuery.data ?? [],
+    [initialContentQueries.catalogClassesQuery.data],
+  );
+  const rootFolders = useMemo(
+    () => initialContentQueries.rootTreeQuery.data?.folders ?? [],
+    [initialContentQueries.rootTreeQuery.data?.folders],
+  );
 
   const classes = useMemo(() => {
     const fromClasses = classesQuery.data?.classes ?? [];
@@ -69,6 +80,23 @@ export function ClassDetailsPage() {
         (s.classId === null && selectedClass !== null && s.className === selectedClass.className),
     );
   }, [sectionsQuery.data?.sections, classIdNum, selectedClass]);
+
+  const classFolderId = useMemo(
+    () => resolveClassFolderId(selectedClass, catalogClasses, rootFolders),
+    [selectedClass, catalogClasses, rootFolders],
+  );
+  const classContentQueries = useClassContentQueries(classFolderId);
+  const classSubfolders = useMemo(
+    () =>
+      (classContentQueries.classTreeQuery.data?.folders ?? []).filter(
+        (f) => f.id !== classFolderId,
+      ),
+    [classContentQueries.classTreeQuery.data?.folders, classFolderId],
+  );
+  const classTeachers = useMemo(
+    () => getClassTeachers(classIdNum, sectionsQuery.data?.sections ?? []),
+    [classIdNum, sectionsQuery.data?.sections],
+  );
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -233,6 +261,52 @@ export function ClassDetailsPage() {
         Edit Class and Delete Class are currently disabled because backend support for{' '}
         <code>PUT/DELETE /onboard_class.php</code> is pending.
       </p>
+
+      <Card>
+        <CardContent className="space-y-3 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Assigned Content Folders</h2>
+              <p className="text-xs text-muted-foreground">
+                {classFolderId !== null
+                  ? `Linked class folder tree covers all ${classSections.length} section(s) and students in ${resolvedClassName}.`
+                  : 'No linked class.folder_id detected for this class yet.'}
+              </p>
+            </div>
+            {classIdNum !== null ? (
+              <Link
+                to={`/admin/enrollments?class_id=${classIdNum}`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Manage Class Content
+              </Link>
+            ) : null}
+          </div>
+
+          {classFolderId !== null ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="success">
+                {rootFolders.find((f) => f.id === classFolderId)?.name ??
+                  `${resolvedClassName} Content`}
+              </Badge>
+              {classSubfolders.map((folder) => (
+                <Badge key={folder.id} variant="outline">
+                  {folder.name}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
+
+          {classTeachers.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Assigned section teachers:{' '}
+              {classTeachers
+                .map((t) => `${t.teacherName} (${t.sectionNames.join(', ')})`)
+                .join(' · ')}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {classSections.length > 0 ? (
         <Card>

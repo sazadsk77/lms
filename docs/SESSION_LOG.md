@@ -227,3 +227,6 @@
 
 
 - **2026-12-18 (`GOVERNANCE-001` Frontend-Only Governance Enforcement)**: Updated `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, and `docs/DECISION_LOG.md` (`DEC-025`) to enforce frontend-only development, 4-portal scope (`Superadmin`, `School Admin`, `Teacher`, `Student`), deferred `Parent` Portal, zero PHP/database changes, gap documentation with continued supported frontend work, and local-only Git checkpoints pending explicit authorization.
+
+
+- **2026-12-18 (`CLASS-ACCESS-002` Class-Based Content Assignment)**: Implemented class-level content assignment using `class.folder_id`, `lms_folders.class_id`, `GET /index.php?action=list_classes`, and `PUT /index.php?action=move_folder` (`ClassContentAssignmentPanel.tsx`, `classFolderUtils.ts`, `ClassDetailsPage.tsx`, `AdminEnrollmentsPage.tsx`). Preserved Shared Superadmin read-only restrictions, kept individual enrollment as an optional exception, avoided `Student_access` loops, and verified `137/137` Vitest, `43/43` Playwright, `5.54s` build, and `0` audit vulnerabilities.

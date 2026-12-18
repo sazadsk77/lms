@@ -19,6 +19,7 @@ export interface AcademicClassSummary {
   id: number;
   className: string;
   medium: string | null;
+  folderId?: number | null;
   sectionCount: number | null;
   studentStrength: number | null;
   sections: AcademicSectionSummary[];
@@ -145,6 +146,7 @@ export function parseAcademicClassesResponse(raw: unknown): AcademicClassesResul
       id,
       className: toStringOrNull(r.class_name ?? r.name) ?? `Class #${id}`,
       medium: toStringOrNull(r.medium),
+      folderId: toIntOrNull(r.folder_id),
       sectionCount,
       studentStrength: toIntOrNull(r.student_strength ?? r.student_count ?? r.strength),
       sections: nestedSections,

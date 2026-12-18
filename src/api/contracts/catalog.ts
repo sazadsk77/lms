@@ -377,3 +377,28 @@ export function parseCatalogDeleteRequestsResponse(raw: unknown): CatalogDeleteR
   });
   return results;
 }
+
+export interface CatalogClassRecord {
+  id: number;
+  className: string;
+  folderId: number | null;
+  schoolId: number | null;
+}
+
+export function parseCatalogClassesResponse(raw: unknown): CatalogClassRecord[] {
+  const arr = extractArray(raw, ['classes', 'data', 'items']) ?? [];
+  const results: CatalogClassRecord[] = [];
+  arr.forEach((entry, idx) => {
+    const parsed = RecordSchema.safeParse(entry);
+    if (!parsed.success) return;
+    const r = parsed.data;
+    const id = toIntOrNull(r.class_id ?? r.id) ?? idx + 1;
+    results.push({
+      id,
+      className: toStringOrNull(r.class ?? r.class_name ?? r.name) ?? `Class #${id}`,
+      folderId: toIntOrNull(r.folder_id),
+      schoolId: toIntOrNull(r.School_id ?? r.school_id),
+    });
+  });
+  return results;
+}

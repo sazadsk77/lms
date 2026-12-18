@@ -1,15 +1,14 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `GOVERNANCE-001` (Frontend-Only Governance Enforced; codebase verified at `LMS-COMPLETION-AUDIT-001`)
+- **Latest Verified Task**: `CLASS-ACCESS-002` (Class-Based Content Assignment via `class.folder_id` & `lms_folders.class_id`)
 - **Verification Baseline**:
-  - `git fsck --full --no-progress`: `0`
   - `npm run format:check`: `0`
   - `npm run typecheck`: `0`
   - `npm run lint`: `0` errors, `0` warnings
-  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `24/24` files, `135/135` tests passed (`72.07%` statements, `59%` branches, `64.11%` functions, `74.78%` lines)
-  - `npm run build`: passed in `7.59s`
-  - `npx playwright test --workers=2`: `43/43` passed (`38.8s`, fail-closed API mocks)
+  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `25/25` files, `137/137` tests passed (`72.58%` statements, `59.66%` branches, `64.91%` functions, `75.27%` lines)
+  - `npm run build`: passed in `5.54s`
+  - `npx playwright test --workers=2`: `43/43` passed (`32.4s`, fail-closed API mocks)
   - `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
 
 ## Key Reference Documents
