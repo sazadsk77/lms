@@ -1,7 +1,7 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `LMS-COMPLETION-AUDIT-001`
+- **Latest Verified Task**: `GOVERNANCE-001` (Frontend-Only Governance Enforced; codebase verified at `LMS-COMPLETION-AUDIT-001`)
 - **Verification Baseline**:
   - `git fsck --full --no-progress`: `0`
   - `npm run format:check`: `0`

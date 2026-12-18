@@ -228,3 +228,7 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-18` — `LMS-COMPLETION-AUDIT-001` Supported Frontend Completion & Gap Consolidation
 - **Added**: `src/features/admin/shared/directoryExport.ts` (formula-injection-hardened CSV & Excel `.xlsx` directory exports), `src/features/admin/teachers/BulkTeacherImportDialog.tsx` (CSV/XLSX bulk teacher registration via `POST /onboard_teacher.php`), `@media print` timetable stylesheet in `src/styles/index.css`, `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`, `docs/REMAINING_IMPLEMENTATION_PLAN.md`, and `tests/unit/teacherBulkAndExport.test.tsx`.
 - **Updated**: `StudentManagementPage.tsx` (**Export CSV** / **Export Excel**), `TeacherManagementPage.tsx` (**Export CSV** / **Export Excel** / **Bulk Import**), and `AdminTimetablePage.tsx` (**Print Timetable**).
+
+
+### `2026-12-18` — `GOVERNANCE-001` Frontend-Only Governance Enforcement
+- **Updated**: `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md` (`DEC-025`), and project state/handover logs to enforce strict frontend-only development (React, TypeScript, Vite, Tailwind CSS), 4 active portals (`Superadmin`, `School Admin`, `Teacher`, `Student`; `Parent` deferred until explicitly requested), zero PHP/database modifications, and local-only Git checkpoints.

@@ -12,3 +12,4 @@
   - Never bypass CORS, browser security controls, or backend authorization.
   - Never render untrusted HTML.
 - Phase discipline: Execute only the explicitly authorized phase; stop at the Phase Completion Gate and wait for user approval.
+- Frontend-only scope: Work exclusively on the existing React, TypeScript, Vite, and Tailwind CSS frontend; never create or modify PHP backend code or database tables, and never push to GitHub, synchronize, or deploy without explicit authorization.

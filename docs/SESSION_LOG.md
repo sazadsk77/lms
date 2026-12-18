@@ -224,3 +224,6 @@
 
 
 - **2026-12-18 (`LMS-COMPLETION-AUDIT-001` Supported Frontend Completion & Gap Consolidation)**: Completed supported directory CSV/XLSX exports (Students & Teachers), Bulk Teacher Import (`BulkTeacherImportDialog.tsx`), and Admin Timetable print CSS/action; created `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md` and `docs/REMAINING_IMPLEMENTATION_PLAN.md`. Verified `git fsck` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`24/24` files, `135/135` tests), `build` (`7.59s`), `playwright` (`43/43` in `38.8s`), and `npm audit` (`0` vulns). `LIVE-AUDIT-001` Phases 3–9 remain `BLOCKED` pending `.env.audit.local` credentials.
+
+
+- **2026-12-18 (`GOVERNANCE-001` Frontend-Only Governance Enforcement)**: Updated `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, and `docs/DECISION_LOG.md` (`DEC-025`) to enforce frontend-only development, 4-portal scope (`Superadmin`, `School Admin`, `Teacher`, `Student`), deferred `Parent` Portal, zero PHP/database changes, gap documentation with continued supported frontend work, and local-only Git checkpoints pending explicit authorization.

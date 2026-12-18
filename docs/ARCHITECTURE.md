@@ -8,7 +8,7 @@ LMS v3 is a single-page application (SPA) built with React 19, Vite, and strict 
 ```text
 Browser (React SPA)
  ├── Presentation & Layouts (Tailwind CSS v4 + Lucide + Motion + PortalShell / AuthLayout)
- ├── Routing & Fail-Closed Guards (React Router v7: /login, /superadmin/*, /admin/*, /student/*)
+ ├── Routing & Fail-Closed Guards (React Router v7: /login, /superadmin/*, /admin/*, /teacher/*, /student/*)
  ├── Server State & Caching (TanStack Query v5 + school/user-scoped queryKeys)
  ├── API Contracts & Adapters (Zod schemas + exact PHP action endpoints + roleAdapter)
  └── Centralized HTTP Client (Axios + Bearer tokenProvider + AbortSignal + errorNormalizer)
@@ -50,7 +50,8 @@ tests/
 
 ## 3. Architectural Principles
 1. **Strict Role Isolation & Future Compatibility**:
-   - Portals: `Superadmin`, `admin`, `student` implemented; `teacher` and `parent` preserved in `BACKEND_ROLES` and routed to `/unsupported-role` without implementing their portals.
+   - Portals: `Superadmin`, `admin`, `teacher`, and `student` implemented; `parent` preserved in `BACKEND_ROLES` and routed to `/unsupported-role` without developing the Parent Portal until explicitly requested.
+   - Frontend-only boundary: Work is restricted exclusively to the React, TypeScript, Vite, and Tailwind CSS frontend; all PHP and MariaDB changes are handled by the authorized backend team.
 2. **Fail-Closed Security & Cache Isolation**:
    - `ProtectedRoute` fails closed until Phase 04 implements JWT authentication.
    - `queryKeys.scoped` includes `role`, `userId`, and `schoolId`; `clearPortalCache(queryClient)` wipes cache on logout or Superadmin school context switch.

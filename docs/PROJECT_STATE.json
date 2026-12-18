@@ -2,7 +2,7 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "LMS-COMPLETION-AUDIT-001",
+  "current_task": "GOVERNANCE-001",
   "current_status": "VERIFIED",
   "completed_phases": [
     "Phase 00",
@@ -27,7 +27,7 @@
     "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "LMS-COMPLETION-AUDIT-001 Verified locally in C:\\Projects\\lms (added Student/Teacher CSV & Excel directory exports, BulkTeacherImportDialog, Admin Timetable Print button & CSS, consolidated backend/DB requirements & implementation plan; 135/135 Vitest, 43/43 Playwright, 0 lint warnings, 0 audit vulns, dist/ rebuilt)",
+  "last_completed_action": "GOVERNANCE-001 Updated AGENTS.md, .agent/rules/, ARCHITECTURE.md, and DECISION_LOG.md (DEC-025) to enforce frontend-only development across Superadmin, School Admin, Teacher, and Student portals",
   "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student credentials in .env.audit.local to run LIVE-AUDIT-001 Phases 4-9, and review docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md",
   "last_modified_files": [
     "src/features/admin/shared/directoryExport.ts",
@@ -49,6 +49,6 @@
   ],
   "last_verified_checkpoint": "LMS-COMPLETION-AUDIT-001 Verified Locally at C:\\Projects\\lms (supported features complete; LIVE-AUDIT-001 Phases 3-9 & backend-blocked features remain BLOCKED)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (24/24 files, 135/135 vitest, 72.07% stmts / 74.78% lines, 43/43 fail-closed playwright, lint 0 warnings, build 7.59s, npm audit 0); live backend & GAP-009..015 BLOCKED",
-  "git_commit": "feat: complete supported directory exports, bulk teacher import, timetable print, and gap consolidation",
-  "updated_at": "2026-12-18T22:25:00+05:30"
+  "git_commit": "docs: enforce frontend-only development in AGENTS.md and governance docs",
+  "updated_at": "2026-12-18T23:06:00+05:30"
 }

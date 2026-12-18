@@ -6,9 +6,10 @@ This file is the permanent, portable governance specification for **LMS v3**, a 
 
 ## 1. Project Identity & Scope
 
-- **Product**: LMS v3 (Multi-School Enterprise Learning Management System)
-- **Initial Portals**: Superadmin Portal, School Admin Portal, Student Portal (unified login page)
-- **Future Role Compatibility**: Preserve architectural compatibility for **Teacher** and **Parent** roles supported by the backend, without implementing their dedicated portals unless explicitly authorized.
+- **Product**: LMS v3 (Multi-School Enterprise Learning Management System — **Frontend-Only Development Scope**)
+- **Active Portals**: Superadmin Portal, School Admin Portal, Teacher Portal, Student Portal (unified login page)
+- **Future Role Compatibility**: Preserve architectural compatibility for the **Parent** role supported by the backend, without developing the Parent Portal until explicitly requested.
+- **Responsibility Boundary**: Work exclusively on the existing **React, TypeScript, Vite, and Tailwind CSS** frontend and its API integration. All PHP backend and MariaDB database modifications must be handled exclusively by the authorized backend development team.
 - **Authoritative Backend**:
   - Base URL: `https://lms.childinfo.in/lms_v3`
   - Swagger Docs: `https://lms.childinfo.in/lms_v3/api-docs.html`
@@ -20,12 +21,14 @@ This file is the permanent, portable governance specification for **LMS v3**, a 
 
 ## 2. Non-Negotiable Engineering Constraints
 
-1. **Backend Authority**: The existing PHP REST API (`63` documented HTTP operations across `46` paths in `docs/api/openapi.json`) is the sole source of truth for business logic and data. Do NOT create a replacement backend, new database, Firebase project, Supabase project, or alternative auth service.
-2. **Strict Existing-API Scope**: Implement ONLY features supported by the `63` documented operations in `docs/api/openapi.json`. Do NOT invent endpoints, payloads, or response schemas, do NOT simulate successful API operations, and do NOT create placeholder buttons or nonfunctional pages for deferred features (see `docs/DEFERRED_FEATURES.md`).
-3. **Video Scope**: Implement ONLY URL-based video management (`POST /index.php?action=add_video`, `update_video`, `move_video`, `video`), preserving the draft -> MCQ auto-publish lifecycle. Do NOT implement binary video uploads, storage servers, or custom streaming endpoints.
-4. **Production Safety**: Never modify the production PHP backend without explicit authorization and source access. Never execute destructive operations against the production backend during development or testing.
-5. **Preferred Frontend Stack**: React, Vite, TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, Framer Motion (or Motion), React Router, TanStack Query, Axios, React Hook Form, Zod, Lucide React, Recharts, Vitest, React Testing Library, Playwright.
-6. **Architecture**: Modular, feature-based architecture with reusable UI components, centralized typed API services, and strict type safety (`18`-phase active roadmap: Phases `00`–`17`).
+1. **Frontend-Only Development Boundary**: Work exclusively on the existing React, TypeScript (`strict: true`), Vite, and Tailwind CSS frontend. Do NOT create or modify PHP backend source code, do NOT create, modify, or migrate database tables, and do NOT create a replacement backend, new database, Firebase project, Supabase project, or alternative auth service.
+2. **Backend Authority & OpenAPI Contract**: The supplied OpenAPI specification (`docs/api/openapi.json`, `63` documented HTTP operations across `46` paths; `https://lms.childinfo.in/lms_v3/openapi.json`) is the authoritative API contract and sole source of truth for business logic and data.
+3. **Strict Documented-API Scope & Resilience**: Integrate ONLY documented and supported API operations. Do NOT invent endpoints, payloads, or response schemas, do NOT fabricate data, permissions, or successful API responses, and do NOT create placeholder buttons or nonfunctional pages for deferred features (see `docs/DEFERRED_FEATURES.md`). Whenever a backend limitation is encountered, document the missing API functionality for the backend developer (in `docs/API_GAP_REPORT.md` / `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`) and continue supported frontend development.
+4. **Portal Scope & Preservation**: Maintain **Superadmin, School Admin, Teacher, and Student** portals only. Do NOT develop the **Parent Portal** until explicitly requested. Preserve all existing working functionality.
+5. **Video Scope**: Implement ONLY URL-based video management (`POST /index.php?action=add_video`, `update_video`, `move_video`, `video`), preserving the draft -> MCQ auto-publish lifecycle. Do NOT implement binary video uploads, storage servers, or custom streaming endpoints.
+6. **Production & Remote Safety**: Never modify the production PHP backend or database. Never execute destructive operations against the production backend during development or testing. Do NOT push to GitHub, synchronize with remotes, or deploy without explicit user authorization.
+7. **Preferred Frontend Stack**: React, Vite, TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, Framer Motion (or Motion), React Router, TanStack Query, Axios, React Hook Form, Zod, Lucide React, Recharts, Vitest, React Testing Library, Playwright.
+8. **Architecture & Engineering Discipline**: Modular, feature-based architecture with reusable UI components, centralized typed API services, strict type safety, frontend testing, security controls, documentation, and clean local Git checkpoints (`18`-phase active roadmap: Phases `00`–`17` plus documented portal extensions).
 
 ---
 

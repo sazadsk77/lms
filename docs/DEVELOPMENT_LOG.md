@@ -539,3 +539,9 @@
   - `src/features/admin/AdminTimetablePage.tsx` & `src/styles/index.css`: Added **Print Timetable** action and `@media print` rules hiding `aside`, `header`, and `.no-print`.
 - **Consolidated Documentation**: Created `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md` and `docs/REMAINING_IMPLEMENTATION_PLAN.md`; updated `API_GAP_REPORT.md`, `DEFERRED_FEATURES.md`, `PRODUCTION_READINESS_REPORT.md`, `DESIGN_SYSTEM.md`, and all logs/checkpoints.
 - **Verification**: `git fsck --full` (`0`), `format:check` (`0`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `vitest` (`24/24` files, `135/135` tests in `32.01s`; `72.07%` stmts, `59%` branches, `64.11%` funcs, `74.78%` lines), `vite build` (`7.59s`), `playwright` (`43/43` passed in `38.8s`), `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities). `LIVE-AUDIT-001` Phases 3–9 remain `BLOCKED` pending authorized credentials in `.env.audit.local`.
+
+
+---
+
+### `2026-12-18` — `GOVERNANCE-001` Enforce Frontend-Only Development Policy (`C:\Projects\lms`)
+- **Action**: Updated `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, `docs/ARCHITECTURE.md`, and `docs/DECISION_LOG.md` (`DEC-025`) to explicitly enforce frontend-only development (React, TypeScript, Vite, Tailwind CSS) across the 4 active portals (`Superadmin`, `School Admin`, `Teacher`, `Student`; `Parent` Portal deferred until explicitly requested), strict OpenAPI contract adherence, zero PHP/DB modifications or replacement backends, documenting backend gaps while continuing supported frontend development, and no GitHub push/sync/deploy without explicit authorization.

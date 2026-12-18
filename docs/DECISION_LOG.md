@@ -130,3 +130,14 @@
 ## DEC-024 — 2026-12-17 — Spreadsheet Library Selection for STUDENT-BULK-001
 - **Decision**: Use `read-excel-file/browser` (`readSheet`) + `fflate` (`zipSync`) instead of `write-excel-file` or `xlsx`.
 - **Rationale**: `write-excel-file` introduced 4 moderate `minimatch` dependency advisories; `read-excel-file` + `fflate` provides safe local `.xlsx` parsing and multi-sheet `.xlsx` generation (`inlineStr` preserving leading zeros) with `0` reported vulnerabilities.
+
+
+## DEC-025: Frontend-Only Development Boundary Enforcement (`2026-12-18`)
+- **Date**: `2026-12-18`
+- **Decision**: Permanently enforce frontend-only development in `AGENTS.md`, `.agent/rules/00-governance-and-security.md`, `.agent/rules/01-api-and-architecture.md`, and `docs/ARCHITECTURE.md`:
+  1. Work exclusively on the existing React, TypeScript, Vite, and Tailwind CSS frontend (`Superadmin`, `School Admin`, `Teacher`, and `Student` portals only; `Parent` Portal deferred until explicitly requested).
+  2. Treat `docs/api/openapi.json` (`https://lms.childinfo.in/lms_v3/openapi.json`) as the authoritative API contract and integrate only documented, supported API operations.
+  3. Never create or modify PHP backend source code, never create/modify/migrate database tables, and never create a replacement backend or database. All PHP and database modifications are handled exclusively by the authorized backend development team.
+  4. Whenever a backend limitation is encountered, document the missing API functionality for the backend developer (`docs/API_GAP_REPORT.md` / `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`) and continue supported frontend development without fabricating data, permissions, or successful API responses.
+  5. Preserve all existing working functionality, maintain frontend testing, security, documentation, and local Git checkpoints, and never push to GitHub, synchronize, or deploy without explicit authorization.
+- **Rationale**: Establishes a clear, unambiguous separation of responsibilities between frontend API integration and backend PHP/MariaDB development.
