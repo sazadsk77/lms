@@ -2,8 +2,8 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "BUG-004",
-  "current_status": "VERIFIED",
+  "current_task": "AUTH-SESSION-001 (BLOCKED - GAP-010)",
+  "current_status": "BLOCKED",
   "completed_phases": [
     "Phase 00",
     "Phase 01",
@@ -27,8 +27,8 @@
     "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "BUG-004 Fixed Folder Access missing action=list_students parameter, added nested envelope/string-flag normalization, improved errorNormalizer HTTP/format messages, isolated enrollment tab queries/filters/refresh with Class Content as default, and verified 138/138 Vitest, 43/43 Playwright, 7.04s build, 0 audit vulns",
-  "next_action": "Provide authorized non-production Superadmin, School Admin, Teacher, and Student credentials in .env.audit.local to run LIVE-AUDIT-001 Phases 4-9, and review docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md",
+  "last_completed_action": "AUTH-SESSION-001 Re-audited live https://lms.childinfo.in/lms_v3/openapi.json (HTTP 200, 46 paths, BearerAuth only); confirmed persistent HttpOnly cookie sessions, refresh, session, and logout endpoints remain unsupported (GAP-010 BLOCKED). Retained in-memory JWT storage without web-storage token persistence.",
+  "next_action": "Implement docs/PERSISTENT_SESSION_API_REQUIREMENTS.md on the PHP backend (HttpOnly cookies, /api/auth/refresh.php, /api/auth/session.php, /api/auth/logout.php) before enabling frontend persistent session restoration",
   "last_modified_files": [
     "src/features/admin/shared/directoryExport.ts",
     "src/features/admin/students/StudentManagementPage.tsx",
@@ -49,6 +49,6 @@
   ],
   "last_verified_checkpoint": "BUG-004 Verified Locally at C:\\Projects\\lms (Folder Access action=list_students fix, tab isolation, and Class Content default tab verified; live authenticated audit remains BLOCKED pending credentials)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (25/25 files, 138/138 vitest, 72.92% stmts / 75.58% lines, 43/43 fail-closed playwright, lint 0 warnings, build 7.04s, npm audit 0); live backend & GAP-009..015 BLOCKED",
-  "git_commit": "fix: resolve Folder Access query parameter, tab isolation, and error normalization (BUG-004)",
-  "updated_at": "2026-12-18T23:40:00+05:30"
+  "git_commit": "docs: re-verify GAP-010 persistent session blocker against live OpenAPI",
+  "updated_at": "2026-12-19T15:20:00+05:30"
 }

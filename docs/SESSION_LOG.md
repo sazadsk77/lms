@@ -233,3 +233,6 @@
 
 
 - **2026-12-18 (`BUG-004` Folder Access Fix & Tab Isolation)**: Added `action: 'list_students'` to `enrollmentService.getFolderAccess`, unwrapped nested `data` envelopes and string flags in `enrollments.ts`, improved `errorNormalizer.ts` HTTP/format messages, isolated per-tab queries/filters/refresh in `useEnrollmentQueries.ts` and `AdminEnrollmentsPage.tsx` (`Class Content` default), and verified `138/138` Vitest, `43/43` Playwright, `7.04s` build, and `0` audit vulns.
+
+
+- **2026-12-19 (`AUTH-SESSION-001` Live OpenAPI Re-Audit)**: Audited `https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`, `46` paths, `BearerAuth` only). Confirmed persistent `HttpOnly` cookie sessions, `/api/auth/refresh.php`, `/api/auth/session.php`, and `/api/auth/logout.php` remain unimplemented (`GAP-010` `BLOCKED`). Retained compliant in-memory JWT storage (`tokenRef`) and did not report the issue as fixed.

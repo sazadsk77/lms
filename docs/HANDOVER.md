@@ -1,7 +1,7 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `BUG-004` (Folder Access Query Fix, Error Normalization & Enrollment Tab Isolation)
+- **Latest Verified Task**: `BUG-004` (`d907bcc`); `AUTH-SESSION-001` (`GAP-010`) re-audited `2026-12-19` and remains **`BLOCKED`** pending backend `HttpOnly` cookie/refresh/session/logout APIs (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`).
 - **Verification Baseline**:
   - `npm run format:check`: `0`
   - `npm run typecheck`: `0`

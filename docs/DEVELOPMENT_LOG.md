@@ -564,3 +564,10 @@
 - **Root Cause**: `enrollmentService.getFolderAccess` omitted `action=list_students` on `GET /folder_access.php`, all enrollment tab queries ran simultaneously, nested `data` envelopes / string booleans were not unwrapped in `enrollments.ts`, and `errorNormalizer.ts` lacked tailored `401`/`403`/`5xx`/non-JSON fallbacks.
 - **Changes**: Fixed `enrollmentService.ts`, `enrollments.ts`, `errorNormalizer.ts`, `useEnrollmentQueries.ts`, and `AdminEnrollmentsPage.tsx` (default `Class Content` tab, tab-scoped queries/filters/refresh, `Filter by Folder` label, `Folder Access` enriched with actual `enrollments` records, `isIncomplete` warning); added regression tests in `tests/unit/enrollmentsPhase12.test.tsx` and `tests/e2e/smoke.spec.ts`.
 - **Verification**: `format:check` (`0`), `typecheck` (`0`), `lint` (`0`), `vitest` (`25/25` files, `138/138` tests in `35.43s`; `72.92%` stmts / `75.58%` lines), `vite build` (`7.04s`), `playwright` (`43/43` in `38.0s`), `npm audit` (`0` vulns).
+
+
+---
+
+### `2026-12-19` — `AUTH-SESSION-001` Re-Audit Against Live OpenAPI (`C:\Projects\lms`)
+- **Live Audit**: Fetched `https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`, `46` paths, `8` `/api/auth/*` paths, `BearerAuth` JWT scheme only). Confirmed **no** `HttpOnly` cookie session issuance, **no** `/api/auth/refresh.php`, **no** `/api/auth/session.php`, and **no** `/api/auth/logout.php` exist on the backend.
+- **Decision**: Kept `AUTH-SESSION-001` / `GAP-010` **`BLOCKED`** at the backend approval gate. Did **not** store tokens or passwords in `localStorage`, `sessionStorage`, or JS-readable cookies, and did **not** mark persistent authentication as fixed. See `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`.
