@@ -1,4 +1,5 @@
-import { Users } from 'lucide-react';
+import { ArrowRight, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { AdminTeacherPreview as AdminTeacherRow } from '@/api/contracts/admin';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/DataDisplay';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
@@ -20,13 +21,21 @@ export function AdminTeacherPreview({
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-2">
         <div>
-          <CardTitle>Teaching Staff Preview</CardTitle>
+          <CardTitle>Teaching Staff</CardTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Read-only faculty summary from{' '}
-            <code className="rounded bg-surface-muted px-1">onboard_teacher.php</code>.
+            Registered faculty members in your school.
           </p>
         </div>
-        <Badge variant="outline">{isLoading ? 'Loading...' : `${teachers.length} listed`}</Badge>
+        <div className="flex items-center gap-3">
+          <Badge variant="outline">{isLoading ? 'Loading...' : `${teachers.length} listed`}</Badge>
+          <Link
+            to="/admin/teachers"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <span>Manage</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -56,7 +65,7 @@ export function AdminTeacherPreview({
                 <div className="min-w-0">
                   <div className="truncate font-medium text-foreground">{teacher.name}</div>
                   <div className="truncate text-xs text-muted-foreground">
-                    {teacher.qualification ?? 'Details not reported'}
+                    {teacher.qualification ?? 'Qualification not listed'}
                   </div>
                 </div>
                 {teacher.sctId ? (

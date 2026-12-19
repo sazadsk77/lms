@@ -1,4 +1,5 @@
-import { Layers } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { AdminClassPreview, AdminSectionPreview } from '@/api/contracts/admin';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/DataDisplay';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
@@ -27,12 +28,20 @@ export function AdminAcademicOverview({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <CardHeader>
-          <CardTitle>Classes Overview</CardTitle>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Read-only list from{' '}
-            <code className="rounded bg-surface-muted px-1">onboard_class.php</code>.
-          </p>
+        <CardHeader className="flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle>Classes Overview</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Active classes and section counts.
+            </p>
+          </div>
+          <Link
+            to="/admin/classes"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <span>Manage</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </CardHeader>
         <CardContent>
           {classesLoading ? (
@@ -55,13 +64,17 @@ export function AdminAcademicOverview({
           ) : (
             <ul className="divide-y divide-border">
               {classes.slice(0, 8).map((cls) => (
-                <li key={cls.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <li key={cls.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                   <span className="font-medium text-foreground">{cls.className}</span>
                   <div className="flex items-center gap-2">
-                    {cls.medium ? <Badge variant="outline">{cls.medium}</Badge> : null}
+                    {cls.medium ? (
+                      <Badge variant="outline" className="capitalize">
+                        {cls.medium}
+                      </Badge>
+                    ) : null}
                     {cls.sectionCount !== null ? (
                       <span className="text-xs text-muted-foreground">
-                        {cls.sectionCount} sections
+                        {cls.sectionCount} {cls.sectionCount === 1 ? 'section' : 'sections'}
                       </span>
                     ) : null}
                   </div>
@@ -73,11 +86,20 @@ export function AdminAcademicOverview({
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Sections Overview</CardTitle>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Read-only list from <code className="rounded bg-surface-muted px-1">sections.php</code>.
-          </p>
+        <CardHeader className="flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle>Sections Overview</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Sections and enrolled student strength.
+            </p>
+          </div>
+          <Link
+            to="/admin/classes"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <span>View Classes</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </CardHeader>
         <CardContent>
           {sectionsLoading ? (
@@ -100,7 +122,7 @@ export function AdminAcademicOverview({
           ) : (
             <ul className="divide-y divide-border">
               {sections.slice(0, 8).map((sec) => (
-                <li key={sec.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <li key={sec.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                   <div className="min-w-0">
                     <span className="font-medium text-foreground">{sec.name}</span>
                     {sec.className ? (

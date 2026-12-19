@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { SchoolSummary } from '@/api/contracts/superadmin';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/DataDisplay';
@@ -31,7 +33,7 @@ const COLUMNS: readonly DataTableColumn<SchoolSummary>[] = [
   },
   {
     key: 'managedBy',
-    header: 'Managed By',
+    header: 'Administrator',
     render: (row) => row.managedBy ?? <span className="text-muted-foreground">—</span>,
   },
   {
@@ -61,13 +63,20 @@ export function SchoolDirectoryPreview({
 }: SchoolDirectoryPreviewProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Registered Schools Directory</CardTitle>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Read-only preview from{' '}
-          <code className="rounded bg-surface-muted px-1">school_onboard.php</code>. Onboarding and
-          editing are scheduled for Phase 06.
-        </p>
+      <CardHeader className="flex-row items-center justify-between gap-3">
+        <div>
+          <CardTitle>Registered Schools</CardTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Overview of onboarded schools and shared library access.
+          </p>
+        </div>
+        <Link
+          to="/superadmin/schools"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          <span>Manage Schools</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       </CardHeader>
       <CardContent>
         <DataTable
@@ -79,15 +88,15 @@ export function SchoolDirectoryPreview({
           errorMessage={errorMessage}
           onRetry={onRetry}
           searchable
-          searchPlaceholder="Search schools by name, shortcode, or manager..."
+          searchPlaceholder="Search schools by name, shortcode, or administrator..."
           filterRow={(row, query) =>
             row.schoolName.toLowerCase().includes(query) ||
             (row.shortcode?.toLowerCase().includes(query) ?? false) ||
             (row.managedBy?.toLowerCase().includes(query) ?? false)
           }
-          pageSize={10}
+          pageSize={8}
           emptyTitle="No registered schools"
-          emptyDescription="No schools were returned by the backend."
+          emptyDescription="No schools have been onboarded yet."
         />
       </CardContent>
     </Card>

@@ -5,7 +5,6 @@ import {
   FolderKanban,
   GraduationCap,
   Layers,
-  Pencil,
   Plus,
   RefreshCw,
   Trash2,
@@ -220,26 +219,6 @@ export function ClassDetailsPage() {
             type="button"
             variant="outline"
             size="sm"
-            disabled
-            title="Backend support pending: PUT /onboard_class.php"
-            leftIcon={<Pencil className="h-4 w-4" aria-hidden="true" />}
-          >
-            Edit Class
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled
-            title="Backend support pending: DELETE /onboard_class.php"
-            leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
-          >
-            Delete Class
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
             onClick={() => void sectionsQuery.refetch()}
             disabled={sectionsQuery.isFetching}
             leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
@@ -257,11 +236,6 @@ export function ClassDetailsPage() {
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Edit Class and Delete Class are currently disabled because backend support for{' '}
-        <code>PUT/DELETE /onboard_class.php</code> is pending.
-      </p>
-
       <Card>
         <CardContent className="space-y-3 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -270,7 +244,7 @@ export function ClassDetailsPage() {
               <p className="text-xs text-muted-foreground">
                 {classFolderId !== null
                   ? `Linked class folder tree covers all ${classSections.length} section(s) and students in ${resolvedClassName}.`
-                  : 'No linked class.folder_id detected for this class yet.'}
+                  : 'No content folder is linked to this class yet.'}
               </p>
             </div>
             {classIdNum !== null ? (

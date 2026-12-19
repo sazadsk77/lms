@@ -582,3 +582,28 @@
   - `src/app/router/ProtectedRoute.tsx` & `src/features/auth/LoginPage.tsx`: Preserved requested protected URL (`state.from`), prevented `/login` flash during `INITIALIZING`, and rendered retryable error state on network failure during startup validation.
   - `tests/setup.ts`, `tests/unit/authSession002.test.tsx`, `tests/e2e/authPersistence.spec.ts`: Added unit and Playwright persistent-context / multi-tab / refresh / expiry / role-isolation tests.
   - Updated `AGENTS.md` and `DECISION_LOG.md` (`DEC-026`) documenting the authorized temporary exception and retaining `GAP-010`.
+
+
+---
+
+### `2026-12-19` — `SUPERADMIN-UI-001` Complete Superadmin Portal Redesign (`C:\Projects\lms`, Uncommitted Working Tree)
+- **Layout & Theme**: Added `[data-superadmin-portal='true']` navy/royal-blue/slate/teal Light & Dark semantic tokens in `src/styles/index.css` and created `src/features/superadmin/components/SuperadminPortalLayout.tsx` (collapsible navy sidebar, mobile drawer, header with contextual page title, school context selector, `ThemeToggle`, and user avatar menu with `Profile` & `Sign Out`).
+- **Dashboard & Components**: Redesigned `SuperadminDashboardPage.tsx` (welcome banner, Add School & Manage Master Library quick actions, 4 API-backed KPI cards for Registered Schools, Content Sources, Verified Folders, Verified Videos), `SchoolContextSelector.tsx`, `ContentSourceOverview.tsx` (resolving school names / `Master Library` instead of `Content Group N`), `SchoolDirectoryPreview.tsx`, and `src/api/contracts/superadmin.ts`. Removed all technical/redundant prose.
+- **Schools, Master Library & Profile**: Redesigned `SchoolsManagementPage.tsx` (Grid/List toggle, Search, Shared Library filter, Switch Context cards, existing Add/Details/Edit/Reset Password/Shared Library dialogs), `MasterLibraryPage.tsx` (clean repository selector & `hideFolderSubtitle`), and created `SuperadminProfilePage.tsx` (`/superadmin/profile`).
+- **Governance**: Updated `AGENTS.md` to enforce manual-only Git commits/bundles.
+- **Verification**: Targeted Vitest (`superadminPhase05`, `schoolsPhase06`, `catalogPhase10`, `authPhase04`, `authSession002`: `5/5` files, `29/29` tests) and Playwright (`superadminVisual.spec.ts` Light/Dark/mobile screenshots + `authPersistence.spec.ts`) passed against Vite dev server. Production build & full regression deferred until user requests final approval; changes kept in working tree without committing.
+
+
+---
+
+### `2026-12-19` — `DEV-ENV-001` Development Launchers & Workflow Governance (`C:\Projects\lms`, Uncommitted)
+- **Launchers**: Created `Start-Development.bat`, `Stop-Development.bat`, `Restart-Development.bat`, `scripts/start-dev.ps1`, and `scripts/stop-dev.ps1` (Vite HMR + Fast Refresh on `http://localhost:5173`, tracked PID in `.run/dev-pids.json`, dependency & port-conflict checks, safe reuse of already-running dev server, and browser auto-open). Preserved `Start-Website.bat`, `Start-Website-With-Tunnel.bat`, and `Stop-Website.bat` on `127.0.0.1:4173`.
+- **Governance**: Updated `AGENTS.md` with permanent development workflow, no-unnecessary-build, and manual-commit/no-bundle rules.
+
+
+---
+
+### `2026-12-19` — `ADMIN-UI-006` School Admin Portal Redesign & Classes Cleanup (`C:\Projects\lms`)
+- **Layout & Theme**: Added `[data-admin-portal='true']` navy/indigo/teal/slate Light & Dark tokens in `src/styles/index.css`, created `src/features/admin/components/AdminPortalLayout.tsx` (collapsible navy sidebar showing school name, mobile drawer, sticky header, `ThemeToggle`, user menu), and updated `src/features/admin/AdminRoutes.tsx`.
+- **Dashboard & Content Library**: Redesigned `AdminDashboardPage.tsx` (school-name welcome banner, quick actions, 4 API-backed KPI cards, Timetable preview card) and cleaned `AdminAcademicOverview.tsx`, `AdminStudentPreview.tsx`, `AdminTeacherPreview.tsx`, and `AdminContentLibraryPage.tsx`.
+- **Classes Cleanup**: Removed three-dot menu, `Edit Class`, `Delete Class`, `"Backend pending"` notices, `ClassEditDialog.tsx`, and `ClassDeleteDialog.tsx` from `ClassesManagementPage.tsx` and `ClassDetailsPage.tsx`; preserved clickable class cards (`Classes → Sections → Students`), `Add Class`, and `Add Section`.

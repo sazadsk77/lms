@@ -16,7 +16,11 @@ import { useCatalogQueries } from '@/features/catalog/hooks/useCatalogQueries';
 
 export function AdminContentLibraryPage() {
   const navigate = useNavigate();
-  const { role, schoolId } = useAuth();
+  const { role, schoolId, user } = useAuth();
+  const schoolName =
+    user?.raw && typeof user.raw.school_name === 'string' && user.raw.school_name.trim().length > 0
+      ? user.raw.school_name.trim()
+      : 'School Content';
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialFolderParam = Number(searchParams.get('folder_id') ?? '0');
@@ -132,7 +136,7 @@ export function AdminContentLibraryPage() {
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>Mode:</span>
             <Badge variant={selectedOwner === 'Superadmin' ? 'outline' : 'primary'}>
-              {selectedOwner === 'Superadmin' ? 'Shared (Read-only)' : `School #${schoolId}`}
+              {selectedOwner === 'Superadmin' ? 'Shared (Read-only)' : schoolName}
             </Badge>
           </div>
         </CardContent>

@@ -13,9 +13,7 @@ import { createAppQueryClient } from '@/app/config/queryClient';
 import { AuthProvider } from '@/app/providers/AuthContext';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/ui/Feedback';
-import { ClassDeleteDialog } from '@/features/admin/academics/ClassDeleteDialog';
 import { ClassDetailsPage } from '@/features/admin/academics/ClassDetailsPage';
-import { ClassEditDialog } from '@/features/admin/academics/ClassEditDialog';
 import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagementPage';
 import { SectionDetailsPage } from '@/features/admin/academics/SectionDetailsPage';
 
@@ -453,7 +451,7 @@ describe('Phase 09 Classes & Sections UI', () => {
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1');
   });
 
-  it('ADMIN-UI-003: shows three-dot menu on class cards and disabled Edit/Delete Class actions pending backend support', async () => {
+  it('ADMIN-UI-006: keeps class cards clickable without three-dot menu, Edit/Delete Class, or pending notices', async () => {
     const user = userEvent.setup();
     renderWithAdmin(
       <Routes>
@@ -462,71 +460,15 @@ describe('Phase 09 Classes & Sections UI', () => {
       </Routes>,
     );
 
-    expect(await screen.findByText('Grade 6')).toBeInTheDocument();
+    const grade6Card = await screen.findByRole('button', { name: /open grade 6/i });
+    expect(screen.queryByRole('button', { name: /actions for grade 6/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/backend pending/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Actions for Grade 6' }));
-    const menu = await screen.findByRole('menu');
-    const viewSections = within(menu).getByRole('menuitem', { name: /view sections/i });
-    const editClass = within(menu).getByRole('menuitem', { name: /edit class/i });
-    const deleteClass = within(menu).getByRole('menuitem', { name: /delete class/i });
-
-    expect(viewSections).toBeEnabled();
-    expect(editClass).toBeDisabled();
-    expect(deleteClass).toBeDisabled();
-
-    await user.click(viewSections);
+    await user.click(grade6Card);
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/classes/1');
-    expect(await screen.findByRole('button', { name: /edit class/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /delete class/i })).toBeDisabled();
-    expect(screen.getByText(/PUT\/DELETE \/onboard_class\.php/i)).toBeInTheDocument();
-  });
-
-  it('ADMIN-UI-003: prepares ClassEditDialog and ClassDeleteDialog with dependency checks and disabled mutations', () => {
-    const sampleClass = {
-      id: 1,
-      className: 'Grade 6',
-      medium: 'english',
-      sectionCount: 2,
-      studentStrength: 30,
-      sections: [
-        {
-          id: 11,
-          name: 'A',
-          classId: 1,
-          className: 'Grade 6',
-          medium: 'english',
-          teacherId: 'SCT01',
-          teacherName: 'Prof. Iyer',
-          studentStrength: 30,
-        },
-      ],
-    };
-
-    const { rerender } = renderWithAdmin(
-      <ClassEditDialog academicClass={sampleClass} onClose={vi.fn()} />,
-    );
-    expect(screen.getByLabelText(/class name/i)).toHaveValue('Grade 6');
-    expect(screen.getByLabelText(/medium/i)).toHaveValue('english');
-    expect(screen.getByRole('button', { name: /save changes/i })).toBeDisabled();
-    expect(screen.getByText(/PUT \/onboard_class\.php/i)).toBeInTheDocument();
-
-    rerender(
-      <QueryClientProvider client={createAppQueryClient()}>
-        <ThemeProvider>
-          <ToastProvider>
-            <ClassDeleteDialog
-              academicClass={sampleClass}
-              sections={sampleClass.sections}
-              onClose={vi.fn()}
-            />
-          </ToastProvider>
-        </ThemeProvider>
-      </QueryClientProvider>,
-    );
-    expect(screen.getByText(/class has dependent records/i)).toBeInTheDocument();
-    expect(screen.getByText(/30 enrolled student\(s\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/2 section\(s\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/1 section teacher assignment\(s\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /confirm delete class/i })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /add section/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit class/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /delete class/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/PUT\/DELETE \/onboard_class\.php/i)).not.toBeInTheDocument();
   });
 });

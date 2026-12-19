@@ -151,8 +151,8 @@ describe('Phase 07 AdminDashboardPage & Security', () => {
 
     renderAdminDashboard(4);
 
-    expect(await screen.findByText('School #4')).toBeInTheDocument();
     expect(await screen.findByText('Students forbidden')).toBeInTheDocument();
+    expect(screen.queryByText('School #4')).not.toBeInTheDocument();
     expect(await screen.findByText('Mr. Verma')).toBeInTheDocument();
     expect(await screen.findByText('Grade 8')).toBeInTheDocument();
     expect(await screen.findByText('Archive Folder')).toBeInTheDocument();

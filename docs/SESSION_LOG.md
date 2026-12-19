@@ -239,3 +239,12 @@
 
 
 - **2026-12-19 (`AUTH-SESSION-002` Persistent `localStorage` JWT Session Restoration)**: Implemented namespaced `lms_v3_auth_token` persistence (`authStorage.ts`), startup `INITIALIZING` validation via `verify_token.php` + `me.php` (`AuthContext.tsx`), cross-tab `storage` logout sync, `ProtectedRoute`/`LoginPage` route preservation & network retry UI, and unit + Playwright persistent-profile tests. Documented temporary exception in `AGENTS.md` and `DECISION_LOG.md` (`DEC-026`) while retaining `GAP-010`.
+
+
+- **2026-12-19 (`SUPERADMIN-UI-001` Superadmin Portal Redesign — Working Tree)**: Implemented `SuperadminPortalLayout.tsx`, `[data-superadmin-portal='true']` Light/Dark tokens, redesigned `SuperadminDashboardPage.tsx`, `SchoolsManagementPage.tsx` (Grid/List + filters), `MasterLibraryPage.tsx`, `SuperadminProfilePage.tsx`, and cleaned Superadmin copy (`ContentSourceOverview.tsx`, `SchoolContextSelector.tsx`, `SchoolDirectoryPreview.tsx`, `superadmin.ts`). Updated `AGENTS.md` to prohibit automatic Git commits/bundles. Captured Light/Dark screenshots in `docs/screenshots/superadmin-ui-001/`.
+
+
+- **2026-12-19 (`DEV-ENV-001` Development Launchers & Governance)**: Created `Start-Development.bat`, `Stop-Development.bat`, `Restart-Development.bat`, `scripts/start-dev.ps1`, and `scripts/stop-dev.ps1` (`localhost:5173` Vite HMR + Fast Refresh, `.run/dev-pids.json`), preserved production preview launchers on `4173`, updated `AGENTS.md`, and started the dev server for user review (kept uncommitted).
+
+
+- **2026-12-19 (`ADMIN-UI-006` School Admin Portal Redesign & GitHub Sync)**: Completed `AdminPortalLayout.tsx`, `[data-admin-portal='true']` Light/Dark tokens, redesigned `AdminDashboardPage.tsx` & previews, cleaned `ClassesManagementPage.tsx` & `ClassDetailsPage.tsx` (removed `ClassEditDialog`/`ClassDeleteDialog`/pending notices), and prepared authorized commit & fast-forward push to `origin/main`.

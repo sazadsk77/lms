@@ -2,7 +2,7 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "AUTH-SESSION-002",
+  "current_task": "ADMIN-UI-006 + GITHUB-SYNC-004",
   "current_status": "VERIFIED",
   "completed_phases": [
     "Phase 00",
@@ -27,8 +27,8 @@
     "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "AUTH-SESSION-002 Implemented explicitly authorized temporary localStorage JWT persistence (lms_v3_auth_token), startup INITIALIZING validation via verify_token.php + me.php, cross-tab storage logout sync, route restoration, and network retry UI; updated AGENTS.md and DECISION_LOG.md (DEC-026) while retaining GAP-010; 142/142 Vitest, 50/50 Playwright, build 5.16s, 0 audit vulns",
-  "next_action": "Migrate lms_v3_auth_token to HttpOnly cookies once GAP-010 is implemented on the PHP backend, or run LIVE-AUDIT-001 Phases 4-9 when authorized credentials are supplied",
+  "last_completed_action": "ADMIN-UI-006 Completed School Admin Portal redesign (AdminPortalLayout, navy/indigo/teal/slate Light & Dark tokens, Dashboard + Timetable preview, Classes cleanup) and authorized GitHub sync to origin/main",
+  "next_action": "All pending frontend changes synchronized to origin/main. Future commits, pushes, builds, or deployments remain paused until explicitly authorized.",
   "last_modified_files": [
     "src/features/admin/shared/directoryExport.ts",
     "src/features/admin/students/StudentManagementPage.tsx",
@@ -50,5 +50,5 @@
   "last_verified_checkpoint": "AUTH-SESSION-002 Verified Locally at C:\\Projects\\lms (namespaced localStorage JWT persistence with verify_token/me startup validation, cross-tab logout sync, and persistent browser profile tests passing; GAP-010 retained for HttpOnly cookie migration)",
   "last_test_status": "PASSED automated in C:\\Projects\\lms (26/26 files, 142/142 vitest, 73.03% stmts / 75.62% lines, 50/50 fail-closed playwright, lint 0 warnings, build 5.16s, npm audit 0); live backend & GAP-009..015 BLOCKED",
   "git_commit": "feat: implement persistent localStorage JWT session restoration (AUTH-SESSION-002)",
-  "updated_at": "2026-12-19T15:40:00+05:30"
+  "updated_at": "2026-12-19T17:08:00+05:30"
 }

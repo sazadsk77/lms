@@ -1,7 +1,7 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `AUTH-SESSION-002` (Authorized Temporary `localStorage` JWT Persistence; `GAP-010` retained for future `HttpOnly` cookie migration)
+- **Latest Work**: `ADMIN-UI-006` + `SUPERADMIN-UI-001` + `DEV-ENV-001` + `AUTH-SESSION-002` + `BUG-004` + `CLASS-ACCESS-002` synchronized to `origin/main` (`https://github.com/sazadsk77/lms.git`) under one-time push authorization. Manual-commit/no-push/no-build rules restored afterward.
 - **Verification Baseline**:
   - `npm run format:check`: `0`
   - `npm run typecheck`: `0`

@@ -29,6 +29,10 @@ This file is the permanent, portable governance specification for **LMS v3**, a 
 6. **Production & Remote Safety**: Never modify the production PHP backend or database. Never execute destructive operations against the production backend during development or testing. Do NOT push to GitHub, synchronize with remotes, or deploy without explicit user authorization.
 7. **Preferred Frontend Stack**: React, Vite, TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, Framer Motion (or Motion), React Router, TanStack Query, Axios, React Hook Form, Zod, Lucide React, Recharts, Vitest, React Testing Library, Playwright.
 8. **Architecture & Engineering Discipline**: Modular, feature-based architecture with reusable UI components, centralized typed API services, strict type safety, frontend testing, security controls, documentation, and clean local Git checkpoints (`18`-phase active roadmap: Phases `00`–`17` plus documented portal extensions).
+9. **Development Workflow & Launchers**:
+   - Use `Start-Development.bat`, `Stop-Development.bat`, and `Restart-Development.bat` (`localhost:5173`, Vite HMR + Fast Refresh) for day-to-day development; keep `Start-Website.bat`, `Start-Website-With-Tunnel.bat`, and `Stop-Website.bat` (`127.0.0.1:4173`) strictly for production preview.
+   - Avoid unnecessary production builds during incremental development; run targeted unit tests, `tsc --noEmit`, ESLint, and live dev-server checks during development, and run the full verification suite + `npm run build` when final verification is requested.
+   - Keep ongoing changes in the working tree without automatic Git commits, automatic Git bundles, GitHub pushes, or deployments until explicitly authorized.
 
 ---
 
@@ -62,7 +66,7 @@ Never restart the project because conversation context was lost. Never trust doc
   2. `docs/DEVELOPMENT_LOG.md` (append-only)
   3. `docs/CURRENT_TASK.md`
   4. `docs/HANDOVER.md`
-  5. Local Git checkpoint when safe (never commit secrets, `.env`, JWTs, PII, `node_modules`, or build artifacts).
+  5. Do **NOT** create Git commits or Git bundles automatically; keep modifications in the working tree until the user explicitly authorizes a commit (never commit secrets, `.env`, JWTs, PII, `node_modules`, or build artifacts).
 - **Append-Only Logs**: Never erase historical entries, errors, or decisions in `docs/DEVELOPMENT_LOG.md`, `docs/SESSION_LOG.md`, `docs/DECISION_LOG.md`, or `docs/ERROR_LOG.md`. Record corrections as new entries.
 - **Log Redaction**: NEVER log passwords, JWTs, API secrets, student PII, or sensitive request payloads.
 

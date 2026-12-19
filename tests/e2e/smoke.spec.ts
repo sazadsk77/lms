@@ -1161,17 +1161,14 @@ test.describe('Phase 09 Classes and Sections Management', () => {
     await classDialog.getByRole('button', { name: /^create class$/i }).click();
     await expect(page.getByText('Grade 7', { exact: true })).toBeVisible();
 
-    // Three-dot menu on class card -> View Sections, disabled Edit Class, disabled Delete Class
-    await page.getByRole('button', { name: 'Actions for Grade 6' }).click();
-    const classMenu = page.getByRole('menu');
-    await expect(classMenu.getByRole('menuitem', { name: /edit class/i })).toBeDisabled();
-    await expect(classMenu.getByRole('menuitem', { name: /delete class/i })).toBeDisabled();
-    await classMenu.getByRole('menuitem', { name: /view sections/i }).click();
+    // Click class card directly -> Class Details (no three-dot menu, Edit Class, or Delete Class)
+    await expect(page.getByRole('button', { name: 'Actions for Grade 6' })).toHaveCount(0);
+    await page.getByRole('button', { name: /open grade 6/i }).click();
     await expect(page).toHaveURL(/\/admin\/classes\/1$/);
     await expect(page.getByRole('navigation', { name: 'Class breadcrumb' })).toBeVisible();
     await expect(page.getByRole('button', { name: /back to classes/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /edit class/i })).toBeDisabled();
-    await expect(page.getByRole('button', { name: /delete class/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /edit class/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /delete class/i })).toHaveCount(0);
     await expect(page.getByText('B', { exact: true })).toBeVisible();
 
     // Add Section inside class automatically preselects current class

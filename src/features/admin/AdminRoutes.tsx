@@ -8,7 +8,7 @@ import { ClassesManagementPage } from '@/features/admin/academics/ClassesManagem
 import { SectionDetailsPage } from '@/features/admin/academics/SectionDetailsPage';
 import { StudentManagementPage } from '@/features/admin/students/StudentManagementPage';
 import { TeacherManagementPage } from '@/features/admin/teachers/TeacherManagementPage';
-import { PortalShell } from '@/layouts/PortalShell';
+import { AdminPortalLayout } from '@/features/admin/components/AdminPortalLayout';
 
 function AdminSectionsRedirect() {
   const [searchParams] = useSearchParams();
@@ -21,7 +21,7 @@ function AdminSectionsRedirect() {
 export default function AdminRoutes() {
   return (
     <Routes>
-      <Route element={<PortalShell portalName="School Admin Portal" role="admin" />}>
+      <Route element={<AdminPortalLayout />}>
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="students" element={<StudentManagementPage />} />
         <Route path="teachers" element={<TeacherManagementPage />} />

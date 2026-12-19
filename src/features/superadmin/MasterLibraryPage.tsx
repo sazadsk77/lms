@@ -2,12 +2,12 @@ import { FolderTree, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { CatalogFolderItem } from '@/api/contracts/catalog';
+import { useAuth } from '@/app/providers/AuthContext';
 import type { FolderBreadcrumbSegment } from '@/components/learning/CatalogComponents';
 import { Badge, Card, CardContent } from '@/components/ui/DataDisplay';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/NavigationPrimitives';
 import { Select } from '@/components/ui/SelectionControls';
 import { PageTitle } from '@/components/ui/Typography';
-import { useAuth } from '@/app/providers/AuthContext';
 import { evaluateCatalogCapabilities } from '@/features/catalog/capabilities';
 import { DeleteRequestsPanel } from '@/features/catalog/components/DeleteRequestsPanel';
 import { FolderExplorer } from '@/features/catalog/components/FolderExplorer';
@@ -100,10 +100,15 @@ export function MasterLibraryPage() {
     const set = new Set<string>(['Superadmin']);
     groups.forEach((g) => {
       if (g.owner) set.add(g.owner);
-      else if (g.name) set.add(g.name);
+      else if (g.schoolId !== null) {
+        const matched = schools.find((s) => s.id === g.schoolId);
+        if (matched) set.add(matched.schoolName);
+      } else if (g.name && !/^content group \d+$/i.test(g.name)) {
+        set.add(g.name);
+      }
     });
     return Array.from(set);
-  }, [groups]);
+  }, [groups, schools]);
 
   const pendingDeleteCount = (deleteRequestsQuery.data ?? []).filter(
     (r) => r.status.toLowerCase() === 'pending',
@@ -114,8 +119,7 @@ export function MasterLibraryPage() {
       <div>
         <PageTitle>Master Library</PageTitle>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage Superadmin Master Library folders, browse school content contexts, and review
-          deletion requests.
+          Organize shared curriculum folders, video lessons, MCQs, and deletion requests.
         </p>
       </div>
 
@@ -128,7 +132,7 @@ export function MasterLibraryPage() {
               htmlFor="superadmin-library-owner"
               className="mb-1 block text-xs font-medium text-muted-foreground"
             >
-              Content Source (Owner)
+              Content Repository
             </label>
             <Select
               id="superadmin-library-owner"
@@ -140,16 +144,16 @@ export function MasterLibraryPage() {
             >
               {ownerOptions.map((ownerOpt) => (
                 <option key={ownerOpt} value={ownerOpt}>
-                  {ownerOpt}
+                  {ownerOpt === 'Superadmin' ? 'Master Library (Shared)' : ownerOpt}
                 </option>
               ))}
             </Select>
           </div>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Active Owner:</span>
+            <span>Selected Repository:</span>
             <Badge variant={selectedOwner === 'Superadmin' ? 'primary' : 'outline'}>
-              {selectedOwner}
+              {selectedOwner === 'Superadmin' ? 'Master Library' : selectedOwner}
             </Badge>
           </div>
         </CardContent>
@@ -184,6 +188,7 @@ export function MasterLibraryPage() {
             schoolId={activeSchoolId}
             owner={selectedOwner}
             capabilities={capabilities}
+            hideFolderSubtitle
           />
         </TabsContent>
 

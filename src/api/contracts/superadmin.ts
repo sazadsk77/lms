@@ -204,8 +204,6 @@ export function parseContentGroupsResponse(raw: unknown): ContentGroupsResult {
 
     const owner = toStringOrNull(r.owner ?? r.owner_name ?? r.school_name);
     const schoolId = toIntOrNull(r.school_id);
-    const name =
-      toStringOrNull(r.name ?? r.group_name ?? r.title ?? owner) ?? `Content Group ${index + 1}`;
 
     let ownerType: ContentGroupOwnerType = 'Unknown';
     if (
@@ -217,6 +215,10 @@ export function parseContentGroupsResponse(raw: unknown): ContentGroupsResult {
     } else if (schoolId !== null || (owner && owner.toLowerCase() !== 'superadmin')) {
       ownerType = 'School';
     }
+
+    const name =
+      toStringOrNull(r.name ?? r.group_name ?? r.title ?? owner) ??
+      (ownerType === 'Superadmin' ? 'Master Library' : 'Content Source');
 
     groups.push({
       key: String(r.id ?? r.school_id ?? owner ?? index),

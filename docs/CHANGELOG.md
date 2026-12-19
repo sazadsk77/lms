@@ -247,3 +247,19 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-19` — `AUTH-SESSION-002` Persistent Authentication Across Refresh & Browser Restart
 - **Added**: `src/features/auth/authStorage.ts` (`lms_v3_auth_token`), `tests/unit/authSession002.test.tsx`, `tests/e2e/authPersistence.spec.ts`.
 - **Updated**: `AuthContext.tsx` (`INITIALIZING` startup restoration via `verify_token.php` + `me.php`, `retrySessionRestore`, cross-tab `storage` logout sync), `ProtectedRoute.tsx`, `LoginPage.tsx` (post-login `from` restoration & no login flash), `AGENTS.md`, and `DECISION_LOG.md` (`DEC-026`).
+
+
+### `2026-12-19` — `SUPERADMIN-UI-001` Superadmin Portal Redesign (Uncommitted)
+- **Added**: `SuperadminPortalLayout.tsx`, `SuperadminProfilePage.tsx` (`/superadmin/profile`), `[data-superadmin-portal='true']` Light/Dark tokens in `src/styles/index.css`, `tests/e2e/superadminVisual.spec.ts`, and `docs/screenshots/superadmin-ui-001/`.
+- **Redesigned**: `SuperadminDashboardPage.tsx` (4 API-backed KPI cards, Add School & Manage Master Library quick actions), `SchoolsManagementPage.tsx` (Grid/List toggle, Search, Master Library filter, Switch Context cards), `MasterLibraryPage.tsx`, `SchoolContextSelector.tsx`, `ContentSourceOverview.tsx`, and `SchoolDirectoryPreview.tsx`.
+
+
+### `2026-12-19` — `DEV-ENV-001` Development Environment Launchers (Uncommitted)
+- **Added**: `Start-Development.bat`, `Stop-Development.bat`, `Restart-Development.bat`, `scripts/start-dev.ps1`, `scripts/stop-dev.ps1` (`localhost:5173`, Vite HMR + Fast Refresh, `.run/dev-pids.json`).
+- **Updated**: `AGENTS.md` with permanent development launcher, no-unnecessary-build, and manual-commit rules.
+
+
+### `2026-12-19` — `ADMIN-UI-006` School Admin Portal Redesign & Classes Cleanup
+- **Added**: `src/features/admin/components/AdminPortalLayout.tsx` and `[data-admin-portal='true']` Light/Dark tokens in `src/styles/index.css`.
+- **Updated**: `AdminRoutes.tsx`, `AdminDashboardPage.tsx`, `AdminAcademicOverview.tsx`, `AdminStudentPreview.tsx`, `AdminTeacherPreview.tsx`, `AdminContentLibraryPage.tsx`, `ClassesManagementPage.tsx`, and `ClassDetailsPage.tsx`.
+- **Removed**: `ClassEditDialog.tsx` and `ClassDeleteDialog.tsx` (along with `"Backend pending"` notices and three-dot menus on class cards).

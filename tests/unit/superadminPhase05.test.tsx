@@ -141,7 +141,7 @@ describe('Phase 05 SuperadminDashboardPage & Security', () => {
     renderSuperadminDashboard();
 
     expect(await screen.findByText('Schools service failed')).toBeInTheDocument();
-    expect(await screen.findByText('No content groups returned')).toBeInTheDocument();
+    expect(await screen.findByText('No content sources available')).toBeInTheDocument();
   });
 
   it('denies non-Superadmin roles from accessing /superadmin/dashboard', () => {

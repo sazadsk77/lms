@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { AdminStudentPreview as AdminStudentRow } from '@/api/contracts/admin';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/DataDisplay';
@@ -49,12 +51,20 @@ export function AdminStudentPreview({
 }: AdminStudentPreviewProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Student Directory Preview</CardTitle>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Read-only school student summary. Onboarding, promotion, and reassignment belong to Phase
-          08.
-        </p>
+      <CardHeader className="flex-row items-center justify-between gap-2">
+        <div>
+          <CardTitle>Student Directory Preview</CardTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Recent student records for your school.
+          </p>
+        </div>
+        <Link
+          to="/admin/students"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          <span>View All</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       </CardHeader>
       <CardContent>
         <DataTable

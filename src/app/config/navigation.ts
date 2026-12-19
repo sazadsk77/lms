@@ -45,6 +45,13 @@ export const PORTAL_NAVIGATION: Record<SupportedPortalRole, readonly PortalNavIt
       icon: Library,
       implemented: true,
     },
+    {
+      id: 'superadmin-profile',
+      label: 'Profile',
+      to: '/superadmin/profile',
+      icon: UserCircle,
+      implemented: true,
+    },
   ],
   admin: [
     {
