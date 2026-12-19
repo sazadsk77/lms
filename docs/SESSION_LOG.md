@@ -236,3 +236,6 @@
 
 
 - **2026-12-19 (`AUTH-SESSION-001` Live OpenAPI Re-Audit)**: Audited `https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`, `46` paths, `BearerAuth` only). Confirmed persistent `HttpOnly` cookie sessions, `/api/auth/refresh.php`, `/api/auth/session.php`, and `/api/auth/logout.php` remain unimplemented (`GAP-010` `BLOCKED`). Retained compliant in-memory JWT storage (`tokenRef`) and did not report the issue as fixed.
+
+
+- **2026-12-19 (`AUTH-SESSION-002` Persistent `localStorage` JWT Session Restoration)**: Implemented namespaced `lms_v3_auth_token` persistence (`authStorage.ts`), startup `INITIALIZING` validation via `verify_token.php` + `me.php` (`AuthContext.tsx`), cross-tab `storage` logout sync, `ProtectedRoute`/`LoginPage` route preservation & network retry UI, and unit + Playwright persistent-profile tests. Documented temporary exception in `AGENTS.md` and `DECISION_LOG.md` (`DEC-026`) while retaining `GAP-010`.

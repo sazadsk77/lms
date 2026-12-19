@@ -1,15 +1,12 @@
 # Current Task — LMS v3
 
-- **Task ID**: `AUTH-SESSION-001` (Persistent Authentication Across Refresh / Browser Restart)
-- **Status**: `BLOCKED` (`GAP-010` — Backend Support Missing)
+- **Task ID**: `AUTH-SESSION-002` (Authorized Temporary `localStorage` JWT Persistence)
+- **Status**: `VERIFIED` (`GAP-010` Retained for Future `HttpOnly` Cookie Migration)
 - **Workspace**: `C:\Projects\lms`
-- **Previous Commit**: `d907bcc`
+- **Previous Commit**: `feeffd4`
 
-## Live Audit Findings (`2026-12-19`)
-- Audited `https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`, `46` paths, `BearerAuth` JWT scheme only).
-- **Missing Backend Capabilities**:
-  - No `HttpOnly`, `Secure`, `SameSite` cookie-backed session issuance on `POST /api/auth/login.php`.
-  - No `POST /api/auth/refresh.php` for rotating refresh tokens.
-  - No `GET /api/auth/session.php` (or cookie-backed `verify_token.php`) for restoring sessions on page refresh / new tab / browser reopen.
-  - No `POST /api/auth/logout.php` for server-side session revocation and cookie clearing.
-- Per strict security and frontend-only rules, tokens/passwords are **not** stored in `localStorage`, `sessionStorage`, or JS-readable cookies. Full backend requirements are documented in [PERSISTENT_SESSION_API_REQUIREMENTS.md](./PERSISTENT_SESSION_API_REQUIREMENTS.md).
+## Implemented Scope
+- `src/features/auth/authStorage.ts`: Namespaced `lms_v3_auth_token` persistence (raw JWT only; never stores passwords, full profiles, PII, or Superadmin impersonation state).
+- `src/app/providers/AuthContext.tsx`: Startup `INITIALIZING` validation (`isJwtClientValid` -> `verify_token.php` -> `me.php`), `retrySessionRestore`, `sessionEpochRef` race protection, and cross-tab `storage` logout synchronization.
+- `src/app/router/ProtectedRoute.tsx` & `src/features/auth/LoginPage.tsx`: Preserves requested protected URL (`state.from`), prevents `/login` flash during `INITIALIZING`, and renders retryable error UI on temporary network failure.
+- `AGENTS.md` & `docs/DECISION_LOG.md` (`DEC-026`): Recorded the explicitly authorized temporary exception and XSS trade-off while retaining `GAP-010` (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`).

@@ -1,23 +1,48 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getRouteForRole, isBackendRole } from '@/api/adapters/roleAdapter';
 import { LoginFormSchema, type LoginFormValues } from '@/api/contracts/auth';
 import { useAuth } from '@/app/providers/AuthContext';
+import { InitialLoadingState } from '@/components/shared/ApplicationStates';
 import { Button } from '@/components/ui/Button';
-import { Alert } from '@/components/ui/Feedback';
+import { Alert, ErrorState } from '@/components/ui/Feedback';
 import { FormField } from '@/components/ui/Form';
 import { Input, PasswordInput } from '@/components/ui/Input';
 import { RoleSelectionDialog } from '@/features/auth/RoleSelectionDialog';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import type { BackendRole } from '@/types/roles';
 
+function resolvePostLoginDestination(resolvedRole: BackendRole, rawFrom: unknown): string {
+  const defaultRoute = getRouteForRole(resolvedRole);
+  if (typeof rawFrom !== 'string' || !rawFrom.startsWith('/') || rawFrom.startsWith('//')) {
+    return defaultRoute;
+  }
+  const rolePrefix = `/${defaultRoute.split('/')[1] ?? ''}`;
+  if (rolePrefix.length > 1 && rawFrom.startsWith(rolePrefix)) {
+    return rawFrom;
+  }
+  return defaultRoute;
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { status, role, roleChoices, authError, login, selectRole, cancelRoleSelection } =
-    useAuth();
+  const {
+    status,
+    role,
+    roleChoices,
+    authError,
+    restoreError,
+    login,
+    selectRole,
+    cancelRoleSelection,
+    retrySessionRestore,
+    logout,
+  } = useAuth();
+  const requestedFrom = (location.state as { from?: unknown } | null)?.from;
 
   const {
     register,
@@ -33,9 +58,31 @@ export function LoginPage() {
 
   useEffect(() => {
     if (status === 'AUTHENTICATED' && role && isBackendRole(role)) {
-      navigate(getRouteForRole(role), { replace: true });
+      navigate(resolvePostLoginDestination(role, requestedFrom), { replace: true });
     }
-  }, [navigate, role, status]);
+  }, [navigate, requestedFrom, role, status]);
+
+  if (status === 'INITIALIZING') {
+    if (restoreError) {
+      return (
+        <AuthLayout>
+          <div className="space-y-4">
+            <ErrorState
+              title="Unable to verify session"
+              message={restoreError}
+              onRetry={() => void retrySessionRestore?.()}
+            />
+            <div className="flex justify-center">
+              <Button type="button" variant="ghost" size="sm" onClick={logout}>
+                Sign in with another account
+              </Button>
+            </div>
+          </div>
+        </AuthLayout>
+      );
+    }
+    return <InitialLoadingState label="Verifying session..." />;
+  }
 
   const isSubmitting = status === 'AUTHENTICATING';
   const isSessionExpiredNotice =
@@ -50,14 +97,14 @@ export function LoginPage() {
       password: values.password,
     });
     if (resolvedRole && isBackendRole(resolvedRole)) {
-      navigate(getRouteForRole(resolvedRole), { replace: true });
+      navigate(resolvePostLoginDestination(resolvedRole, requestedFrom), { replace: true });
     }
   };
 
   const handleSelectRole = async (selectedRole: BackendRole) => {
     const resolvedRole = await selectRole(selectedRole);
     if (resolvedRole && isBackendRole(resolvedRole)) {
-      navigate(getRouteForRole(resolvedRole), { replace: true });
+      navigate(resolvePostLoginDestination(resolvedRole, requestedFrom), { replace: true });
     }
   };
 

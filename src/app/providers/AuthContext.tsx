@@ -20,6 +20,13 @@ import type { AuthenticatedUserProfile, RoleChoiceOption } from '@/api/contracts
 import type { LoginRequest } from '@/api/contracts/common';
 import { createAuthService } from '@/api/services/authService';
 import { clearPortalCache } from '@/app/config/queryKeys';
+import {
+  AUTH_TOKEN_STORAGE_KEY,
+  clearStoredAuthToken,
+  extractJwtRoleHint,
+  readStoredAuthToken,
+  writeStoredAuthToken,
+} from '@/features/auth/authStorage';
 import { isJwtClientValid } from '@/features/auth/jwtUtils';
 import { clearAllQuizSessions } from '@/features/quizzes/quizSessionStore';
 import type { AuthSessionSnapshot, BackendRole, SchoolContextState } from '@/types/roles';
@@ -38,10 +45,12 @@ export interface AuthContextValue extends AuthSessionSnapshot {
   roleChoices: readonly RoleChoiceOption[];
   schoolContext: SchoolContextState;
   authError: string | null;
+  restoreError?: string | null;
   login: (credentials: LoginRequest) => Promise<BackendRole | null>;
   selectRole: (role: BackendRole) => Promise<BackendRole | null>;
   cancelRoleSelection: () => void;
   logout: () => void;
+  retrySessionRestore?: () => Promise<void>;
   verifySession: () => Promise<boolean>;
   getCurrentUser: () => Promise<AuthenticatedUserProfile | null>;
   setSuperadminSchoolContext: (schoolId: number | null) => void;
@@ -62,14 +71,18 @@ interface AuthProviderProps {
 
 /**
  * Unified authentication & JWT session provider.
- * Uses in-memory token storage (safest default without backend HttpOnly cookies).
+ * Uses namespaced localStorage JWT persistence (AUTH-SESSION-002 temporary exception)
+ * paired with mandatory backend verify_token.php + me.php validation on startup.
  */
 export function AuthProvider({ children, value, authServiceOverride }: AuthProviderProps) {
   const queryClient = useQueryClient();
 
-  const [status, setStatus] = useState<AuthStatus>(() =>
-    value ? (value.isAuthenticated ? 'AUTHENTICATED' : 'UNAUTHENTICATED') : 'UNAUTHENTICATED',
-  );
+  const [status, setStatus] = useState<AuthStatus>(() => {
+    if (value) {
+      return value.isAuthenticated ? 'AUTHENTICATED' : 'UNAUTHENTICATED';
+    }
+    return readStoredAuthToken() ? 'INITIALIZING' : 'UNAUTHENTICATED';
+  });
   const [role, setRole] = useState<BackendRole | null>(() => value?.role ?? null);
   const [user, setUser] = useState<AuthenticatedUserProfile | null>(() =>
     value?.isAuthenticated && value.role
@@ -90,8 +103,9 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
     isImpersonating: false,
   }));
   const [authError, setAuthError] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
-  // In-memory token & transient credential refs (never persisted to storage or logged).
+  // In-memory token & transient credential refs (never logged).
   const tokenRef = useRef<string | null>(null);
   const pendingCredentialsRef = useRef<LoginRequest | null>(null);
   const sessionEpochRef = useRef<number>(0);
@@ -100,20 +114,23 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
   statusRef.current = status;
 
   const handleUnauthorizedExpiry = useCallback(() => {
-    if (statusRef.current !== 'AUTHENTICATED') {
+    if (statusRef.current !== 'AUTHENTICATED' && statusRef.current !== 'INITIALIZING') {
       return;
     }
     sessionEpochRef.current += 1;
     inFlightControllerRef.current?.abort();
     inFlightControllerRef.current = null;
     tokenRef.current = null;
+    clearStoredAuthToken();
     pendingCredentialsRef.current = null;
     setRole(null);
     setUser(null);
     setRoleChoices([]);
     setSchoolContext(DEFAULT_SCHOOL_CONTEXT);
+    setRestoreError(null);
     setAuthError('Your session has expired. Please sign in again.');
     setStatus('SESSION_EXPIRED');
+    clearAllQuizSessions();
     clearPortalCache(queryClient);
   }, [queryClient]);
 
@@ -153,21 +170,30 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
     pendingCredentialsRef.current = null;
   };
 
+  const clearLocalAuthState = useCallback(
+    (nextStatus: 'UNAUTHENTICATED' | 'SESSION_EXPIRED', errorMessage: string | null) => {
+      sessionEpochRef.current += 1;
+      inFlightControllerRef.current?.abort();
+      inFlightControllerRef.current = null;
+      tokenRef.current = null;
+      pendingCredentialsRef.current = null;
+      setRole(null);
+      setUser(null);
+      setRoleChoices([]);
+      setSchoolContext(DEFAULT_SCHOOL_CONTEXT);
+      setRestoreError(null);
+      setAuthError(errorMessage);
+      setStatus(nextStatus);
+      clearAllQuizSessions();
+      clearPortalCache(queryClient);
+    },
+    [queryClient],
+  );
+
   const logout = useCallback(() => {
-    sessionEpochRef.current += 1;
-    inFlightControllerRef.current?.abort();
-    inFlightControllerRef.current = null;
-    tokenRef.current = null;
-    clearTransientCredentials();
-    setRole(null);
-    setUser(null);
-    setRoleChoices([]);
-    setSchoolContext(DEFAULT_SCHOOL_CONTEXT);
-    setAuthError(null);
-    setStatus('UNAUTHENTICATED');
-    clearAllQuizSessions();
-    clearPortalCache(queryClient);
-  }, [queryClient]);
+    clearStoredAuthToken();
+    clearLocalAuthState('UNAUTHENTICATED', null);
+  }, [clearLocalAuthState]);
 
   const establishAuthenticatedSession = useCallback(
     async (
@@ -212,6 +238,7 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
       }
 
       clearTransientCredentials();
+      writeStoredAuthToken(token);
       setRole(finalUser.role);
       setUser(finalUser);
       setRoleChoices([]);
@@ -219,12 +246,133 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
         activeSchoolId: finalUser.role === 'Superadmin' ? null : finalUser.schoolId,
         isImpersonating: false,
       });
+      setRestoreError(null);
       setAuthError(null);
       setStatus('AUTHENTICATED');
       return finalUser.role;
     },
     [service],
   );
+
+  const restoreSession = useCallback(async () => {
+    if (value) {
+      return;
+    }
+    const storedToken = readStoredAuthToken();
+    if (!storedToken) {
+      if (statusRef.current === 'INITIALIZING') {
+        setStatus('UNAUTHENTICATED');
+      }
+      return;
+    }
+
+    if (!isJwtClientValid(storedToken)) {
+      clearStoredAuthToken();
+      clearLocalAuthState('SESSION_EXPIRED', 'Your session has expired. Please sign in again.');
+      return;
+    }
+
+    const epoch = ++sessionEpochRef.current;
+    inFlightControllerRef.current?.abort();
+    const controller = new AbortController();
+    inFlightControllerRef.current = controller;
+
+    setRestoreError(null);
+    setAuthError(null);
+    setStatus('INITIALIZING');
+    tokenRef.current = storedToken;
+
+    try {
+      const verified = await service.verifyToken(undefined, controller.signal);
+      if (sessionEpochRef.current !== epoch) {
+        return;
+      }
+      if (!verified) {
+        clearStoredAuthToken();
+        clearLocalAuthState('SESSION_EXPIRED', 'Your session has expired. Please sign in again.');
+        return;
+      }
+
+      const roleHint = extractJwtRoleHint(storedToken);
+      const profile = await service.getCurrentUser(roleHint, controller.signal);
+      if (sessionEpochRef.current !== epoch) {
+        return;
+      }
+
+      setRole(profile.role);
+      setUser(profile);
+      setRoleChoices([]);
+      setSchoolContext({
+        activeSchoolId: profile.role === 'Superadmin' ? null : profile.schoolId,
+        isImpersonating: false,
+      });
+      setRestoreError(null);
+      setAuthError(null);
+      setStatus('AUTHENTICATED');
+    } catch (err) {
+      if (sessionEpochRef.current !== epoch) {
+        return;
+      }
+      if (err instanceof ApiError && err.code === 'CANCELED') {
+        return;
+      }
+      const isAuthFailure =
+        err instanceof ApiError &&
+        (err.status === 401 ||
+          err.status === 403 ||
+          err.code === 'UNAUTHORIZED' ||
+          err.code === 'FORBIDDEN' ||
+          err.code === 'BUSINESS_ERROR');
+
+      if (isAuthFailure) {
+        clearStoredAuthToken();
+        clearLocalAuthState('SESSION_EXPIRED', 'Your session has expired. Please sign in again.');
+        return;
+      }
+
+      tokenRef.current = null;
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to verify your session right now. Please check your connection and retry.';
+      setRestoreError(msg);
+      setStatus('INITIALIZING');
+    }
+  }, [clearLocalAuthState, service, value]);
+
+  const retrySessionRestore = useCallback(async () => {
+    await restoreSession();
+  }, [restoreSession]);
+
+  useEffect(() => {
+    if (value) {
+      return;
+    }
+    if (readStoredAuthToken()) {
+      void restoreSession();
+    }
+  }, [restoreSession, value]);
+
+  useEffect(() => {
+    if (value || typeof window === 'undefined') {
+      return;
+    }
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== AUTH_TOKEN_STORAGE_KEY) {
+        return;
+      }
+      const nextToken = readStoredAuthToken();
+      if (!nextToken) {
+        clearLocalAuthState('UNAUTHENTICATED', null);
+        return;
+      }
+      if (statusRef.current === 'UNAUTHENTICATED' || statusRef.current === 'SESSION_EXPIRED') {
+        void restoreSession();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [clearLocalAuthState, restoreSession, value]);
 
   const performLogin = useCallback(
     async (credentials: LoginRequest): Promise<BackendRole | null> => {
@@ -394,10 +542,12 @@ export function AuthProvider({ children, value, authServiceOverride }: AuthProvi
         roleChoices,
         schoolContext,
         authError,
+        restoreError,
         login,
         selectRole,
         cancelRoleSelection,
         logout,
+        retrySessionRestore,
         verifySession,
         getCurrentUser,
         setSuperadminSchoolContext,

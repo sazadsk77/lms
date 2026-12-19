@@ -1,14 +1,14 @@
 # Handover — LMS v3
 
 - **Active Workspace**: `C:\Projects\lms` (branch `main`)
-- **Latest Verified Task**: `BUG-004` (`d907bcc`); `AUTH-SESSION-001` (`GAP-010`) re-audited `2026-12-19` and remains **`BLOCKED`** pending backend `HttpOnly` cookie/refresh/session/logout APIs (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`).
+- **Latest Verified Task**: `AUTH-SESSION-002` (Authorized Temporary `localStorage` JWT Persistence; `GAP-010` retained for future `HttpOnly` cookie migration)
 - **Verification Baseline**:
   - `npm run format:check`: `0`
   - `npm run typecheck`: `0`
   - `npm run lint`: `0` errors, `0` warnings
-  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `25/25` files, `138/138` tests passed (`72.92%` statements, `60.18%` branches, `65.59%` functions, `75.58%` lines)
-  - `npm run build`: passed in `7.04s`
-  - `npx playwright test --workers=2`: `43/43` passed (`38.0s`, fail-closed API mocks)
+  - `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: `26/26` files, `142/142` tests passed (`73.03%` statements, `60.23%` branches, `65.93%` functions, `75.62%` lines)
+  - `npm run build`: passed in `5.16s`
+  - `npx playwright test --workers=1`: `50/50` passed (`1.2m`, fail-closed API mocks)
   - `npm audit` & `npm audit --omit=dev`: `0` vulnerabilities
 
 ## Key Reference Documents

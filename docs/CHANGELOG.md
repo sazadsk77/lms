@@ -242,3 +242,8 @@ All notable project milestones and changes will be documented in this file.
 ### `2026-12-18` — `BUG-004` Folder Access Fix & Enrollment Tab Isolation
 - **Fixed**: `enrollmentService.getFolderAccess` now sends `GET /folder_access.php?action=list_students&school_id=...`; `enrollments.ts` unwraps nested `data` envelopes and string boolean flags; `errorNormalizer.ts` provides distinct messages for `401`, `403`, `5xx`, and non-JSON responses.
 - **Improved**: `AdminEnrollmentsPage.tsx` & `useEnrollmentQueries.ts` isolate queries, filters, and Refresh/Retry per active tab, default to `Class Content`, rename `Folder ID Filter` to `Filter by Folder`, and enrich `Folder Access` with actual `enrollments` records.
+
+
+### `2026-12-19` — `AUTH-SESSION-002` Persistent Authentication Across Refresh & Browser Restart
+- **Added**: `src/features/auth/authStorage.ts` (`lms_v3_auth_token`), `tests/unit/authSession002.test.tsx`, `tests/e2e/authPersistence.spec.ts`.
+- **Updated**: `AuthContext.tsx` (`INITIALIZING` startup restoration via `verify_token.php` + `me.php`, `retrySessionRestore`, cross-tab `storage` logout sync), `ProtectedRoute.tsx`, `LoginPage.tsx` (post-login `from` restoration & no login flash), `AGENTS.md`, and `DECISION_LOG.md` (`DEC-026`).

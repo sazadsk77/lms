@@ -507,3 +507,15 @@
 - `npm run build`: **PASSED** (`✓ built in 7.04s`)
 - `npx playwright test --workers=2`: **PASSED** (`43/43` tests in `38.0s`, fail-closed API mocks)
 - `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)
+
+
+---
+
+## `2026-12-19` — `AUTH-SESSION-002` Persistent `localStorage` JWT Verification (`C:\Projects\lms`)
+- `npm run format:check`: **PASSED** (`0`)
+- `npm run typecheck`: **PASSED** (`0`)
+- `npm run lint`: **PASSED** (`0` errors, `0` warnings)
+- `npx vitest run --coverage --testTimeout=20000 --maxWorkers=4`: **PASSED** (`26/26` test files, `142/142` tests in `25.04s`; Statements `73.03%`, Branches `60.23%`, Functions `65.93%`, Lines `75.62%`)
+- `npm run build`: **PASSED** (`✓ built in 5.16s`)
+- `npx playwright test --workers=1`: **PASSED** (`50/50` tests in `1.2m`, fail-closed API mocks, including persistent profile & multi-tab tests)
+- `npm audit` & `npm audit --omit=dev`: **PASSED** (`0` vulnerabilities)

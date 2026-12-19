@@ -571,3 +571,14 @@
 ### `2026-12-19` — `AUTH-SESSION-001` Re-Audit Against Live OpenAPI (`C:\Projects\lms`)
 - **Live Audit**: Fetched `https://lms.childinfo.in/lms_v3/openapi.json` (`HTTP 200`, `46` paths, `8` `/api/auth/*` paths, `BearerAuth` JWT scheme only). Confirmed **no** `HttpOnly` cookie session issuance, **no** `/api/auth/refresh.php`, **no** `/api/auth/session.php`, and **no** `/api/auth/logout.php` exist on the backend.
 - **Decision**: Kept `AUTH-SESSION-001` / `GAP-010` **`BLOCKED`** at the backend approval gate. Did **not** store tokens or passwords in `localStorage`, `sessionStorage`, or JS-readable cookies, and did **not** mark persistent authentication as fixed. See `docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`.
+
+
+---
+
+### `2026-12-19` — `AUTH-SESSION-002` Persistent `localStorage` JWT Session Restoration (`C:\Projects\lms`)
+- **Implemented**:
+  - `src/features/auth/authStorage.ts`: Dedicated namespaced `lms_v3_auth_token` storage helpers (`readStoredAuthToken`, `writeStoredAuthToken`, `clearStoredAuthToken`, `extractJwtRoleHint`). Stores only the raw JWT string—no passwords, profiles, PII, or impersonation state.
+  - `src/app/providers/AuthContext.tsx`: Startup `INITIALIZING` state when stored token exists, `restoreSession` (`isJwtClientValid` -> `verify_token.php` -> `me.php`), `retrySessionRestore` on transient network failure, `sessionEpochRef` race guard, and cross-tab `storage` event logout synchronization.
+  - `src/app/router/ProtectedRoute.tsx` & `src/features/auth/LoginPage.tsx`: Preserved requested protected URL (`state.from`), prevented `/login` flash during `INITIALIZING`, and rendered retryable error state on network failure during startup validation.
+  - `tests/setup.ts`, `tests/unit/authSession002.test.tsx`, `tests/e2e/authPersistence.spec.ts`: Added unit and Playwright persistent-context / multi-tab / refresh / expiry / role-isolation tests.
+  - Updated `AGENTS.md` and `DECISION_LOG.md` (`DEC-026`) documenting the authorized temporary exception and retaining `GAP-010`.

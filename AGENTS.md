@@ -90,6 +90,7 @@ If a required test cannot be performed, record it explicitly as unverified. Neve
 ## 6. Security & Git Guardrails
 
 - Never expose JWT signing secrets, hardcode production credentials, or log auth tokens.
+- **Temporary Exception (`AUTH-SESSION-002`, Authorized `2026-12-19`)**: Until the backend implements `HttpOnly` cookie-backed sessions (`GAP-010`), the frontend is explicitly authorized to store ONLY the raw JWT string in the namespaced `localStorage` key `lms_v3_auth_token` (`src/features/auth/authStorage.ts`), paired with mandatory `verify_token.php` + `me.php` validation on startup, cross-tab `storage` logout sync, and strict prohibition against storing passwords, complete user profiles, student PII, or Superadmin impersonation state in web storage. Note: `localStorage` carries XSS exposure risk; migrate to `HttpOnly` cookies once `GAP-010` is implemented on the PHP backend.
 - Prefer `Authorization` headers over query-string tokens.
 - Enforce role-based navigation and respect backend school isolation; treat HTTP `401` and `403` cleanly without pretending frontend guards replace backend authorization.
 - Validate all forms and uploaded file metadata; never render untrusted HTML; never bypass CORS or browser security controls.

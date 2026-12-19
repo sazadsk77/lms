@@ -2,8 +2,8 @@
   "project_name": "LMS v3",
   "project_version": "1.0.0-rc.1",
   "current_phase": "Phase 17",
-  "current_task": "AUTH-SESSION-001 (BLOCKED - GAP-010)",
-  "current_status": "BLOCKED",
+  "current_task": "AUTH-SESSION-002",
+  "current_status": "VERIFIED",
   "completed_phases": [
     "Phase 00",
     "Phase 01",
@@ -27,8 +27,8 @@
     "Consolidated Backend/DB Requirements (docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md): Section edit, Teacher/Student edit & deactivation, Individual enrollment revocation, Concurrent-safe auto IDs, Unique school shortcodes, School deactivation, Quiz attempt persistence, Student learning progress, and MariaDB FK integrity"
   ],
   "failed_tasks": [],
-  "last_completed_action": "AUTH-SESSION-001 Re-audited live https://lms.childinfo.in/lms_v3/openapi.json (HTTP 200, 46 paths, BearerAuth only); confirmed persistent HttpOnly cookie sessions, refresh, session, and logout endpoints remain unsupported (GAP-010 BLOCKED). Retained in-memory JWT storage without web-storage token persistence.",
-  "next_action": "Implement docs/PERSISTENT_SESSION_API_REQUIREMENTS.md on the PHP backend (HttpOnly cookies, /api/auth/refresh.php, /api/auth/session.php, /api/auth/logout.php) before enabling frontend persistent session restoration",
+  "last_completed_action": "AUTH-SESSION-002 Implemented explicitly authorized temporary localStorage JWT persistence (lms_v3_auth_token), startup INITIALIZING validation via verify_token.php + me.php, cross-tab storage logout sync, route restoration, and network retry UI; updated AGENTS.md and DECISION_LOG.md (DEC-026) while retaining GAP-010; 142/142 Vitest, 50/50 Playwright, build 5.16s, 0 audit vulns",
+  "next_action": "Migrate lms_v3_auth_token to HttpOnly cookies once GAP-010 is implemented on the PHP backend, or run LIVE-AUDIT-001 Phases 4-9 when authorized credentials are supplied",
   "last_modified_files": [
     "src/features/admin/shared/directoryExport.ts",
     "src/features/admin/students/StudentManagementPage.tsx",
@@ -47,8 +47,8 @@
     "docs/TEST_REPORT.md",
     "docs/CHANGELOG.md"
   ],
-  "last_verified_checkpoint": "BUG-004 Verified Locally at C:\\Projects\\lms (Folder Access action=list_students fix, tab isolation, and Class Content default tab verified; live authenticated audit remains BLOCKED pending credentials)",
-  "last_test_status": "PASSED automated in C:\\Projects\\lms (25/25 files, 138/138 vitest, 72.92% stmts / 75.58% lines, 43/43 fail-closed playwright, lint 0 warnings, build 7.04s, npm audit 0); live backend & GAP-009..015 BLOCKED",
-  "git_commit": "docs: re-verify GAP-010 persistent session blocker against live OpenAPI",
-  "updated_at": "2026-12-19T15:20:00+05:30"
+  "last_verified_checkpoint": "AUTH-SESSION-002 Verified Locally at C:\\Projects\\lms (namespaced localStorage JWT persistence with verify_token/me startup validation, cross-tab logout sync, and persistent browser profile tests passing; GAP-010 retained for HttpOnly cookie migration)",
+  "last_test_status": "PASSED automated in C:\\Projects\\lms (26/26 files, 142/142 vitest, 73.03% stmts / 75.62% lines, 50/50 fail-closed playwright, lint 0 warnings, build 5.16s, npm audit 0); live backend & GAP-009..015 BLOCKED",
+  "git_commit": "feat: implement persistent localStorage JWT session restoration (AUTH-SESSION-002)",
+  "updated_at": "2026-12-19T15:40:00+05:30"
 }

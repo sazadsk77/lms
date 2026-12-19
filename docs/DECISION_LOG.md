@@ -141,3 +141,9 @@
   4. Whenever a backend limitation is encountered, document the missing API functionality for the backend developer (`docs/API_GAP_REPORT.md` / `docs/CONSOLIDATED_BACKEND_REQUIREMENTS.md`) and continue supported frontend development without fabricating data, permissions, or successful API responses.
   5. Preserve all existing working functionality, maintain frontend testing, security, documentation, and local Git checkpoints, and never push to GitHub, synchronize, or deploy without explicit authorization.
 - **Rationale**: Establishes a clear, unambiguous separation of responsibilities between frontend API integration and backend PHP/MariaDB development.
+
+
+## DEC-026: Authorized Temporary `localStorage` JWT Persistence (`AUTH-SESSION-002`, `2026-12-19`)
+- **Date**: `2026-12-19`
+- **Decision**: Per explicit user authorization (`AUTH-SESSION-002`), store ONLY the raw JWT string in `localStorage` under `lms_v3_auth_token` (`src/features/auth/authStorage.ts`), validate it on startup (`INITIALIZING` -> `isJwtClientValid` -> `verify_token.php` -> `me.php`) in `AuthContext.tsx`, synchronize logout across tabs via `storage` events, preserve requested protected routes in `ProtectedRoute.tsx` / `LoginPage.tsx`, and provide retry UI on transient network failures without exposing protected content.
+- **Security Trade-Off & Migration Path**: `localStorage` tokens remain readable by same-origin scripts in the event of XSS. Passwords, full user profiles, student PII, and Superadmin impersonation state are never stored. `GAP-010` (`docs/PERSISTENT_SESSION_API_REQUIREMENTS.md`) remains open for future migration to `HttpOnly` cookie-backed sessions.
